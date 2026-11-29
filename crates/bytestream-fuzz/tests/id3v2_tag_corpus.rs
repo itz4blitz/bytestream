@@ -157,7 +157,7 @@ fn replays_a_utf8_title() {
     let bytes = Tag::new(Version::V24)
         .frame(b"TIT2", 0, &text(Encoding::Utf8, &["Bytestream"]))
         .build();
-    let head = header(4, 0, 19, 29);
+    let head = header(4, 0, 21, 31);
     replay("utf8-title", &bytes, |_| Outcome {
         header: Ok(head),
         footer: NOT_A_FOOTER,

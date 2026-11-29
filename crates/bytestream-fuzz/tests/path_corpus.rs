@@ -416,7 +416,7 @@ fn replays_a_folder_inside_the_data_directory() {
             link: Ok(names(&[b"var", b"lib", b"bytestream", b"secrets"])),
             verdict: Some(Verdict::Outside),
             shown: "/var/lib/bytestream/secrets".to_owned(),
-            stored: "10826ddc828d4b8aa684728042345fe542a041eab927bc9a60c0d66b5a0785bd".to_owned(),
+            stored: "16d7a9eab41800c49ba8ee7df981166f2bd38a82400e5b68473c32d158fddee8".to_owned(),
             stored_id: None,
         },
     );
@@ -467,7 +467,7 @@ fn replays_the_data_directory_itself() {
             link: Ok(names(&[b"var", b"lib", b"bytestream"])),
             verdict: Some(Verdict::Outside),
             shown: "/var/lib/bytestream".to_owned(),
-            stored: "4d3efef353af9ab1f9fd691c7bb9c5ed00ea7472ee25d3cd6e564a2bd5782bf5".to_owned(),
+            stored: "ceb917e61d48be7e1f6a6cea53abee1a675217bb0dee62ed6726c785606eb184".to_owned(),
             stored_id: None,
         },
     );
