@@ -51,6 +51,11 @@ reason = "The shared byte buffers that http, http-body and axum carry request an
 requirement = "SEC-API-001"
 
 [[crate]]
+name = "bytestream-worker"
+reason = "Bytestream's own worker crate holds the one `unsafe` block in Bytestream's crates (ADR 13, WP-045): in src/sandbox/descriptors.rs, `BorrowedFd::borrow_raw` on a descriptor number this process listed from `/proc/self/fd`, for one `fcntl(F_SETFD, FD_CLOEXEC)` call, so a launched worker inherits only its socket. The owner chose this over the single-publisher close_fds on 2026-10-04. `xtask lint-exceptions` keeps it to that one statement."
+requirement = "SEC-MED-022"
+
+[[crate]]
 name = "cap-primitives"
 reason = "The path resolution beneath a directory handle that cap-std is built on (WP-126). Unsafe around raw file descriptors and `openat2`."
 requirement = "SEC-MED-033, SEC-HIS-016"
@@ -109,11 +114,6 @@ requirement = "SEC-API-001"
 name = "getrandom"
 reason = "The operating system's CSPRNG, called by the one randomness function in bytestream-secrets (WP-047). Unsafe for the `getrandom` system call and for the uninitialised buffers it fills."
 requirement = "SEC-STD-022"
-
-[[crate]]
-name = "bytestream-worker"
-reason = "Bytestream's own worker crate holds the one `unsafe` block in Bytestream's crates (ADR 13, WP-045): in src/sandbox/descriptors.rs, `BorrowedFd::borrow_raw` on a descriptor number this process listed from `/proc/self/fd`, for one `fcntl(F_SETFD, FD_CLOEXEC)` call, so a launched worker inherits only its socket. The owner chose this over the single-publisher close_fds on 2026-10-04. `xtask lint-exceptions` keeps it to that one statement."
-requirement = "SEC-MED-022"
 
 [[crate]]
 name = "http"
