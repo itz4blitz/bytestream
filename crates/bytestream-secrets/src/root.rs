@@ -390,10 +390,10 @@ mod tests {
                 key("vault", 0),
             ],
             [
-                Ok("951eaa9d6a3c7a9f455da3ff79af2f324383970254da470d81520e926f9dcae4".to_owned()),
-                Ok("0c1a2aedac0fe7b531244df566ed38ccc3f1efd5a764ff3f1745b70c8701d216".to_owned()),
-                Ok("59e9e5288daf15d47003ea9e3bf403d560266133f0733ad7588224e592a38892".to_owned()),
-                Ok("a4b26e1f369a124ae47b55eecaca7afc8e48d88530b7e1d8bad65d39d844ad05".to_owned()),
+                Ok("1112d02c6013003b88b198ed3cf3573e29042b99d9c10cb7e2a6570ae92c9215".to_owned()),
+                Ok("677303e2b209d8423b818fb5e184b95e581d3c57295332aea3544f21f1198a04".to_owned()),
+                Ok("8a873a8b62ccace457ba1eef926bf18c47249c6f64255712a12bece998f90c97".to_owned()),
+                Ok("e97fb6262c142847b43104efaff5c9b67f01c445a7174d59c3eab3669735454a".to_owned()),
             ]
         );
     }

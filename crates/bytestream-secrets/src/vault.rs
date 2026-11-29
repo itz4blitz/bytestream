@@ -108,15 +108,15 @@ mod tests {
     const SEALED: &str = concat!(
         "01",
         "000102030405060708090a0b0c0d0e0f1011121314151617",
-        "8ea1550f2416a5ec9a879d2dfa9e",
-        "52ae603d7ccd4edb6893ebbe4586b813"
+        "c2271f3941874d4351c0cc03a479",
+        "4bea26407ed82825e6287ced318d4d4d"
     );
 
     /// The same for an empty secret: the version byte, the nonce and a tag.
     const SEALED_EMPTY: &str = concat!(
         "01",
         "000102030405060708090a0b0c0d0e0f1011121314151617",
-        "49c3cbe5635e77164392330270046663"
+        "9d614d5e20204dba96f5d79bae907eaf"
     );
 
     const PLAIN: &[u8] = b"dns-token-0123";

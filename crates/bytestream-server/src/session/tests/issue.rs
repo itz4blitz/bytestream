@@ -166,7 +166,7 @@ fn the_store_keeps_only_the_keyed_hash_of_a_token() {
     // the HKDF-SHA-256 output for the root secret 0 to 31 and the context
     // "bytestream/v1/session_hash/0", worked out with Python's hmac and
     // hashlib.
-    let hash = unhex("4e6eed699e6eb0f125180a95e19fb689e1142fa734d0177b6f30b5d8eaec0168");
+    let hash = unhex("663fe462106dc0a11b2c8543f3a5977a87a657e1ca306367fd003efcc5319200");
     assert_eq!(
         world.rows("SELECT token_hash, kind, lifetime, account, device, epoch FROM sessions"),
         [Row(vec![

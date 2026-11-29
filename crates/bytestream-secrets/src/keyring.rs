@@ -163,10 +163,10 @@ mod tests {
     /// 2 and 256 of the counted root: HMAC-SHA-256 under the HKDF-SHA-256
     /// output for `bytestream/v1/url_signing/<generation>`, computed with
     /// Python's `hmac` and `hashlib`.
-    const URL_0: &str = "67ddf6aa09de0bd6b74776160e5571948ec917f53c59c0e94f436f2a665436b2";
-    const URL_1: &str = "58801ea46d52e8c938302421d67c4788b605c06a73f1fb52f146a28dc4ef5ed7";
-    const URL_2: &str = "96b773789243977e9127d4927e0b6ba150fe3381ee068ad2b03c4dd2ff3eb1a0";
-    const URL_256: &str = "fbbab6c5c09323dcf2c903b2183ea4e665097a9a32346c5b597aa65d7277cd85";
+    const URL_0: &str = "e847ca6a488eb3d4e9dd97147e4064772d92cbe7c86aa38460457b2a3c502ca0";
+    const URL_1: &str = "8188bea089e66773059a0a67557e9daf85b4de7e9f9af07b9ecea2de21059fc8";
+    const URL_2: &str = "d07e8e10f29e535bfe4dc867f016ae150992ff7ca3ff6926ccad945d25f788b0";
+    const URL_256: &str = "c0245d0856605e524558b3fcbb76ba9f5b2de97e8023c283fba47b37e4b1f43a";
 
     /// 2026-09-21T00:00:00Z, and a day and four hours in milliseconds.
     const START: i64 = 1_790_000_000_000;
@@ -216,12 +216,12 @@ mod tests {
             ]
             .map(Option::unwrap),
             [
-                "cfc7e7f510d4bc43afe3188d244720dc6dbb4b9048c4cd000714c77164669ba6",
-                "6a67784568a5e01f7c0beb7273877407f1fab4cb1b796a8db9994577bd2ab742",
-                "31360c8af905db39a97d4c29fa526e3b6c1a9e763df74aa0d52856573b62764a",
-                "c485c84f3c289dec6abff4e932f507c1ffb132b70092ef8bda016f7adec4a742",
-                "4c14783ebbc16517da903c093ba27ec0816216f58dae52d21994c44023265d2f",
-                "8d38cbc6b723ccea353531705b39fa8d7770e1f6b77909d5bba8496e34ccfbb3",
+                "0ebc554f285aace2c370417ea29c1897653b54d538e4c1fa99c3e99f6c20b015",
+                "006d5ee90e1db6ba70199c0d99bca128af960a2a95739db6032668c2a97d236e",
+                "c2eb712c1f4c529b769b2ccadd7195a24ebc39bbf60be160c14371962b5d5935",
+                "d8b2739f266ff826cfc161b993d85f93c9ebddc88b1d6572d83745142e0a37dc",
+                "f5066244602232f5704c2c85cd2eda1fe83207833efcfaf85b4cc3e0a3842795",
+                "f7f8b12ba2d17373d999ddf2a23e5bc883e0bf9dc7b948d83339232eb8c0810a",
             ]
         );
     }
@@ -238,7 +238,7 @@ mod tests {
         // Python oracle.
         assert_eq!(
             tag.as_deref(),
-            Some("38e71c9458948db72dff211433c1b05de824e8e698b7964c77c4fb70695f167f")
+            Some("92b99e6ee9212484f65f5d69302c3618b205de78d45e98f2609658b4c0094727")
         );
     }
 

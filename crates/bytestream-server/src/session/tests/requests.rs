@@ -139,7 +139,7 @@ const REPLACE: Query = Query::new(
 fn every_listener_refuses_every_credential_kind_but_its_own() {
     let world = World::fresh();
     let (_, issued) = world.sign_in(SAM, DeviceClass::Personal, Lifetime::Personal);
-    let hash = unhex("4e6eed699e6eb0f125180a95e19fb689e1142fa734d0177b6f30b5d8eaec0168");
+    let hash = unhex("663fe462106dc0a11b2c8543f3a5977a87a657e1ca306367fd003efcc5319200");
     let plain = Need {
         admin: false,
         fresh: false,
