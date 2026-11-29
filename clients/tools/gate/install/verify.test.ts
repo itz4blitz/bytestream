@@ -19,7 +19,7 @@ function refusal(path: string, message: string): unknown {
 }
 // Runs the verifier on a private copy of the installed workspace, after `change` has edited the copy.
 async function copied(change: (directory: string) => Promise<void>): Promise<unknown> {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-verify-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-verify-'));
   try {
     for (const file of ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml']) await cp(join(client, file), join(directory, file));
     await cp(join(client, 'node_modules'), join(directory, 'node_modules'), { recursive: true });
@@ -56,7 +56,7 @@ test('real signature and provenance audit covers the exact installed project and
 
 // Verifies: SEC-SUP-011. The manager refusal reaches the verifier's result as itself.
 test('without a native manager root the verifier reports that refusal', () => {
-  const { GUNMETAL_NATIVE_PNPM_ROOT: _root, ...withoutRoot } = process.env;
+  const { BYTESTREAM_NATIVE_PNPM_ROOT: _root, ...withoutRoot } = process.env;
   assert.deepEqual(verify(client, withoutRoot), {
     status: 1, signal: null, stderr: '', findings: [{
       rule: 'SEC-SUP-011', path: 'runtime.pnpm', message: 'native pnpm root is required',
@@ -108,7 +108,7 @@ test('an importer dependency recorded without a version fails', async () => {
 // A workspace member is recorded as a link to another project, not as a package to install.
 test('workspace members recorded as links need no installed package of their own', async () => {
   assert.deepEqual(await copied(directory => relock(directory, lock => lock.replace('        specifier: 2.9.1\n        version: 2.9.1\n',
-    "        specifier: 2.9.1\n        version: 2.9.1\n\n  packages/consumer:\n    dependencies:\n      '@gunmetal/member':\n        specifier: workspace:*\n        version: link:../member\n\n  packages/member: {}\n"))),
+    "        specifier: 2.9.1\n        version: 2.9.1\n\n  packages/consumer:\n    dependencies:\n      '@bytestream/member':\n        specifier: workspace:*\n        version: link:../member\n\n  packages/member: {}\n"))),
   verified);
 });
 

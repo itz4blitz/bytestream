@@ -1,7 +1,7 @@
 # Surfaces and navigation
 
 This document lists every screen, panel, sheet and persistent control that
-Gunmetal's interface needs, and the navigation that holds them together, on
+Bytestream's interface needs, and the navigation that holds them together, on
 four form factors: TV, phone, tablet, and web or desktop. It was written on
 2026-10-02 and is derived from the [feature map](../features/README.md),
 which is the source of truth. Every surface below names the feature rows it
@@ -369,7 +369,7 @@ every admin task offers a QR code that opens it on a phone or computer.
 This replaces the earlier admin dashboard, simplified edit sheet (LIB-172)
 and live TV set-up wizard (LIV-002) on TV, which need admin rights.
 Jellyfin's Android TV app already keeps a left navigation, according to
-the discovery research; Gunmetal matches it and adds the layout contract
+the discovery research; Bytestream matches it and adds the layout contract
 and focus tests.
 
 ### What is always on screen
@@ -906,7 +906,7 @@ and focus tests.
   including handing the queue from one device to another (MUS-197,
   CLI-101).
 - **Shows:** This device and, on native clients, its output devices
-  (MUS-200, CLI-067); the other Gunmetal players signed in to this profile;
+  (MUS-200, CLI-067); the other Bytestream players signed in to this profile;
   Chromecast targets (MUS-203, CLI-106); and household devices this
   profile may use that another profile is using now, greyed, not
   selectable and labelled only "In use", with no profile name or title.
@@ -1601,7 +1601,7 @@ phone they share the app with music under the Music and Watch switch.
 - **Release:** R2.
 - **Purpose:** Pause and skip from the wrist (CLI-127).
 - **Shows:** Whatever the watch's own media controls show for the phone's
-  playback; CLI-127 is "provided by CLI-069", so there is no Gunmetal watch
+  playback; CLI-127 is "provided by CLI-069", so there is no Bytestream watch
   app in R2 (native watch apps are Later, CLI-128 and CLI-129).
 - **Actions:** Play, pause, skip.
 - **Form factors:** Watches paired with an Android phone only.
@@ -1610,7 +1610,7 @@ phone they share the app with music under the Music and Watch switch.
 #### SUR-057 Install, deep links and operating-system hooks
 - **Release:** R1.1 for installing the web app (CLI-003); R1.2 for links
   that open an item (CLI-034, DIS-173, INT-147). Both moved from R1.
-- **Purpose:** Get Gunmetal onto a device and open the right item from a
+- **Purpose:** Get Bytestream onto a device and open the right item from a
   link or an automation (CLI-003, CLI-034, DIS-173).
 - **Shows:** The browser's install prompt, the home-screen icon and the
   standalone window (CLI-003); links that open an album, artist, film or
@@ -1651,7 +1651,7 @@ phone they share the app with music under the Music and Watch switch.
   the OS share targets.
 - **Actions:** Create, copy, revoke.
 - **Form factors:** *TV:* not offered (**Proposal**). *Phone and tablet:*
-  the system share sheet with Gunmetal's options first (R2), a dialog in
+  the system share sheet with Bytestream's options first (R2), a dialog in
   the web client. *Web and desktop:* a dialog.
 - **Security:** a link carries a 128-bit secret in its fragment, covers one
   object, takes its sharer from the session, and stops working on the next
@@ -2087,12 +2087,12 @@ phone they share the app with music under the Music and Watch switch.
   admins see. In R1 admins have no live view of anyone's playback, so the
   page says that admins see the person's account, its device count and
   last sign-in, but not what they play, their history, ratings or private
-  playlists, and that whoever controls the computer Gunmetal runs on could
+  playlists, and that whoever controls the computer Bytestream runs on could
   read its files directly. From R1.2, when the live view arrives (ADM-099),
   for example: "Your admin can see that you are streaming, on which device
   and at what quality. Your admin sees the title only if you turn on the
   switch below. Your admin cannot see your history, ratings or private
-  playlists in Gunmetal. Your admin controls the computer Gunmetal runs on,
+  playlists in Bytestream. Your admin controls the computer Bytestream runs on,
   so a determined admin could read its files directly." Below it: the
   private-session default end time; from R1.2, the switch "Show what I'm
   playing to admins", off by default (ACC-116, MUS-235); and, from R2,
@@ -2180,7 +2180,7 @@ exists.
   a restore started from the admin screens from R1.2, ADM-070), or in
   maintenance after a failed migration, and when a
   problem stops the start, that there is one and that the console and
-  `gunmetal doctor` give the details. The details themselves, such as
+  `bytestream doctor` give the details. The details themselves, such as
   configuration errors with their line (ADM-007), the pre-upgrade
   snapshot's location (ADM-056), a data directory on a network filesystem
   (ADM-079) and the refusal to run as root (ADM-006), go to the console and
@@ -2759,7 +2759,7 @@ exists.
 - **Release:** R1. R1.2 adds restoring from these screens with a restore
   point and preview, and the documented export formats (ADM-070, ADM-074);
   R1.3 adds derived data to backups (ADM-141). Until R1.2 a restore runs at
-  setup or with `gunmetal restore` on the host (ADM-029, ADM-071).
+  setup or with `bytestream restore` on the host (ADM-029, ADM-071).
 - **Purpose:** Tiny daily backups on by default, encrypted, signed,
   verified, downloadable and restorable with a preview (ADM-065, ADM-068,
   ADM-070).
@@ -3042,7 +3042,7 @@ exists.
   HTTP from the home network, an immediate redirect to the server's HTTPS
   address when one exists (the owner's domain or tailnet name), and if
   that address has not loaded within a few seconds, plain steps: use the
-  tailnet name, or open Gunmetal on the server itself (SEC-NET-001). With
+  tailnet name, or open Bytestream on the server itself (SEC-NET-001). With
   no HTTPS address yet, how to get one: a domain the owner holds, a
   tailnet name, or an SSH tunnel to localhost for setup (ADM-021,
   ACC-098). From R2, with the project's per-server name, the steps also
@@ -3078,16 +3078,16 @@ exists.
   recover the owner, back up and restore, rebuild, and diagnose.
 - **Shows:** The claim link, its terminal QR code and the setup code on the
   console, each failed code attempt with its address and time, and the
-  "claimed by" line after the claim; `gunmetal claim-code` to show the code
+  "claimed by" line after the claim; `bytestream claim-code` to show the code
   again or mint a new one after it expires (ACC-001, ADM-018, SEC-IAM-007,
-  SEC-OPS-004); `gunmetal doctor` and `doctor --security` (ADM-123, with the
-  checks in ADM-006, ADM-078, ADM-079, ADM-089, and SEC-OPS-061); `gunmetal
-  trust-proxy` (SEC-NET-017); `gunmetal audit verify` (SEC-OPS-023); owner
+  SEC-OPS-004); `bytestream doctor` and `doctor --security` (ADM-123, with the
+  checks in ADM-006, ADM-078, ADM-079, ADM-089, and SEC-OPS-061); `bytestream
+  trust-proxy` (SEC-NET-017); `bytestream audit verify` (SEC-OPS-023); owner
   recovery, over a local socket only the service account can open, printing
   a 15-minute enrolment link and alerting every admin (ACC-004, ADM-034,
   SEC-IAM-092); service installation
   (ADM-005); configuration and migration checks (ADM-007, ADM-057); restore
-  (ADM-071); `gunmetal rebuild` (ADM-077); and, from R1.2, the diagnostic
+  (ADM-071); `bytestream rebuild` (ADM-077); and, from R1.2, the diagnostic
   bundle (ADM-124) and the file inspector (ADM-125, LIB-195). From R2: settings export and
   import (ADM-009), filesystem guidance (ADM-091) and the transcoding and
   sandbox self-tests (ADM-132, ADM-133).
@@ -3104,7 +3104,7 @@ exists.
 - **Release:** R1. R1.1 adds published speed numbers (DIS-019); R1.2 adds
   footprint numbers, the hardware guide and Home layout notes (ADM-010,
   ADM-011, DIS-015); R1.3 adds 32-bit ARM builds (ADM-004).
-- **Purpose:** The pages on gunmetal.tv and in the docs that features
+- **Purpose:** The pages on bytestream.sh and in the docs that features
   depend on: downloads, install guides, the hardware guide, benchmarks,
   advisories and release notes.
 - **Shows:** The download page and builds (ADM-001; 32-bit ARM from R1.3,
@@ -3141,10 +3141,10 @@ exists.
 - **Release:** R2.
 - **Purpose:** Some features are delivered through someone else's interface
   by design: Sonos and whole-home audio through Music Assistant (MUS-206,
-  INT-097), and existing Subsonic apps through the adapter. Gunmetal does
+  INT-097), and existing Subsonic apps through the adapter. Bytestream does
   not design these screens; it designs how they connect (SUR-094, SUR-096).
-- **Shows:** Not Gunmetal's to define.
-- **Actions:** Not Gunmetal's to define.
+- **Shows:** Not Bytestream's to define.
+- **Actions:** Not Bytestream's to define.
 - **Form factors:** Whatever the other app supports.
 - **Serves:** R2: INT-097, MUS-206.
 
@@ -3345,7 +3345,7 @@ The rows with no home yet are of three kinds, and none is hidden:
 Every R1.2 and R1.3 row with a UI entry has a home in its own release. The
 remaining tables record the rows that have no UI by design, the rows whose
 named surface only partly exists in their release, and the features that
-have no home of Gunmetal's own.
+have no home of Bytestream's own.
 
 The security alignment also moved the desktop shell and its rows to Later (CLI-014,
 CLI-063, CLI-064, CLI-065, CLI-066, MUS-081, MUS-082, MUS-102), because the
@@ -3466,7 +3466,7 @@ explicit for the people building R1 and its point releases.
 
 ### Features with no home
 
-Only one R1 or R2 feature has no surface of Gunmetal's own, and it has none
+Only one R1 or R2 feature has no surface of Bytestream's own, and it has none
 by design. Four more have a home for part of what they name, while the rest
 belongs to a platform that is Later. None of them is a gap in this
 inventory; each is a decision to note.
@@ -3485,21 +3485,21 @@ R2 row fully homed. That edit belongs in the feature map, not here.
 
 ## Where rivals are already good
 
-The research shows that much of this navigation is not new, and Gunmetal
+The research shows that much of this navigation is not new, and Bytestream
 should say so rather than claim it.
 
 - **Spotify's desktop three-pane layout** (library, content, now playing or
   queue, and a bottom bar) set the pattern that Feishin and others copy, and
-  it is the model for CLI-060. The edge Gunmetal can claim is narrow: a
+  it is the model for CLI-060. The edge Bytestream can claim is narrow: a
   queue pane that can grow to full height after Spotify's 2024 change drew
   complaints, and no ads or podcasts in the Home.
 - **Spotify's phone app** keeps a few tabs with one clear job each, and its
   April 2026 tablet app reconfigures for the extra width rather than
-  stretching. Gunmetal's phone and tablet frames follow the same approach.
+  stretching. Bytestream's phone and tablet frames follow the same approach.
 - **Plexamp** is, by the music map's account, the best self-hosted
   listening experience, and its UltraBlur backgrounds are free. Its lyrics,
   equaliser and arrangeable Home need Plex Pass, according to the research;
-  that is where Gunmetal differs, not in the player's looks.
+  that is where Bytestream differs, not in the player's looks.
 - **Finamp** already says plainly when the server is transcoding; the
   quality badge (MUS-099) follows that example.
 - **Apple Music** in iOS 27 has a landscape player with lyrics beside the
@@ -3613,7 +3613,7 @@ Recovery, all R1. Every entry that the baseline shapes now has a
 | Releases, form factors, SUR-000, SUR-014, SUR-050, SUR-052, SUR-053, SUR-057, SUR-074, SUR-075, SUR-077, open question 9 | The desktop shell, its mini player, media panels, hotkeys, installers, downloads and exclusive output in R2 | Later, with the shell; desktops use the web client until then | SEC-TM-074, SEC-CLI-069 | Yes (the release scope; the feature map now agrees) |
 | SUR-002 | Private session reached from the full player's menu only | Also from an Options button on the wide bar, Private session first, so it is two interactions from the bar | SEC-PRV-024 | No |
 | SUR-003, SUR-103 | Stream limits only in R2 policies and the video limit card | R1 limits, server-wide and per guest, with a "too many streams" notice for music | SEC-TM-068, SEC-IAM-102, SEC-API-031 | Yes, decision 25 (the default values) |
-| SUR-014 | Other Gunmetal players signed in as the same person; nothing about household devices in use | The profile's own players, plus household devices in use shown only as "In use"; other people's players never listed | SEC-PRV-022, SEC-API-016, SEC-API-068, SEC-HIS-014 | No |
+| SUR-014 | Other Bytestream players signed in as the same person; nothing about household devices in use | The profile's own players, plus household devices in use shown only as "In use"; other people's players never listed | SEC-PRV-022, SEC-API-016, SEC-API-068, SEC-HIS-014 | No |
 
 The interface documents were then made consistent with each other. The
 decisions, which touch SUR-002, SUR-010, SUR-011, SUR-014, SUR-020,

@@ -23,7 +23,7 @@ It does not cover casting (Chromecast, AirPlay, DLNA), the sign-in design itself
 the player, except where an integration depends on them. Sibling research files own
 those areas.
 
-The architecture records constrain what Gunmetal can do here, so every
+The architecture records constrain what Bytestream can do here, so every
 recommendation below is checked against them:
 
 - The native API comes first. It uses random IDs, per-object authorisation and
@@ -37,7 +37,7 @@ recommendation below is checked against them:
   lives in an append-only, exportable log (record 1, decision 5).
 - There is no central account. Sign-in is by passkeys and OIDC with device-bound
   keys, and remote access runs over iroh (record 1, decision 7).
-- Gunmetal ships its own clients (record 1, decision 1), which means some
+- Bytestream ships its own clients (record 1, decision 1), which means some
   integrations that rivals need a separate helper app for (Discord presence,
   for example) can live in our own client.
 
@@ -52,15 +52,15 @@ than a server. Vote counts come from the Jellyfin feature board
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Published API reference | Tools can be built without reverse-engineering the server | Official Plex Media Server API reference published in 2025; versioned, with API 1.0.0 needing PMS 1.41.9 or newer | OpenAPI document generated from the server; 12.0 says endpoints missing from the spec must not be used | API documented on its developer site (depth unverified) | Jellyfin, for a spec that has been public for years; Plex caught up in 2025 | Gunmetal should generate its spec from the Rust protocol types so it cannot drift |
+| Published API reference | Tools can be built without reverse-engineering the server | Official Plex Media Server API reference published in 2025; versioned, with API 1.0.0 needing PMS 1.41.9 or newer | OpenAPI document generated from the server; 12.0 says endpoints missing from the spec must not be used | API documented on its developer site (depth unverified) | Jellyfin, for a spec that has been public for years; Plex caught up in 2025 | Bytestream should generate its spec from the Rust protocol types so it cannot drift |
 | Official SDKs | Typed client libraries in common languages | None official; python-plexapi is community-run | TypeScript, Kotlin and Swift SDKs maintained by the project, all active in late 2026 | (unverified) | Jellyfin | 12.0 updated its OpenAPI generator, so every SDK had to be regenerated |
 | Deprecation policy | Integrations do not break without warning | No published policy (unverified) | New in 12.0: deprecations stay marked for a whole major cycle before removal, but endpoints outside the spec can go in any major release | (unverified) | Jellyfin, on paper | The policy did not stop 12.0 from breaking Sonarr's connector (see pain points) |
 | Authentication for third-party tools | A tool proves who it is acting for | `X-Plex-Token` header or query parameter; legacy long-lived tokens plus 7-day JWTs since September 2025 | `Authorization: MediaBrowser` header or `ApiKey` query parameter; older headers and `api_key` disabled by default in 12.0 | Emby-style token headers; Emby 4.9.5 accepts both old and new forms, per a Sonarr PR | Plex is moving to short-lived, refreshable tokens | All three still accept tokens in query strings, which leak into logs |
 | Scoped, least-privilege API keys | A dashboard cannot delete your library | No scopes (unverified) | Dashboard API keys act with admin rights (unverified) | (unverified) | No media server; OpenSubsonic's API-key extension at least requires listing and revoking keys | This is the root of the third-party security problems listed under pain points |
 | Token lifetime and rotation | A leaked key stops working on its own | 7-day JWTs, refreshable; legacy tokens still accepted | Long-lived keys (unverified) | (unverified) | Plex | Plex's JWT rollout left developers without working examples, per its own forum thread |
 | Real-time event stream | Dashboards get pushed events instead of polling | Server notifications stream; Tracearr consumes Plex events over server-sent events | WebSocket session events exist, but Jellystat polled every second until users reported load problems | Tracearr needs a plugin for instant Emby events | Plex | Polling tools have caused thread-pool starvation on Jellyfin (Jellystat issue 328) |
-| Delta (incremental) sync | Clients and tools fetch only what changed | (unverified) | Kodi Sync Queue plugin provides it for the Kodi add-on; a general "differential API" request has 6 votes | (unverified) | Jellyfin, via an official plugin | Gunmetal syncs the library to devices, so a delta API is core, not optional |
-| Unauthenticated endpoint surface | Strangers cannot map or stream your library | (unverified) | Issue 5415 (2021) catalogued unauthenticated stream, subtitle, image and user endpoints; 12.0 continued path-traversal hardening | (unverified) | — | Gunmetal's signed, short-lived stream URLs avoid this class of problem |
+| Delta (incremental) sync | Clients and tools fetch only what changed | (unverified) | Kodi Sync Queue plugin provides it for the Kodi add-on; a general "differential API" request has 6 votes | (unverified) | Jellyfin, via an official plugin | Bytestream syncs the library to devices, so a delta API is core, not optional |
+| Unauthenticated endpoint surface | Strangers cannot map or stream your library | (unverified) | Issue 5415 (2021) catalogued unauthenticated stream, subtitle, image and user endpoints; 12.0 continued path-traversal hardening | (unverified) | — | Bytestream's signed, short-lived stream URLs avoid this class of problem |
 | Library-update API for outside tools | A downloader can say "this folder changed" | Used by the Plex connector in Sonarr and Lidarr (Radarr too, unverified) | `/Library/Media/Updated` with paths, used by Sonarr's "MediaBrowser" connector | Same MediaBrowser connector | Plex and Jellyfin, roughly equal | Lidarr can also notify Subsonic servers through `startScan` |
 | Metrics endpoint | Prometheus and Grafana can watch the server | None (unverified) | `/metrics` exporter merged in 2020 | (unverified) | Jellyfin | Request for it had 56 votes |
 | Agent and LLM access | Ask an assistant about your library | An OAuth-protected remote MCP server was reported alongside the 2025 API docs (unverified) | Community MCP servers (unverified) | (unverified) | Streamystats ships an AI chat over Jellyfin history | Emerging; low priority but cheap if scoped tokens exist |
@@ -69,13 +69,13 @@ than a server. Vote counts come from the Jellyfin feature board
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Jellyfin API compatibility | Existing Jellyfin apps (Finamp, Jellify, Feishin, Swiftfin, Kodi add-on) can connect | No | Native | Shared ancestry; 12.0 removed the `/emby` and `/mediabrowser` route prefixes | Navidrome 0.64.0 (September 2026) shipped an experimental Jellyfin music API, tested against Finamp and Jellify | Direct precedent for Gunmetal's adapter: a subset, off by default, with no new data model |
+| Jellyfin API compatibility | Existing Jellyfin apps (Finamp, Jellify, Feishin, Swiftfin, Kodi add-on) can connect | No | Native | Shared ancestry; 12.0 removed the `/emby` and `/mediabrowser` route prefixes | Navidrome 0.64.0 (September 2026) shipped an experimental Jellyfin music API, tested against Finamp and Jellify | Direct precedent for Bytestream's adapter: a subset, off by default, with no new data model |
 | Subsonic and OpenSubsonic API | Music apps such as Symfonium, Feishin, Amperfy, Supersonic and Tempus connect | No | No; a 77-vote request has been "started" since 2020, pointing to jellysub, archived in 2022 | No (unverified) | Navidrome, gonic, Ampache, LMS and others listed by OpenSubsonic | OpenSubsonic lists ten servers and nine clients as participants |
-| Extension discovery | Clients learn which optional features a server has | — | — | — | OpenSubsonic `getOpenSubsonicExtensions` (lyrics, transcoding, playback report, sonic similarity, index-based queue, API keys and more) | Lets Gunmetal advertise only what it really implements |
+| Extension discovery | Clients learn which optional features a server has | — | — | — | OpenSubsonic `getOpenSubsonicExtensions` (lyrics, transcoding, playback report, sonic similarity, index-based queue, API keys and more) | Lets Bytestream advertise only what it really implements |
 | Password-free auth for compatible clients | Subsonic clients work without the server storing a password | — | — | — | OpenSubsonic `apiKeyAuthentication`: revocable keys, and a recommendation to drop salted-token auth | The classic Subsonic token scheme needs a plaintext-equivalent password, which a passkey-only account does not have |
-| Documented client quirks | Each supported app actually works | — | — | — | Navidrome documents per-client workarounds (ID lengths for Finamp, case-insensitive paths for Jellify, `AlbumIds` for Feishin) | Gunmetal needs the same, plus tests against real apps |
-| Kodi as a client | Kodi's native player against your server | Third-party add-on (unverified) | Official Kodi add-on plus Kodi Sync Queue plugin | Add-on (unverified) | Jellyfin | Low priority, since Gunmetal ships its own players |
-| Music Assistant source | Play the library through Home Assistant to Sonos, AirPlay, Cast and DLNA players | Supported | Supported | Supported | Music Assistant also supports Subsonic servers, with a scrobbler module | Gunmetal gets this for free through the OpenSubsonic adapter |
+| Documented client quirks | Each supported app actually works | — | — | — | Navidrome documents per-client workarounds (ID lengths for Finamp, case-insensitive paths for Jellify, `AlbumIds` for Feishin) | Bytestream needs the same, plus tests against real apps |
+| Kodi as a client | Kodi's native player against your server | Third-party add-on (unverified) | Official Kodi add-on plus Kodi Sync Queue plugin | Add-on (unverified) | Jellyfin | Low priority, since Bytestream ships its own players |
+| Music Assistant source | Play the library through Home Assistant to Sonos, AirPlay, Cast and DLNA players | Supported | Supported | Supported | Music Assistant also supports Subsonic servers, with a scrobbler module | Bytestream gets this for free through the OpenSubsonic adapter |
 | Long-lived compatibility guarantees | Old apps keep working after upgrades | (unverified) | Old third-party clients that relied on legacy routes or auth broke in 12.0 | (unverified) | — | An adapter should pin a target Jellyfin API version and say so |
 
 ### Plugins and the extension model
@@ -89,7 +89,7 @@ than a server. Vote counts come from the Jellyfin feature board
 | Per-user plugin settings | Each person links their own Last.fm or Trakt account | n/a | Missing; the ListenBrainz plugin says the admin must configure it for every user; two requests (4 votes each) | (unverified) | Navidrome's built-in scrobblers authorise per user | Also a privacy issue: the admin holds everyone's tokens |
 | Settings UI generated from a schema | Plugins get settings screens without shipping their own web code | n/a | Plugins ship their own HTML and JavaScript config pages | (unverified) | Navidrome 0.60.0 renders plugin settings with a JSONForms-based interface | Safer than letting plugins inject script into the admin UI |
 | Stable plugin ABI across upgrades | Upgrading the server does not break every plugin | n/a | 12.0 needs all third-party plugins removed first and rebuilt for .NET 10; 10.11.9 also broke repository lookups (issue 16905) | (unverified) | Nobody has solved this | A versioned WebAssembly interface (WIT) is the obvious answer |
-| Catalog trust | Know who built a plugin and that it was not tampered with | n/a | Official manifest URL; extra repositories added by URL; installer rejected unsafe package names only from 12.0 | Curated catalog (secondary source) | No signing anywhere (unverified) | Gunmetal should sign first-party plugins and show the publisher |
+| Catalog trust | Know who built a plugin and that it was not tampered with | n/a | Official manifest URL; extra repositories added by URL; installer rejected unsafe package names only from 12.0 | Curated catalog (secondary source) | No signing anywhere (unverified) | Bytestream should sign first-party plugins and show the publisher |
 | Plugin languages | Community can write plugins in a familiar language | n/a | C# only | .NET (unverified) | Navidrome PDKs for Go, Rust, Python and JavaScript | — |
 | Extension points | What a plugin may hook into | n/a | Metadata, auth providers, notifications, scheduled tasks, REST endpoints, and from 12.0 search providers and recommendation data | (unverified) | Jellyfin for breadth; Navidrome covers metadata agents, scrobblers, lyrics, sonic similarity, scheduler and task queues | Start narrow and safe |
 | Isolated plugin storage | Removing a plugin removes its data | n/a | Per-plugin config files (unverified) | (unverified) | Navidrome: per-plugin cache namespace and, from 0.64.0, plugin storage | — |
@@ -106,12 +106,12 @@ than a server. Vote counts come from the Jellyfin feature board
 | Payload templating | Shape each message for its destination | Fixed JSON | Handlebars templates with helpers | Fixed JSON (unverified) | Jellyfin | Tautulli's evaluated notification text was a remote-code-execution bug in 2026; templates must be logic-less |
 | Test button and sample payload | Check a webhook works before relying on it | (unverified) | Missing; issues 29 (48 reactions) and 210 (28) ask for it | "View sample payload" button added in the 4.8 cycle | Emby | Cheap to build, clearly wanted |
 | Filters by event, user and library | Only the events you care about | Per-account webhooks; owner also gets server-wide events | Per-webhook item-type and user filters (unverified) | Per-event URLs plus user and library multi-select | Emby | — |
-| Grouping and debounce | "Season 3 added" instead of ten episode messages | No (unverified) | Requested in issues 31 (7 reactions) and 329 (7) | Delays events until metadata is complete | — | Gunmetal knows when a scan batch ends, so it can group |
+| Grouping and debounce | "Season 3 added" instead of ten episode messages | No (unverified) | Requested in issues 31 (7 reactions) and 329 (7) | Delays events until metadata is complete | — | Bytestream knows when a scan batch ends, so it can group |
 | Complete payloads | IDs and metadata are filled in when the event fires | (unverified) | Users ask for more template variables (issue 147) | Early events lacked provider IDs until 4.8 | — | Fire after metadata, not after file discovery |
 | Authenticity (signing) | The receiver can prove the server sent it | Not documented (unverified) | Custom headers only | Users asked for custom headers to carry API keys | Standard Webhooks: HMAC-SHA256 with id, timestamp and signature headers, plus replay protection | None of the three sign payloads, as far as could be checked |
 | Retries and delivery log | Missed events are not lost | (unverified) | (unverified) | (unverified) | Standard Webhooks guidance | WatchState recommends scheduled polling as a backstop because webhooks get missed |
 | Artwork in payload | Rich Discord or chat embeds | Thumbnail included (unverified) | Request to add poster images (1 vote) | (unverified) | — | Use signed, short-lived image URLs, never a token |
-| Played and unplayed events | Sync tools react to manual "mark watched" | (unverified) | Requested (issue 118, 8 reactions) | (unverified) | — | Comes free from Gunmetal's watch log |
+| Played and unplayed events | Sync tools react to manual "mark watched" | (unverified) | Requested (issue 118, 8 reactions) | (unverified) | — | Comes free from Bytestream's watch log |
 | Watchlist events | Request tools react to watchlist changes | Requested on the forum (9 votes) | n/a | n/a | — | — |
 | Notifications to viewers | "A new episode of your show is here" | (unverified) | Subscribe-to-show request 50 votes; mobile push 48 votes | Push to Emby apps (secondary source) | Seerr tells requesters when their title is available | Push on iOS needs Apple's service, which sits awkwardly with "no central account" |
 | Admin notifications | Know about updates, restarts and failures | Database backup and corruption events; Home Assistant shows server updates | Update notification 51 votes (planned); restart-required 19 | (unverified) | Plex | — |
@@ -125,15 +125,15 @@ in February 2026; Overseerr's repository is archived and Seerr has 12,770 stars.
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Built-in requests | Ask for a title inside the server's own app | No | No; a built-in request feature was declined (24 votes) | No | Seerr, with Ombi (4,105 stars) as the older alternative | Gunmetal should integrate, not rebuild |
+| Built-in requests | Ask for a title inside the server's own app | No | No; a built-in request feature was declined (24 votes) | No | Seerr, with Ombi (4,105 stars) as the older alternative | Bytestream should integrate, not rebuild |
 | Server sign-in and user import | Same accounts in the request tool | Seerr supports it | Seerr supports it | Seerr supports it | Seerr | With passkey-only accounts, Seerr's password sign-in will not work as-is |
 | Library availability sync | The request tool knows what you already have | Seerr scans the server | Seerr scans the server | Seerr scans the server | Seerr | Needs external IDs (TMDB, TVDB, IMDb) on every item |
 | Per-season and per-movie requests | Ask for exactly what you want | Via Seerr | Via Seerr | Via Seerr | Seerr | Single-episode requests: issue 264, 72 reactions |
 | Separate 4K requests | 4K goes to a separate library or instance | Via Seerr | Via Seerr | Via Seerr | Seerr has dedicated 4K request and auto-approve permissions | — |
 | Auto-approval | Trusted users skip the queue | Via Seerr | Via Seerr | Via Seerr | Seerr, with separate movie, TV and 4K flags | — |
 | Quotas | Limit requests per user per period | Via Seerr | Via Seerr | Via Seerr | Seerr: movie and TV limits over a number of days | — |
-| Watchlist auto-request | Adding to a watchlist files a request | Plex watchlist feeds Seerr's auto-request | Jellyfin has no watchlist yet (1,294 votes, planned) | No | Seerr with Plex | Gunmetal's own watchlist could feed Seerr the same way |
-| Issue reporting | Users flag broken audio or bad subtitles | Via Seerr | Via Seerr | Via Seerr | Seerr | Could also live in Gunmetal's player |
+| Watchlist auto-request | Adding to a watchlist files a request | Plex watchlist feeds Seerr's auto-request | Jellyfin has no watchlist yet (1,294 votes, planned) | No | Seerr with Plex | Bytestream's own watchlist could feed Seerr the same way |
+| Issue reporting | Users flag broken audio or bad subtitles | Via Seerr | Via Seerr | Via Seerr | Seerr | Could also live in Bytestream's player |
 | Requester notifications | Told when the title arrives | Via Seerr | Via Seerr | Via Seerr | Seerr: email, web push, Discord, webhook, Gotify, ntfy, Pushbullet, Pushover, Slack, Telegram | — |
 | Music requests | Request albums through Lidarr | Not in Seerr | Not in Seerr | Not in Seerr | Nobody mainstream; Seerr's music PR was closed in November 2025 in favour of a new one; forks such as SeerrNG exist | Issue 96: 134 reactions, 78 comments |
 | Removal requests | Ask for something to be deleted | No | No | No | Nobody; Seerr issue 308 has 93 reactions | Maintainerr fills part of this |
@@ -148,12 +148,12 @@ in February 2026; Overseerr's repository is archived and Seerr has 12,770 stars.
 | Path-scoped refresh | Only the changed folder is rescanned | Partial scans (detail unverified) | Updated-media endpoint takes paths | Same | Jellyfin's endpoint is simple and explicit | — |
 | Connector stability | Upgrading the server does not silently break imports | — | 12.0's auth change broke the connector until a Sonarr fix merged on 2026-07-27 (v5 branch, backport promised) | Accepts both header styles | — | The old connector's "Test" button passed even with a fake key (Sonarr issue 8805) |
 | Filesystem watching | Changes are picked up without any helper | Automatic scanning option (unverified) | Real-time monitoring option (unverified) | (unverified) | — | Watching is unreliable on SMB and NFS mounts, which is why people rely on connectors |
-| Quality upgrades | A better copy does not reset progress or show as new | (unverified) | "Recently Added shows upgrades" 62 votes; "keep watched state on new version" 5 votes | (unverified) | — | Gunmetal can match on external IDs and keep the watch log entry |
+| Quality upgrades | A better copy does not reset progress or show as new | (unverified) | "Recently Added shows upgrades" 62 votes; "keep watched state on new version" 5 votes | (unverified) | — | Bytestream can match on external IDs and keep the watch log entry |
 | External IDs on every item | *arr apps, Seerr and Maintainerr can match items | Exposed as GUIDs | Exposed as provider IDs | Exposed as provider IDs | All three | Maintainerr cross-checks matches by release year |
 | Delete propagation | Deleting in one place cleans up the others | No | No | No | Maintainerr and Janitorr remove files, unmonitor in *arr and clear Seerr requests | — |
 | Missing-episode awareness | See which episodes are missing | (unverified) | "Display missing episodes" 343 votes (started); pulling Sonarr's schedule was declined | (unverified) | Sonarr's own calendar | — |
 | Music metadata dependency | Music downloads import reliably | — | — | — | — | Lidarr reads from its own lidarr.audio cache; issue 5498 (37 comments, 15 reactions) records outages, and issue 5733 shows albums that exist on MusicBrainz but cannot be imported |
-| Book automation | Books arrive like films do | — | — | — | — | Readarr was retired in June 2025; out of Gunmetal's first-version scope anyway |
+| Book automation | Books arrive like films do | — | — | — | — | Readarr was retired in June 2025; out of Bytestream's first-version scope anyway |
 | Quality-profile tooling | Sensible download profiles | — | — | — | Recyclarr (2,128 stars) syncs community profiles into Sonarr and Radarr | Not the server's job; listed so the boundary is clear |
 
 ### Subtitle automation (Bazarr)
@@ -162,7 +162,7 @@ in February 2026; Overseerr's repository is archived and Seerr has 12,770 stars.
 |---|---|---|---|---|---|---|
 | Refresh after a subtitle download | New subtitles show up immediately | Supported by Bazarr | Bazarr's Jellyfin support merged in April 2026; a fallback-refresh bug was fixed in September 2026 | Not supported by Bazarr | Plex, by maturity | Bazarr refreshes Jellyfin items by IMDb ID |
 | Search when you press play | Missing subtitles are fetched on demand | Bazarr listens for Plex play and resume webhooks; needs Plex Pass | Not supported | Not supported | Plex plus Bazarr | Bazarr's webhook URL carries its API key in the query string |
-| Pick up new subtitles mid-playback | No need to stop and restart | No; Bazarr's docs say to stop and resume | (unverified) | (unverified) | Nobody | Gunmetal owns the player, so it can offer the new track live |
+| Pick up new subtitles mid-playback | No need to stop and restart | No; Bazarr's docs say to stop and resume | (unverified) | (unverified) | Nobody | Bytestream owns the player, so it can offer the new track live |
 | In-player subtitle search | Search from the playback screen | Built in (unverified) | Declined (2 votes); OpenSubtitles plugin exists | (unverified) | Plex (unverified) | — |
 
 ### Watch-state tracking and sync services
@@ -177,7 +177,7 @@ in February 2026; Overseerr's repository is archived and Seerr has 12,770 stars.
 | Anime trackers (AniList, MyAnimeList, Kitsu) | Anime progress kept in sync | Third-party tools (unverified) | Request 14 votes | (unverified) | MALSync (2,993 stars) for web players | Kometa also has a MyAnimeList connector |
 | Cross-server watch-state sync | Same progress on two servers, or during a migration | Account-level sync for matched items (unverified) | None | None | WatchState (1,571 stars) syncs play state and resume points between Plex, Jellyfin and Emby without third-party services; JellyPlex-Watched (1,049) and CrossWatch (924) do similar jobs | — |
 | Self-hosted tracker | Keep a Trakt-like history without Trakt | — | — | — | Yamtrack (3,665 stars) and Ryot (3,616) | Popularity tracks the Trakt price rises |
-| Watch-history view | "What did I watch, and when?" | (unverified) | "Watched History" 830 votes (planned) | (unverified) | Trakt | Gunmetal's watch log is this data |
+| Watch-history view | "What did I watch, and when?" | (unverified) | "Watched History" 830 votes (planned) | (unverified) | Trakt | Bytestream's watch log is this data |
 | Watch-history export | Take your history with you | (unverified) | "Export settings and watched status" 17 votes | (unverified) | WatchState backs up play state in portable formats | Record 1 already promises an exportable log |
 | Resume-position sync | Continue on another server where you stopped | (unverified) | No | No | WatchState | — |
 | Ratings sync | Ratings follow you to trackers | PlexTraktSync | (unverified) | (unverified) | CrossWatch syncs ratings, watchlists, history and progress across many trackers | — |
@@ -194,15 +194,15 @@ those are the three product columns in this table.
 | ListenBrainz scrobbling | Plays counted on the open MusicBrainz service | Not supported; requested since 2018 (23 votes); a bridge called Eavesdrop.FM uses Plex Pass webhooks | Third-party plugin (219 stars) | Built in, per user | Navidrome | Request on the Jellyfin board: 28 votes |
 | Now-playing updates | Friends see what is playing now | (unverified) | ListenBrainz plugin sends them | Scrobbler capability includes now playing | Navidrome and the Jellyfin plugin | — |
 | Loved-track sync | Hearts match between server and service | Requested on the forum, closed as a duplicate | ListenBrainz plugin syncs both ways when MusicBrainz IDs are present | (unverified) | Jellyfin ListenBrainz plugin | — |
-| Import play counts from a service | Years of Last.fm history visible in your player | Requested on the forum | No | (unverified) | Nobody | Gunmetal could import into the watch log, marked as imported |
+| Import play counts from a service | Years of Last.fm history visible in your player | Requested on the forum | No | (unverified) | Nobody | Bytestream could import into the watch log, marked as imported |
 | Offline scrobble queue | Plays made offline or during an outage still count | (unverified) | ListenBrainz plugin caches listens while the service is down and can back them up to files | (unverified) | Jellyfin ListenBrainz plugin | Last.fm's rules say cached scrobbles must be sent in order, oldest first |
 | Per-user credentials | Each person links their own account | Per Plex account (unverified) | Admin configures every user | Per user | Navidrome | — |
-| Spec-compliant scrobble threshold | Skipped tracks do not count | (unverified) | (unverified) | (unverified) | Both services set the rule: tracks over 30 seconds, counted after half the track or four minutes, whichever comes first | Gunmetal's client knows exact play time, including offline |
-| MusicBrainz IDs in submissions | Scrobbles link to the right recording | Plex matches music to MusicBrainz (forum claim) | Optional in the ListenBrainz plugin | (unverified) | — | Gunmetal reads MBIDs from tags at scan time |
+| Spec-compliant scrobble threshold | Skipped tracks do not count | (unverified) | (unverified) | (unverified) | Both services set the rule: tracks over 30 seconds, counted after half the track or four minutes, whichever comes first | Bytestream's client knows exact play time, including offline |
+| MusicBrainz IDs in submissions | Scrobbles link to the right recording | Plex matches music to MusicBrainz (forum claim) | Optional in the ListenBrainz plugin | (unverified) | — | Bytestream reads MBIDs from tags at scan time |
 | Service playlists into the library | ListenBrainz daily and weekly mixes appear as playlists | Requested (7 votes) | ListenBrainz plugin syncs generated playlists | Plugin with 283 stars | Navidrome plugin | — |
 | Scrobble hub | One place that relays to many services | — | — | — | multi-scrobbler (1,248 stars) relays from many sources to many destinations | — |
 | Listening year-in-review | A "Wrapped" for your own library | (unverified) | jellyfin-rewind (376 stars) | Spindle stats plugin (81 stars) | — | Strong demand on every server |
-| Scrobbles from third-party apps | Plays from Symfonium or Finamp count too | — | Playback reporting from Jellyfin clients | Subsonic `scrobble` endpoint | Navidrome | Gunmetal's adapters must feed the same watch log |
+| Scrobbles from third-party apps | Plays from Symfonium or Finamp count too | — | Playback reporting from Jellyfin clients | Subsonic `scrobble` endpoint | Navidrome | Bytestream's adapters must feed the same watch log |
 
 ### Statistics, monitoring and dashboards
 
@@ -211,9 +211,9 @@ those are the three product columns in this table.
 | Live sessions | Who is playing what, right now | Built-in dashboard (detail unverified) | Built-in dashboard | Built in | Tautulli and Tracearr show more detail | — |
 | Per-user playback history | What each person watched | Basic history (unverified) | Official Playback Reporting plugin | Plugin (unverified) | Tautulli | — |
 | Usage graphs and library stats | Trends over time | Tautulli (6,598 stars) | Jellystat (2,485 stars, now mid-rebuild), Streamystats (818), finstats; built-in stats request has 36 votes | Jellystat has an Emby mode; Tracearr | Tautulli for Plex; Tracearr across all three | Users want this built in |
-| Direct play, remux and transcode breakdown | See how hard the server is working | Tautulli | Streamystats and Tracearr | Tracearr | Tracearr | This is Gunmetal's core claim, so it should be front and centre |
+| Direct play, remux and transcode breakdown | See how hard the server is working | Tautulli | Streamystats and Tracearr | Tracearr | Tracearr | This is Bytestream's core claim, so it should be front and centre |
 | Bandwidth and codec stats | Plan hardware and upload capacity | Tautulli | Tracearr | Tracearr | Tracearr | — |
-| Account-sharing detection | Spot a shared password being abused | Tracearr | Tracearr | Tracearr | Tracearr (2,680 stars): impossible-travel alerts, concurrent-stream limits, trust scores | Gunmetal's device-bound keys make device identity strong |
+| Account-sharing detection | Spot a shared password being abused | Tracearr | Tracearr | Tracearr | Tracearr (2,680 stars): impossible-travel alerts, concurrent-stream limits, trust scores | Bytestream's device-bound keys make device identity strong |
 | Stop a stream | Kick a misbehaving session | Via Tautulli (detail unverified) | Request 402 votes, open | (unverified) | Tracearr automations | — |
 | Recently-added newsletters | Weekly email of new arrivals | Tautulli | No | No | Tautulli | Tautulli fixed a remote-code-execution bug in newsletter templates in May 2026 |
 | Year in review | A shareable summary of the year | Wrapperr (456 stars), plex-rewind (304) | jellyfin-wrapped (85) | No | — | Should be built in |
@@ -228,11 +228,11 @@ those are the three product columns in this table.
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
 | Collections from external lists | Collections built from IMDb, Trakt, MDBList, Letterboxd, TMDB and anime lists | Kometa (3,442 stars) | Kometa support in progress on a branch (issue 3351, July 2026); smaller tools such as Jellyfin Collection | Kometa (unverified) | Kometa | Kometa's config also lists Simkl, Yamtrack and other trackers as sources |
-| Poster overlays | Badges for 4K, HDR, audio format or ratings | Kometa | None built in; a Kometa integration request was declined | (unverified) | Kometa | Overlays are baked into poster files; Gunmetal can draw them in the client instead |
+| Poster overlays | Badges for 4K, HDR, audio format or ratings | Kometa | None built in; a Kometa integration request was declined | (unverified) | Kometa | Overlays are baked into poster files; Bytestream can draw them in the client instead |
 | Poster and title-card generation | Consistent artwork | Posterizarr (931 stars) | Posterizarr | Posterizarr | Posterizarr | — |
 | Smart collections | Collections defined by rules | Smart collections (unverified) | Request 104 votes | (unverified) | Plex (unverified) | — |
 | Nested and cross-library collections | Franchises across films and shows | (unverified) | Nested 44 votes; cross-library 44; multiple sets 46 | (unverified) | — | — |
-| Customisations that survive database loss | Rebuilding the server keeps your edits | No | NFO sidecar files | NFO (unverified) | Kometa, which keeps customisations outside the server database | Fits Gunmetal's "SQLite is a cache" rule |
+| Customisations that survive database loss | Rebuilding the server keeps your edits | No | NFO sidecar files | NFO (unverified) | Kometa, which keeps customisations outside the server database | Fits Bytestream's "SQLite is a cache" rule |
 | External ratings | IMDb, Rotten Tomatoes, Letterboxd scores | Some sources shown (unverified) | Request 196 votes; a community ratings plugin has 126 stars | (unverified) | — | Fetching ratings needs network grants |
 | "Leaving soon" cleanup | Unwatched titles warned, then removed | Maintainerr (2,315 stars) | Maintainerr; Janitorr (757) | Maintainerr | Maintainerr: rule builder across server, *arr apps, Seerr and stats tools | Needs per-item last-played and play counts in the API |
 | Bulk metadata editing | Fix many items at once | (unverified) | Request 186 votes | (unverified) | — | — |
@@ -250,7 +250,7 @@ those are the three product columns in this table.
 | Sonos playback | Send music to Sonos | Via HA's Plex and Sonos link | Via Music Assistant | Via Music Assistant | Plex | — |
 | Voice assistants | "Alexa, play..." | Alexa skill (unverified) | Requests: 243 and 50 votes, both open | (unverified) | Plex (unverified) | Voice platforms need a cloud endpoint, which conflicts with "no central account" |
 | MQTT events | Events onto an MQTT broker | No | Webhook plugin | (unverified) | Jellyfin | — |
-| Control playback devices | Pause the TV from HA | Clients controllable (unverified) | Remote entities | (unverified) | — | Gunmetal's own clients can expose control through the server |
+| Control playback devices | Pause the TV from HA | Clients controllable (unverified) | Remote entities | (unverified) | — | Bytestream's own clients can expose control through the server |
 
 ### Social presence (Discord)
 
@@ -258,7 +258,7 @@ those are the three product columns in this table.
 |---|---|---|---|---|---|---|
 | Native rich presence | Friends see what you are playing | No; forum request with 100 votes since 2018; separate Plexamp request | No; request 5 votes | No | Nobody among servers | — |
 | Desktop bridge app | Presence via a companion app | discord-rich-presence-plex (437 stars) needs Discord's desktop app on the same machine | Jellyfin-RPC (archived, last pushed September 2026); MBCord (100 stars) | MBCord | — | Bridges need a token for the server and another app running all day |
-| Server-side presence | Presence without a desktop app | — | — | — | Navidrome plugin (175 stars) works server-side but stores the user's Discord token, which its own docs say may break Discord's terms | Not acceptable for Gunmetal |
+| Server-side presence | Presence without a desktop app | — | — | — | Navidrome plugin (175 stars) works server-side but stores the user's Discord token, which its own docs say may break Discord's terms | Not acceptable for Bytestream |
 | Album art in presence | Cover shown in Discord | Bridge uploads covers to public image hosts | — | — | Navidrome plugin uses Cover Art Archive URLs | Public URLs only; never expose the server |
 | Channel announcements | New arrivals posted to a Discord channel | Webhooks (Plex Pass) or Tautulli | Webhook plugin's Discord destination | Webhooks (Premiere) | Jellyfin | — |
 
@@ -266,8 +266,8 @@ those are the three product columns in this table.
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Invitations | Friends join with a link | Invites through plex.tv accounts | Sign-up page request 227 votes | (unverified) | Wizarr (3,207 stars) works with all three | Gunmetal can issue invite links natively |
-| OIDC single sign-on | Use Authentik, Authelia, Keycloak or Google | Plex account only | 1,191 votes (planned); the main SSO plugin is archived (last pushed May 2026) | (unverified) | — | Native in Gunmetal per record 1 |
+| Invitations | Friends join with a link | Invites through plex.tv accounts | Sign-up page request 227 votes | (unverified) | Wizarr (3,207 stars) works with all three | Bytestream can issue invite links natively |
+| OIDC single sign-on | Use Authentik, Authelia, Keycloak or Google | Plex account only | 1,191 votes (planned); the main SSO plugin is archived (last pushed May 2026) | (unverified) | — | Native in Bytestream per record 1 |
 | LDAP | Directory-backed accounts | No | Official LDAP plugin | (unverified) | Jellyfin | — |
 | Device sign-in codes | Sign in a TV without typing a password | Link codes (unverified) | Quick Connect; QR code request 225 votes | (unverified) | — | Navidrome's Jellyfin adapter also implements Quick Connect |
 | User groups | Manage family and friends as groups | (unverified) | Request 202 votes | (unverified) | — | Useful for scoping integrations too |
@@ -277,11 +277,11 @@ those are the three product columns in this table.
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
 | Settings export and import | Move or restore configuration | (unverified) | Completed (899 votes) | (unverified) | Jellyfin | — |
-| Watch-state migration | Switch servers without losing progress | — | — | — | WatchState pulls from Plex into Jellyfin or Emby | Gunmetal needs Plex and Jellyfin importers on day one |
-| Playlist import | Bring Spotify or M3U playlists | (unverified) | Spotify import 29 votes; import from Plex, Trakt or IMDb 31 | (unverified) | — | M3U is on Gunmetal's roadmap |
+| Watch-state migration | Switch servers without losing progress | — | — | — | WatchState pulls from Plex into Jellyfin or Emby | Bytestream needs Plex and Jellyfin importers on day one |
+| Playlist import | Bring Spotify or M3U playlists | (unverified) | Spotify import 29 votes; import from Plex, Trakt or IMDb 31 | (unverified) | — | M3U is on Bytestream's roadmap |
 | Playlist export | Take playlists elsewhere | (unverified) | 23 votes | (unverified) | — | — |
-| Backup and restore | Recover from disk loss | Scheduled database backup with webhook event | Backup and restore 142 votes (started); scheduled backups 91 (planned) | (unverified) | Plex | Gunmetal only needs to back up the watch log and config |
-| Open history format | History readable by other tools | No | No | No | ListenBrainz's documented listen JSON is the nearest thing | Gunmetal's log format should be documented and versioned |
+| Backup and restore | Recover from disk loss | Scheduled database backup with webhook event | Backup and restore 142 votes (started); scheduled backups 91 (planned) | (unverified) | Plex | Bytestream only needs to back up the watch log and config |
+| Open history format | History readable by other tools | No | No | No | ListenBrainz's documented listen JSON is the nearest thing | Bytestream's log format should be documented and versioned |
 
 ## Pain points and unmet demand
 
@@ -470,7 +470,7 @@ those are the three product columns in this table.
     Evidence: https://features.jellyfin.org/posts/2329/improve-recently-added-to-not-show-upgraded-items,
     https://features.jellyfin.org/posts/1588/keep-seen-status-when-sonarr-radarr-download-a-new-video-version.
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain point it answers and what has to be true for it to work.
 
@@ -505,7 +505,7 @@ Each idea names the pain point it answers and what has to be true for it to work
    change or a phone that was offline never loses a play: the plugin resumes from
    its cursor, in order, as Last.fm's rules require. The same log answers "what did
    I watch", feeds year-in-review, and exports in documented formats. Because the
-   log is the source of truth, Gunmetal is a self-hosted tracker in its own right,
+   log is the source of truth, Bytestream is a self-hosted tracker in its own right,
    and Trakt or Simkl become optional mirrors rather than the record. Technically,
    each event needs a stable ID for idempotent delivery, client-side buffering of
    offline plays with real timestamps, and an importer for Last.fm, ListenBrainz,
@@ -529,7 +529,7 @@ Each idea names the pain point it answers and what has to be true for it to work
    breakdown, bandwidth, new-device and concurrent-stream alerts, stopping a
    session, and a music and video year in review, all computed from the watch log
    and session data the server already has. The transcode breakdown is also the
-   proof of Gunmetal's main claim, so it belongs on the admin home screen. Expose a
+   proof of Bytestream's main claim, so it belongs on the admin home screen. Expose a
    Prometheus endpoint for people who already run Grafana. Technically, the server
    records the playback decision (direct, remux, transcode, and why) per session,
    and device-bound keys (record 1, decision 7) give reliable device identity for
@@ -538,7 +538,7 @@ Each idea names the pain point it answers and what has to be true for it to work
 6. **Compatibility adapters scoped like Navidrome's (pain points 6, 12, 17).**
    Navidrome's experimental Jellyfin music API shows a non-Jellyfin server can
    serve Finamp, Jellify and Feishin from a subset of endpoints with no new data
-   model. Gunmetal should do the same for music first, then video, and implement
+   model. Bytestream should do the same for music first, then video, and implement
    OpenSubsonic with `apiKeyAuthentication` only, since passkey accounts have no
    password to hash. That one adapter brings dozens of music apps, Music Assistant
    (and so Home Assistant and Sonos) and Lidarr's Subsonic refresh connector.
@@ -553,14 +553,14 @@ Each idea names the pain point it answers and what has to be true for it to work
    path-scoped refresh endpoint and filesystem watching where it works. Treat a
    quality upgrade as a replacement: keep identity, watch state and position, and
    do not announce it as new. Read music identity from tags and MusicBrainz IDs at
-   scan time so Gunmetal never depends on Lidarr's metadata cache. Technically,
+   scan time so Bytestream never depends on Lidarr's metadata cache. Technically,
    items need a stable identity built from external IDs and file fingerprints that
    survives renames and replacements, and refresh calls need scoped tokens.
 
 8. **Be the best backend for Seerr rather than a rival (pain point 10).** Expose
    external IDs, availability per quality, and a watchlist that Seerr can read for
-   auto-requests, and let users open Seerr from a title page in Gunmetal's
-   clients. Technically, either Seerr learns Gunmetal's native API or the Jellyfin
+   auto-requests, and let users open Seerr from a title page in Bytestream's
+   clients. Technically, either Seerr learns Bytestream's native API or the Jellyfin
    adapter covers what Seerr's Jellyfin integration calls, and sign-in for Seerr
    must work without passwords (for example through OIDC, which Seerr users are
    also asking for).
@@ -569,12 +569,12 @@ Each idea names the pain point it answers and what has to be true for it to work
    Declarative collections and smart playlists live in a config file that survives
    a database rebuild, which matches the "SQLite is a cache" rule. External list
    sources (Trakt, MDBList, Letterboxd, TMDB) are plugins with network grants.
-   Quality and rating badges are drawn by Gunmetal's own clients from technical
+   Quality and rating badges are drawn by Bytestream's own clients from technical
    metadata instead of being baked into poster files, so artwork stays clean.
    Technically, this needs a small query language for smart collections and a
    stable on-disk format.
 
-10. **Discord presence from our own clients (pain point 13).** Gunmetal's desktop
+10. **Discord presence from our own clients (pain point 13).** Bytestream's desktop
     client can talk to the local Discord app directly, with no extra helper and no
     tokens on the server, using cover art from Cover Art Archive when a MusicBrainz
     ID is known and no image otherwise. It should be opt-in, per library, with a
@@ -582,16 +582,16 @@ Each idea names the pain point it answers and what has to be true for it to work
     presence may not be possible without a Discord partnership (unverified).
 
 11. **Home Assistant from the server and from the clients (pain point 17).** Each
-    Gunmetal client session appears as a controllable media player, the library can
+    Bytestream client session appears as a controllable media player, the library can
     be browsed and searched from HA, and Music Assistant works through
-    OpenSubsonic. MQTT events come from the webhook system. Technically, Gunmetal
+    OpenSubsonic. MQTT events come from the webhook system. Technically, Bytestream
     needs either its own HA integration (maintained in HA's repository or as a
     custom component) or full coverage of what HA's Jellyfin integration calls.
     Voice assistants need a cloud endpoint and are better left to Home Assistant's
     own voice features.
 
 12. **Live subtitle pickup (subtitle pain in the Bazarr rows).** When Bazarr writes
-    a new sidecar and calls the refresh endpoint, Gunmetal's player can offer the
+    a new sidecar and calls the refresh endpoint, Bytestream's player can offer the
     new track mid-playback instead of requiring stop and resume. Technically, this
     needs an item-changed event to the active session and a scoped token for
     Bazarr.
@@ -631,8 +631,8 @@ Each idea names the pain point it answers and what has to be true for it to work
   target LAN services such as Home Assistant, while plugin traffic to the LAN should
   be blocked by default. The rules for the two must be different and clearly shown.
 - **Built-in features compete with popular tools.** Tautulli, Seerr, Kometa and
-  Maintainerr have large communities. Users will run them alongside Gunmetal during
-  any migration, so the adapters must serve them well even while Gunmetal builds
+  Maintainerr have large communities. Users will run them alongside Bytestream during
+  any migration, so the adapters must serve them well even while Bytestream builds
   native alternatives.
 - **Filesystem watching is unreliable on network shares**, so the *arr connectors
   remain the dependable path and must keep working across releases.
@@ -657,7 +657,7 @@ Each idea names the pain point it answers and what has to be true for it to work
 4. Which notification destinations are first-party, and which are plugins?
 5. How do users sign in to tools such as Seerr that expect a password, given
    passkey-only accounts: app passwords, OIDC, or device-code flows?
-6. Should two Gunmetal servers (for example, family members' servers) be able to
+6. Should two Bytestream servers (for example, family members' servers) be able to
    share watch state or recommendations over iroh, replacing WatchState-style
    tools?
 7. Is a remote MCP endpoint for AI agents worth exposing, given scoped read-only
@@ -665,7 +665,7 @@ Each idea names the pain point it answers and what has to be true for it to work
 8. What licence terms apply to third-party WebAssembly plugins under AGPL?
 9. Can Discord presence work on mobile without a partnership? (unverified)
 10. Which OpenSubsonic clients support `apiKeyAuthentication` today? (unverified)
-11. Should Gunmetal accept Plex-style webhooks from Plex itself during a migration
+11. Should Bytestream accept Plex-style webhooks from Plex itself during a migration
     period, so users can run both servers and keep history in step?
 
 ## Sources

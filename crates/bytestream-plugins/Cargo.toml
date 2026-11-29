@@ -1,0 +1,20 @@
+[package]
+name = "bytestream-plugins"
+description = "Plugin host decisions: closed manifests, grants, limits and install rules. No runtime is linked."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+bytestream-core = { path = "../bytestream-core", version = "0.0.0" }
+bytestream-egress = { path = "../bytestream-egress", version = "0.0.0" }
+toml = { workspace = true, features = ["parse"] }
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

@@ -192,7 +192,7 @@ export async function verify(directory: string, request: typeof fetch = fetch): 
     }
     if (metadata.dist.attestations !== undefined && metadata.dist.attestations !== null) present.push({ name: entry.name, version: entry.version });
   }
-  const projection = await mkdtemp(join(tmpdir(), 'gunmetal-signature-verifier-'));
+  const projection = await mkdtemp(join(tmpdir(), 'bytestream-signature-verifier-'));
   try {
     const { mkdir } = await import('node:fs/promises');
     await mkdir(join(projection, 'node_modules'));
@@ -204,7 +204,7 @@ export async function verify(directory: string, request: typeof fetch = fetch): 
       // A byte copy preserves the observed installed manifest and normal registry-package semantics.
       await cp(entry.path, join(projection, 'node_modules', alias), { recursive: true });
     }
-    await writeFile(join(projection, 'package.json'), JSON.stringify({ name: 'gunmetal-signature-verifier', version: '1.0.0', private: true, dependencies }));
+    await writeFile(join(projection, 'package.json'), JSON.stringify({ name: 'bytestream-signature-verifier', version: '1.0.0', private: true, dependencies }));
     const scopes = [...new Set(installed.filter(entry => entry.name.startsWith('@')).map(entry => entry.name.slice(0, entry.name.indexOf('/'))))];
     await writeFile(join(projection, '.npmrc'), ['registry=https://registry.npmjs.org/', ...scopes.map(scope => `${scope}:registry=https://registry.npmjs.org/`)].join('\n'));
     await writeFile(join(projection, 'empty.npmrc'), '');

@@ -1,6 +1,6 @@
 # Interface documents
 
-This folder describes Gunmetal's interface: what screens exist, how they
+This folder describes Bytestream's interface: what screens exist, how they
 look, how the player behaves, and the journeys that tie them together. It
 was written on 2026-10-02. Everything here sits under the
 [feature map](../features/README.md), which is the source of truth for what

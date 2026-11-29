@@ -52,14 +52,14 @@ locations (SEC-API-068).
 
 ### Libraries and folders
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-001 | Music libraries | A library kind for audio, with albums and artists built from tags rather than folder layout | Plex yes; Jellyfin yes, but one folder must hold one album; Navidrome yes, tags only | High: Jellyfin users move to Navidrome for tag-based albums (pain-points research, "Why people switch") | R1 | The pure-Rust core reads tags, artwork, gapless data and loudness tags in one pass at scan time, with no FFmpeg and no process per file (records 1 and 2) | Library record (kind, roots, settings); audio scan pipeline for FLAC, MP3, MP4 and Ogg | First-run wizard; Admin > Libraries | SEC-MED-018, SEC-MED-011, SEC-TM-032, SEC-MED-025, SEC-MED-031 |
 | LIB-002 | Movie and TV libraries | Library kinds for films and series, each with naming and matching rules suited to it | Plex, Jellyfin, Emby yes | High: table stakes for a video server | R2 | Same scanner, identity and curation model as music, plus the keyframe segment map stored at scan (record 1) | Video scan pipeline; naming grammar; provider agents | First-run wizard; Admin > Libraries | SEC-MED-018, SEC-MED-011, SEC-MED-008, SEC-MED-031, SEC-TM-065 |
 | LIB-003 | Several folders per library | One library spanning several disks or shares | Plex yes (unverified), Jellyfin yes, Emby yes | Medium: common with JBOD and mergerfs setups | R1 | parity | Roots stored once; every item stored as root plus relative path; adding or removing a folder is an admin action that needs a fresh passkey check and writes an audit record (SEC-IAM-041, SEC-OPS-020) | Library settings > Folders | SEC-IAM-041, SEC-MED-033, SEC-MED-037, SEC-TM-043, SEC-OPS-020 |
 | LIB-004 | Several libraries | Separate collections, such as a partner's music or a children's library, each with its own settings | Plex yes, Jellyfin yes, Navidrome yes since 0.58 | High: Navidrome's request had 106 reactions | R1 | Library membership is checked by the per-object authorisation layer (record 1) on every read, the class of leak Jellyfin (#17215) and Navidrome (2026 advisories) had to fix | Library ID on every item; access rules come from the users map | Admin > Libraries; library switcher in browse | SEC-IAM-070, SEC-TM-026, SEC-API-014, SEC-TM-025, SEC-API-011 |
 | LIB-005 | Add a library at first run | The library starts filling before the admin leaves setup | Jellyfin optional wizard step with a folder picker; Navidrome takes its first folder from config | Medium: first-run impressions (operations research) | R1 | The scan starts the moment the folder is chosen and albums appear as they are found (LIB-021); the passkey the owner has just created satisfies the fresh check that choosing a root needs (SEC-IAM-041) | Server folder browser that is admin-only, lists directories only and stays inside the configured browse roots (SEC-API-022); refusal, with the reason, of a filesystem root, a system directory or the server's own data directory (SEC-MED-037); scan start; audit record | First-run wizard folder picker, which says why a refused folder cannot be used | SEC-API-022, SEC-IAM-041, SEC-MED-037, SEC-TM-017, SEC-OPS-020 |
-| LIB-006 | Exclusion rules | Skip folders or files with a gitignore-style file or a list in settings | Plex `.plexignore`; Navidrome `.ndignore`; Jellyfin not found in sources | Medium: Plex forum workarounds depend on it | R1.1 | Honours `.plexignore` and `.ndignore` beside Gunmetal's own file, so migrating users keep their rules | Pattern matcher per root | Library settings > Exclusions; from R1.2, the File inspector (ADM-125) names the rule that skipped a file | SEC-STD-011, SEC-TM-032, SEC-MED-033, SEC-MED-040 |
+| LIB-006 | Exclusion rules | Skip folders or files with a gitignore-style file or a list in settings | Plex `.plexignore`; Navidrome `.ndignore`; Jellyfin not found in sources | Medium: Plex forum workarounds depend on it | R1.1 | Honours `.plexignore` and `.ndignore` beside Bytestream's own file, so migrating users keep their rules | Pattern matcher per root | Library settings > Exclusions; from R1.2, the File inspector (ADM-125) names the rule that skipped a file | SEC-STD-011, SEC-TM-032, SEC-MED-033, SEC-MED-040 |
 | LIB-007 | Read-only media | The server never writes, renames or deletes anything in media folders, which can be mounted read-only | Plex keeps metadata in its own directory (unverified); Jellyfin and Emby write when NFO or image saving is on (unverified); Navidrome documents a read-only folder | High: Jellyfin deleted finished recordings during library scans (#17622, August 2026) | R1 | The server has no write path to roots at all: it opens them read-only and keeps every fix in its own curation log (LIB-179). There is no exception for deletion: deleting files from the app (ADM-139, Later) cannot ship while SEC-TM-042 forbids writes; it would first need a recorded owner decision that changes SEC-TM-042 for an opt-in root. | Read-only opens of every root; a root access check that never needs write permission and warns, in `doctor` and in Library settings, when the service account could write to a root (SEC-OPS-054) | Library settings shows "Media is read-only", or a warning to mount the folder read-only when the server could write to it | SEC-TM-042, SEC-MED-038, SEC-OPS-054, SEC-MED-042, SEC-TM-069 |
 | LIB-008 | Folder view | Browse a library as the disk tree, for stragglers and folder-curated collections | Emby yes; Jellyfin requested (#224, 438 votes, 134 comments); Navidrome through Subsonic folder endpoints | High: Jellyfin #224; Finamp #661 | R1.3 | The synced library carries folder nodes (an opaque ID, a parent and a display name), never file-system paths or root locations, which only admins see (SEC-API-068). The tree is built per person from the items they may see, so a folder appears only when it holds something visible to them; it renders on the device and works offline on a personal device (SEC-CLI-010). Owns folder view; MUS-028, DIS-106 and LAT-107 point here. | Folder-node tree per root in each person's change feed, filtered by the visibility predicate | Browse > Folders tab; breadcrumb on item pages | SEC-API-068, SEC-IAM-070, SEC-API-015, SEC-CLI-020, SEC-MED-040, SEC-CLI-010 |
 | LIB-009 | Mixed movie and TV folders | One folder tree holding films and shows, each identified as the right kind | Jellyfin mixed type; Emby "unset" type; Plex no dedicated type (unverified) | Low: Jellyfin #3733 (2 votes); one Hacker News user went back to Plex partly over mixed folders; also named in the "Jellyfin to Plex" switching evidence (pain-points theme 9) | Later | Kind is decided per file by the naming grammar with a confidence score (LIB-098), not per library Until then, the naming report (LIB-084) flags mixed folders and explains how to split them. | Per-file kind detection | Library settings > Kind: mixed | SEC-MED-011, SEC-TM-031 |
@@ -68,7 +68,7 @@ locations (SEC-API-068).
 
 ### Scanning and change detection
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-012 | Manual scan | Rescan a library, a folder or one item | Plex, Jellyfin, Emby yes; Navidrome per-item refresh since 0.64 | Medium: table stakes | R1 | parity | Scan job scoped to library, path or item | Library menu "Scan"; folder and item menu "Rescan" | SEC-API-064, SEC-NET-053, SEC-TM-068, SEC-IAM-074 |
 | LIB-013 | Scheduled safety-net scan | A periodic rescan catches anything the watcher missed | Plex, Jellyfin, Emby yes (unverified detail); Navidrome cron expressions | Medium: table stakes | R1 | Costs almost nothing because an unchanged scan does nothing (LIB-016) | Scheduler with an interval or cron expression per library | Library settings > Schedule | SEC-API-064, SEC-TM-068, SEC-MED-041 |
@@ -90,7 +90,7 @@ locations (SEC-API-068).
 
 ### File identity, moves and missing media
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-028 | Stable identity for every file | History, fixes and playlists follow the recording or film, not its path | Navidrome persistent IDs; Plex users rely on the "Plex Dance"; Jellyfin re-adds moved files as new (unverified) | High: Plex Dance threads from 2019 to 2025; Jellyfin #15001 (61 +1) lost watch state on rename or replace | R1 | Owns content identity; MUS-038, INT-008 and VID-121 point here. Order: MusicBrainz recording ID; the FLAC STREAMINFO MD5 when it is set; a hash of a fixed window of audio frames, found by skipping the ID3v2, APE and ID3v1 regions by their declared sizes (a bounded read, never the whole file, so retagging does not change it); for video, the Matroska segment UID (unverified); then the path stem without its extension within the same root. A re-encode without MusicBrainz IDs at a new path loses identity unless it is matched by tags and duration, which goes to the review queue (LIB-099, R1.3); until the queue ships, such a match is never applied silently, so the file arrives as a new item. | Identity table; versioned identity rules with property tests; "bytes read per file for identity" in the scan benchmark | None directly | SEC-MED-014, SEC-MED-010, SEC-PRV-002, SEC-TM-031 |
 | LIB-029 | Moves and renames keep everything | Reorganising folders keeps play counts, ratings, locks, playlist positions and the date added | Navidrome automatic, with a manual remap command; Plex Dance otherwise | High: as LIB-028 | R1 | Watch history and the curation log are keyed by identity, so a move is only a path change in the diff | Move detection across roots within one scan | Admin > Activity: "214 files moved" | SEC-TM-069, SEC-MED-034, SEC-PRV-002, SEC-TM-043 |
@@ -103,7 +103,7 @@ locations (SEC-API-068).
 
 ### Music: artists and credits
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-036 | Multi-value tags in every format | See MUS-034, which owns this feature. | Plex weak; Jellyfin partial; Navidrome yes, and documents which formats hold true multi-values | High: Plex request 116658 (520 votes, open since 2015) | R1 | See MUS-034. | None beyond MUS-034. | None directly | SEC-MED-006, SEC-MED-013, SEC-API-048 |
 | LIB-037 | Credits done properly | See MUS-001 (credits) and MUS-002 (display credit kept as tagged), which own this feature. | Plex one artist per track; Jellyfin 10.11 keeps a random subset of artist tags (#15283); Navidrome yes since March 2025 | High: Plex 520 votes; Jellyfin #15283 and #14622 | R1 | See MUS-001. | None beyond MUS-001. | Track rows and album headers with every name linked | SEC-MED-013, SEC-CLI-001, SEC-API-046 |
@@ -117,7 +117,7 @@ locations (SEC-API-068).
 
 ### Music: albums, releases and tags
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-045 | Albums built from tags | An album split across folders, or several albums in one folder, still comes out right | Plex mixes tags with its online data (unverified); Jellyfin needs one folder per album; Navidrome tag-only | High: Jellyfin shows "Disc 1" and "Disc 2" as separate albums (#5605, 71 comments) | R1 | Albums group by MusicBrainz release ID, then album artist plus album title, erring on the side of not merging; release groups sit above them (LIB-047) | Grouping rules with recorded reasons (LIB-098) | None directly | SEC-MED-014, SEC-MED-013, SEC-TM-031 |
 | LIB-046 | MusicBrainz IDs as identity | See MUS-036, which owns this feature. | Plex partial (unverified); Jellyfin reads them and uses MusicBrainz as a provider; Navidrome reads them but groups on text | Medium: Jellyfin requests #3776 and #3731 (7 votes each) | R1 | See MUS-036. | None beyond MUS-036. | IDs in item info; File inspector from R1.2 (ADM-125) | SEC-MED-014, SEC-TM-031 |
@@ -140,7 +140,7 @@ locations (SEC-API-068).
 
 ### Music: audio data, lyrics and CUE sheets
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-063 | Technical details | See MUS-021, which owns this feature. | Plex codec badges, sample-rate filter requested; Jellyfin requested (17 votes each for codec and bitrate); Navidrome requested (#1438) | Medium: those requests | R1 | See MUS-021. | None beyond MUS-021. | Track info; album badges; filters | SEC-MED-014, SEC-MED-004 |
 | LIB-064 | Gapless data | See MUS-069, which owns this feature. | Plexamp gapless; Jellyfin's request has 647 votes; Navidrome's web player will not do it (#745) | High: Jellyfin's top music request (647 votes) | R1 | See MUS-069. | None beyond MUS-069. | None here; the player uses them | SEC-MED-014, SEC-MED-004 |
@@ -156,7 +156,7 @@ locations (SEC-API-068).
 
 ### Video: names and folders
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-074 | Movie names | `Title (Year)` files and folders are recognised, with or without a folder per film | Plex yes (unverified), Jellyfin and Emby yes | High: table stakes | R2 | The naming grammar is a pure function in the core, tested against a large, licence-checked corpus and mutation-tested | Filename and folder grammar | None (results appear in browse) | SEC-TM-031, SEC-MED-039, SEC-MED-040 |
 | LIB-075 | Provider ID hints | Put an ID in the name and the match is exact | Plex `{tmdb-...}` style (unverified); Jellyfin `[tmdbid-...]`; Emby several forms; Infuse curly brackets | Medium: every rival supports some syntax; Jellyfin #3247 (3 votes) asks to honour the provider named in the hint | R2 | Every common syntax is accepted (`{tmdb-...}`, `[tmdbid-...]`, `[tmdbid=...]` and the IMDb and TVDB forms), so files named for any rival work unchanged | ID hint parser | File inspector shows "matched by ID hint" | SEC-MED-014, SEC-PRV-014, SEC-TM-031 |
@@ -174,7 +174,7 @@ locations (SEC-API-068).
 
 ### Video: streams, chapters and sidecars
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-087 | Stream inventory | Codec, resolution, HDR format, Dolby Vision profile, audio layout, and every track's language and title are known before anyone presses play | Plex, Jellyfin, Emby probe with FFmpeg tools (unverified); Plex audio-label accuracy request (701 votes); Plex track names everywhere (417 votes) | High: 701 and 417 votes; Jellyfin filter by audio or subtitle language (172 votes) | R2 | Read by the core's container parsers at scan; feeds badges, filters and the playback decision without probing at play time | Track table per file | Version picker; filters; detail-page technical info | SEC-MED-018, SEC-MED-005, SEC-MED-006, SEC-MED-013, SEC-MED-031 |
 | LIB-088 | Segment map | Exact seeking and segments for every file | Rivals' approach not documented in the research | Medium: needed by record 1's remuxer; no user request names it | R2 | Each file's keyframe index is read once at scan and stored (record 1, decision 4) | Keyframe index per video track | None | SEC-MED-008, SEC-MED-007, SEC-MED-003, SEC-MED-006 |
@@ -189,7 +189,7 @@ locations (SEC-API-068).
 
 ### Identification and matching
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-097 | Identify without the internet | A correct, browsable library with no lookups at all | Navidrome tags only; Jellyfin with NFO and fetchers off; Plex can put NFO and local assets first (2026) | High: Plex's agent breakages; record 2 | R1 | The core identifies from tags and MusicBrainz IDs in R1, then from names, ID hints, NFO `uniqueid` and container tags in R2, before any plugin runs | Local evidence record per item | None directly in R1; File inspector from R1.2 (ADM-125) | SEC-PRV-007, SEC-TM-048, SEC-PRV-012, SEC-TM-038 |
 | LIB-098 | Every decision explains itself | See why a file landed on this album, artist or film | Nobody | Medium: unmatched-item and provenance requests (Jellyfin #665, 101 votes; #968, 44 votes) | R1.1 | Each grouping or match stores a confidence and reason codes produced by the core | Decision record per item | Item info "Why is this here?", which shows non-admins the reasons without file paths (SEC-API-068); File inspector from R1.2 (ADM-125) | SEC-API-068, SEC-CLI-001, SEC-MED-013 |
@@ -204,7 +204,7 @@ locations (SEC-API-068).
 
 ### Metadata providers
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-107 | Sandboxed provider plugins | Metadata sources that can reach only the hosts they declare and cannot harm the server | Plex HTTP providers (December 2025, movie and TV only); Jellyfin in-process plugins; Navidrome WebAssembly agents | High: a 2025 Plex beta broke every third-party agent and Plex removes legacy agents in 2026 | R2 | Record 2: providers are plugins with explicit network grants, checked against the resolved IP; the host, not the plugin author, enforces each service's terms (attribution, cache age, rate limits, keys) | WebAssembly host; manifest with hosts; shared rate limiter; provider cache with age tracking | Admin > Providers, with permissions shown before enabling | SEC-TM-065, SEC-TM-066, SEC-EXT-026, SEC-EXT-027, SEC-EXT-028, SEC-EXT-033 |
 | LIB-108 | Nothing leaves by default | No lookup is made until the owner turns a provider on | Jellyfin with fetchers off; Navidrome tags first; Plex agents are backed by Plex's metadata service (unverified) | Medium: privacy is the second reason people self-host (selfh.st, 3,520 of 4,081) | R1 | R1 contains no metadata provider, so scanning, browsing and playing make no lookup at all, and every host the server does contact is listed, with its purpose, from the egress ledger on the network activity page (SEC-PRV-008, ADM-129). Every provider is off until the owner turns it on in a setup step that must be answered, which lists the exact fields each provider receives (SEC-PRV-013). The first providers, MusicBrainz and Cover Art Archive (LIB-111, LIB-112), arrive built into the server in R1.1, behind the one egress client; a server set up on R1 keeps them off after the upgrade until the owner turns them on in that provider step, because no upgrade may enable an outbound feature (SEC-PRV-023). All other providers are plugins (record 2). From R1.1, Admin > Providers shows each host contacted and why, from the same ledger. | Every provider off by default; egress ledger | Admin > Settings > Network and privacy with the egress ledger (ADM-129); from R1.1, the provider step with "Turn on" and "Not now" for each provider and the fields it receives, and Admin > Providers with the egress ledger | SEC-PRV-013, SEC-PRV-007, SEC-TM-048, SEC-PRV-008, SEC-PRV-023 |
@@ -228,7 +228,7 @@ locations (SEC-API-068).
 
 ### NFO files and embedded video tags
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-126 | Read NFO files | Curated metadata from tinyMediaManager, Kodi or Jellyfin is used as is, including `lockdata` | Jellyfin yes, local NFO beats remote; Emby yes; Plex preview in 1.43.1 (February 2026), read-only, no music or extras | High: Plex request 467992 (231 votes, opened 2019) | R2 | XML is parsed in the core with no DTD or entity expansion; NFO `uniqueid` gives exact identity; Kodi, tinyMediaManager and Jellyfin or Emby dialects are accepted | NFO parser; lock import | File inspector shows "from NFO"; lock indicator | SEC-MED-056, SEC-TM-038, SEC-MED-016, SEC-MED-005, SEC-HIS-034 |
 | LIB-127 | Music NFO | `artist.nfo` and `album.nfo` biographies and IDs with no network | Jellyfin yes; Plex not supported and not planned | Low: no vote data | R2 | Gives finished artist pages without any provider | Shared NFO parser | Artist page | SEC-MED-056, SEC-MED-016, SEC-API-046 |
@@ -241,7 +241,7 @@ locations (SEC-API-068).
 
 ### Artwork
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-134 | Embedded cover art | Covers stored inside files are used | Plex, Jellyfin, Navidrome yes | High: table stakes | R1 | Read by the core at scan without decoding pixels; only the resize step decodes (LIB-143) | Artwork records keyed by content hash | Every album tile | SEC-MED-044, SEC-MED-045, SEC-MED-046, SEC-MED-018, SEC-TM-035 |
 | LIB-135 | Local artwork files | `cover.jpg`, `folder.jpg`, `front.*` and `artist.jpg` (and, from R2, poster and fanart files) are used | Plex Local Media Assets; Jellyfin and Emby documented names; Navidrome `cover`, `folder` and `front` | High: table stakes | R1 | Accepts the union of the rivals' file names, so existing folders work unchanged | Sidecar image association | Artwork picker shows "From folder" | SEC-MED-011, SEC-MED-034, SEC-MED-044, SEC-HIS-017, SEC-TM-035 |
@@ -261,7 +261,7 @@ locations (SEC-API-068).
 
 ### Versions and editions
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-149 | Versions in one folder | A 4K and a 1080p file appear as one title with a choice | Plex yes; Jellyfin yes, with no documented cap; Emby up to 8 | High: table stakes | R2 | Files group by identity and edition, not by name patterns alone | Version records under an edition | Version picker | SEC-IAM-070, SEC-MED-036 |
 | LIB-150 | Versions across folders and libraries | "Movies" and "Movies 4K" folders or libraries show each film once | Jellyfin no (#174, 265 votes, open since 2019); Plex merges within a library (unverified) | High: 265 votes | R2 | Grouping is by work identity (provider ID or NFO ID), so folder and library boundaries do not matter; each person sees only versions they may access | Cross-root work grouping | One tile in browse; Version picker names the source library | SEC-IAM-070, SEC-TM-026, SEC-API-014, SEC-TM-025 |
@@ -274,7 +274,7 @@ locations (SEC-API-068).
 
 ### Extras and trailers
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-157 | Local extras for films | Featurettes, deleted scenes, interviews and trailers appear under the film | Plex by folders and suffixes (unverified); Jellyfin and Emby by folders and suffixes; Infuse accepts all three conventions | Medium: table stakes | R2 | Accepts every rival convention, so existing folders work | Extra records with type | Detail page "Extras" row | SEC-MED-011, SEC-TM-043, SEC-IAM-070 |
 | LIB-158 | Extras for TV | Series, season and episode extras | Emby all three levels; Jellyfin supported; Plex request (434 votes) closed in 2018 with an unclear outcome | High: Plex 434 votes | R2 | Extras attach at any level of the show tree | Extra relations | Show, season and episode pages | SEC-IAM-070, SEC-MED-011 |
@@ -285,7 +285,7 @@ locations (SEC-API-068).
 
 ### Collections
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-163 | Manual collections | Group films, shows or albums by hand | Plex, Jellyfin, Emby yes | Medium: table stakes | R2 | Collections live in the curation log, so they survive rebuilds and reinstalls | Collection records | Collection page; "Add to collection" on items and multi-select | SEC-IAM-070, SEC-API-012, SEC-TM-027 |
 | LIB-164 | Collection order | Sort by release date, title or a custom order such as chronological | Plex custom order implemented; Jellyfin requested (#1577, 148 votes) | High: 148 votes | R2 | parity | Order per collection | Collection editor | SEC-TM-027, SEC-TM-039 |
@@ -299,7 +299,7 @@ locations (SEC-API-068).
 
 ### Editing, locks and curation
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-172 | Edit any field | Change titles, artists, dates, genres, summaries and sort names | Plex, Jellyfin, Emby yes (unverified); Plex on phones since March 2026; Plexamp tag editor requested (17 votes) | High: table stakes | R2 | Edits are overrides in the curation log; files are never rewritten (LIB-007) Owns in-app editing; MUS-046 points here. R2: field overrides replayed on rebuild depend on the durable user-state ADR, and before R2 only the targeted fixes listed in LIB-179 (R1.3) are kept. | Override records with author and time | Edit sheet on every item, on web, phone and tablet on a personal device; on TV only an "Open on your phone" QR code, because a TV is a limited device that never shows admin surfaces | SEC-TM-027, SEC-IAM-074, SEC-API-048, SEC-CLI-001, SEC-CLI-024 |
 | LIB-173 | Edits lock the field | An edited field is never overwritten by a rescan or refresh | Plex locks on edit, but posters reportedly ignore it; Jellyfin field locks | High: Plex 194 votes; Infuse "overwritten" thread | R2 | One rule for every field, images included, enforced in one place and tested per field | Lock flag per field | Lock icon per field in the Edit sheet | SEC-TM-027, SEC-TM-051 |
@@ -315,7 +315,7 @@ locations (SEC-API-068).
 
 ### Languages
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-183 | Metadata language per library | Each library fetches titles and plots in its own language | Plex per library, plus a per-film choice with the Plex Movie agent; Jellyfin per library (unverified) | Medium: Plex and Infuse users still ask for finer control | R2 | parity | Language and region per library | Library settings > Language | SEC-PRV-014, SEC-PRV-015 |
 | LIB-184 | Several languages at once | Each person sees titles and plots in their own language from one library | Nobody: Jellyfin #610 (212 votes); Plex users create a second library | High: 212 votes | R2 | Localised fields are stored per language and synced, and each person or device chooses | Localised field store; extra provider calls per language, made only in scans and scheduled refreshes, never because someone changed their language (SEC-PRV-015) | User settings > Metadata language | SEC-PRV-015, SEC-PRV-014, SEC-API-015 |
@@ -324,14 +324,14 @@ locations (SEC-API-068).
 
 ### People across libraries
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-187 | One artist page across libraries | An artist page lists everything from every library the viewer may see | Plex people across libraries (185579, 254 votes, implemented); Jellyfin's artist view leaked albums across libraries (#17215) | Medium: 254 votes; #17215 | R1.1 | Artist identity is server-wide and access is filtered per object (record 1) | Server-wide artist index | Artist page | SEC-IAM-070, SEC-TM-026, SEC-API-014, SEC-TM-025 |
 | LIB-188 | Cast and crew | Actor and director pages with photos, listing every title they appear in | Plex, Jellyfin, Emby yes | High: table stakes | R2 | People are matched by provider ID, not by name (Plex's NFO agent matches cast by name only) | Person entity with provider IDs | Person page; cast row on detail pages | SEC-PRV-016, SEC-TM-035, SEC-IAM-070 |
 
 ### Music videos, recordings and playlist files
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-189 | Music videos linked to tracks | A song offers its video, and an artist page lists live sets and interviews | Plex links by file name and typed suffixes; Jellyfin keeps them separate (#896, 38 votes; #3782, 9 votes) | Medium: 38 votes | R2 | Uses the typed relations in the first schema (LIB-011) and accepts Plex's suffixes | Relations between videos and tracks or artists | Track menu "Watch video"; artist page "Videos" | SEC-IAM-070, SEC-TM-026 |
 | LIB-190 | Concert chapters mapped to songs | Jump to a song in a two-hour concert film | Nobody (unverified) | Low: no vote data | Later | Chapters link to tracks through typed relations | Chapter-to-track relations | Concert page track list | SEC-MED-005, SEC-IAM-070 |
@@ -340,7 +340,7 @@ locations (SEC-API-068).
 
 ### Library health and reports
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | LIB-193 | Damaged and unreadable files | A list of truncated, corrupt and unreadable files, with what is wrong and where | Nobody | Medium: no server reports them; a Hacker News user had a corrupt file play at painful volume | R1 | The core returns typed errors with a location, so the report is nearly free; a file that stays playable lists each skipped part (artwork, lyrics, one tag) with a plain-language reason (SEC-MED-017) | Parse-error records per file | Library health > Problems | SEC-MED-017, SEC-MED-019, SEC-API-068, SEC-PRV-043 |
 | LIB-194 | Tag problems | Tracks missing an album artist, albums with inconsistent tags, ambiguous artist splits and guessed compilations | Navidrome `inspect` per file; nobody lists them all | Medium: the music research asks for a report of ambiguous splits | R1.1 | Every grouping decision records its reason, so the report is a query | Decision reasons | Library health > Tag problems, with fix actions | SEC-API-068, SEC-MED-013 |
@@ -355,7 +355,7 @@ locations (SEC-API-068).
 | LIB-203 | Reports export | Any report or filtered list downloads as CSV or JSON | Navidrome missing-files CSV | Low: Navidrome only | R2 | parity Deferred from R1 to R2 to keep the first release small (feature map README, "The R1 cut"). | Export endpoint | "Export" on every report | SEC-API-071, SEC-API-068, SEC-API-064, SEC-API-055 |
 | LIB-204 | Skipped links and approved link targets | Symbolic links that lead outside a library are skipped and listed, grouped by where they lead, and an admin can allow a target folder for that library in one step | Navidrome fixed an arbitrary file read through library symlinks in September 2026 (GHSA-r5qr-m328-qcf4, per the threat model); others not found in sources | Low: a security requirement (SEC-MED-034), not a user request | R1 | A link is followed only when its whole chain stays inside the library's root or a target folder the admin allowed for it (SEC-MED-034); allowing a target is adding a root, so it needs a fresh passkey check and refuses system and data directories (SEC-IAM-041, SEC-MED-037) | Skipped-link records with reason and target root; allowed target roots per library | Library health > Skipped links, with "Allow this folder for this library" | SEC-MED-034, SEC-TM-043, SEC-IAM-041, SEC-MED-037, SEC-OPS-020 |
 | LIB-205 | Quarantined files | A file that crashes the scanner twice is set aside with the reason, the rest of the scan finishes, and an admin can retry it | Not found in sources | Low: a security requirement (SEC-MED-019), not a user request | R1 | A crashing or hanging file costs one scan worker, never the server (SEC-MED-018); the quarantine lifts by itself when the file's size or modification time changes, so a repaired file is read again without anyone acting (SEC-MED-019) | Quarantine state per file with the failure reason; retry action | Library health > Problems > Quarantined, with "Retry" | SEC-MED-019, SEC-MED-018, SEC-MED-021, SEC-API-068 |
-| LIB-206 | Scanner isolation status | Admins see in plain words how well the scanner is isolated on this machine, and what is missing | Not found in sources | Low: a security requirement (SEC-MED-024), not a user request | R1 | The server self-tests the scan worker's sandbox at start and on demand; a missing layer shows a "reduced isolation" notice instead of being hidden, and no setting runs jailed work unconfined (SEC-MED-024, SEC-TM-045) | Sandbox self-test; isolation tier per worker profile | Library health > Scanner isolation; admin health page; `gunmetal doctor` | SEC-MED-024, SEC-TM-045, SEC-MED-022, SEC-OPS-061 |
+| LIB-206 | Scanner isolation status | Admins see in plain words how well the scanner is isolated on this machine, and what is missing | Not found in sources | Low: a security requirement (SEC-MED-024), not a user request | R1 | The server self-tests the scan worker's sandbox at start and on demand; a missing layer shows a "reduced isolation" notice instead of being hidden, and no setting runs jailed work unconfined (SEC-MED-024, SEC-TM-045) | Sandbox self-test; isolation tier per worker profile | Library health > Scanner isolation; admin health page; `bytestream doctor` | SEC-MED-024, SEC-TM-045, SEC-MED-022, SEC-OPS-061 |
 
 ## Differentiators
 
@@ -367,7 +367,7 @@ These are the features in this area most likely to make someone switch.
    (#16729), and Jellyfin 10.9 ran a 4 GB Pi out of memory with ffprobe
    processes (#11588). No rival picks up new files on a network share without
    a scan, and Jellyfin's own docs warn that maintenance can remove items
-   while storage is offline. Gunmetal's scanner produces a diff, polls shares
+   while storage is offline. Bytestream's scanner produces a diff, polls shares
    cheaply, never removes anything from an offline root, and turns the same
    diff into the change feed devices sync from. The claim can be measured, and
    the scan benchmark against Jellyfin will publish it.
@@ -381,7 +381,7 @@ These are the features in this area most likely to make someone switch.
 3. **Fixes that stick, with undo** (LIB-179 in R1.3 for the targeted fixes;
    LIB-172 to LIB-178 and LIB-141 in R2; none of it ships in R1). Plex's "Lock Posters" request has 194 votes and no staff reply in
    four years, and deleting unwanted posters has 333; Jellyfin's bulk edit has
-   186 and provenance 44. Because Gunmetal's database is a rebuildable cache,
+   186 and provenance 44. Because Bytestream's database is a rebuildable cache,
    curation has to be durable data anyway; doing it as an append-only log
    gives history and undo for free and makes "locked" mean locked for every
    field.
@@ -392,7 +392,7 @@ These are the features in this area most likely to make someone switch.
    507 votes, and Jellyfin regressed on multi-artist handling in 10.11.
    Matching Navidrome on tags across R1 and R1.1, then adding CUE sheets and
    works in R2,
-   makes Gunmetal credible to exactly the people most likely to try a new
+   makes Bytestream credible to exactly the people most likely to try a new
    music server.
 5. **Versions and editions that choose themselves, free** (LIB-151, LIB-150,
    LIB-154, LIB-153; R2). Plex needs Plex Pass to set editions, Jellyfin has
@@ -403,7 +403,7 @@ These are the features in this area most likely to make someone switch.
    main bet on sending the original.
 6. **Health reports nobody else has** (LIB-193 in R1, LIB-194 in R1.1 and
    ADM-125 in R1.2; duplicates, LIB-196, in R2; LIB-200). Missing episodes are requested with 343 and 327 votes and
-   duplicates with 135, and no server reports corrupt files. Gunmetal's
+   duplicates with 135, and no server reports corrupt files. Bytestream's
    parsers already return typed errors with locations and its grouping already
    records reasons, so these reports are queries over data the scan has.
 
@@ -416,7 +416,7 @@ These are the features in this area most likely to make someone switch.
   finished recordings (#17622) shows what is at stake. People who want
   portable curation get an export as a download (LIB-132) instead (SEC-TM-042).
 - **Renaming or moving files** (LIB-085). tinyMediaManager and similar tools
-  already do this well, and a server that moves files can lose them. Gunmetal
+  already do this well, and a server that moves files can lose them. Bytestream
   explains naming problems instead (LIB-084).
 - **Disc folders and disc images** (LIB-086). Supporting `VIDEO_TS`, `BDMV`
   and ISO means a large new parsing surface and disc navigation for a small
@@ -425,7 +425,7 @@ These are the features in this area most likely to make someone switch.
   serves those users better.
 - **A streaming catalogue mixed into the library, and reviews** (LIB-124,
   LIB-125). Plex users voted 1,000 times to switch the catalogue off and 185
-  times to switch reviews off. Gunmetal has no central account and no
+  times to switch reviews off. Bytestream has no central account and no
   catalogue to promote; a plugin can add reviews for people who want them.
 - **Badges burned into poster files** (LIB-147). Kometa itself warns that old
   overlays pile up and that manual poster changes cause double overlays.
@@ -569,7 +569,7 @@ These are the features in this area most likely to make someone switch.
    creates a new item; a re-encode without MusicBrainz IDs at a new path is
    matched by tags and duration and goes to the review queue, never to a
    silent merge. Record it in an architecture record.
-7. **Video providers and keys (legal exposure).** Should Gunmetal ship a
+7. **Video providers and keys (legal exposure).** Should Bytestream ship a
    project TMDB key, and who is the licensee? Is TheTVDB worth a negotiated
    licence? *Recommendation:* following owner decision 22 of the security
    baseline (owner to confirm), ship no project key, because no release may

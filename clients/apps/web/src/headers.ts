@@ -18,7 +18,7 @@ export function contentSecurityPolicy(): string {
     "frame-ancestors 'none'",
     "object-src 'none'",
     "require-trusted-types-for 'script'",
-    'trusted-types gunmetal-loader',
+    'trusted-types bytestream-loader',
   ].join('; ');
 }
 

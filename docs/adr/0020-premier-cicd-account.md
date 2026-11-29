@@ -17,7 +17,7 @@ to make that work, and to keep a separate AWS account for it.
 1. **Premier Forgejo burst lives in `premier-cicd`.** Account
    `109792548422`, email `aws-premier-cicd@premierstudio.ai`, region
    `us-east-2`, created 2026-10-06 under Root. IaC is
-   `PremierStudio/premier-cicd` on the forge, not a Gunmetal crate and
+   `PremierStudio/premier-cicd` on the forge, not a Bytestream crate and
    not PalamHealth's `infra/ci-runners`.
 2. **Do not reuse Palam's SCPs, budgets, state bucket, or runner token.**
    This account gets its own operating SCP, halt SCP, daily/monthly
@@ -29,5 +29,5 @@ to make that work, and to keep a separate AWS account for it.
 ## Consequences
 
 Record 18's "until a dedicated account exists" clause is this account.
-SSO profile `premier-cicd` targets `109792548422`. Gunmetal
-`runs-on` stays `[self-hosted, gunmetal-mutants]`.
+SSO profile `premier-cicd` targets `109792548422`. Bytestream
+`runs-on` stays `[self-hosted, bytestream-mutants]`.

@@ -15,7 +15,7 @@ The products studied are Spotify (desktop, mobile, tablet and TV), Apple Music
 Symfonium, Roon (with Roon ARC), Doppler and Marvis Pro. Because the project
 owner wants an interface inspired by Spotify but better, the Jellyfin music
 experience (the web client and the Finamp app), Feishin and Navidrome were
-also checked, as they are the open-source baseline Gunmetal will be compared
+also checked, as they are the open-source baseline Bytestream will be compared
 with.
 
 **Which columns the tables use.** For music the relevant rivals are not Plex,
@@ -59,7 +59,7 @@ sentiment appears only where a news article reported it.
 | Desktop keyboard shortcuts | Control without the mouse | Yes (unverified scope); a hotkey to queue tracks had 988 votes in 2022 | Yes on Mac (unverified) | Unknown | Finamp desktop: Space and Ctrl+N/P since 0.9.23-beta | Apple on Mac (unverified) | Power users ask for queue hotkeys specifically. |
 | Back and forward history | Return to exactly where you were | Back and forward buttons on desktop | Yes | Yes (unverified) | Browser history on web | Spotify | Scroll position should be restored too. |
 | Settings search | Find a setting by name | Unknown | Uses the system Settings app | Unknown | No | None found | Symfonium users asked for a settings search bar (13 posts); a sign the app has many settings. |
-| Share links | A link that opens the item in the app | Yes | Yes | Yes (unverified) | Partial | Spotify | For Gunmetal a link must not grant access by itself (record 1, decision 6). |
+| Share links | A link that opens the item in the app | Yes | Yes | Yes (unverified) | Partial | Spotify | For Bytestream a link must not grant access by itself (record 1, decision 6). |
 
 ### Home screen
 
@@ -91,15 +91,15 @@ sentiment appears only where a news article reported it.
 | Artwork-led background | The player takes on the album's colours | Colour taken from the artwork | Colour plus animated album art | UltraBlur backgrounds and themes (free) | Finamp: colour scheme taken from the artwork | Plexamp: UltraBlur gives a strong identity without needing extra assets | Tidal's March 2026 redesign (large square art, dynamic colour) was praised for looks and criticised for function. |
 | "Playing from" label | Know the context and jump back to it | Yes | Yes (unverified) | Yes (unverified) | Finamp shows the queue source with a link | Spotify | Tidal removed it in 2026 and users asked for it back. |
 | Always-visible scrubber | See and change position without extra taps | Yes | Yes | Yes | Yes | Everyone except post-redesign Tidal | Tidal's 2026 player hides progress until the art is tapped, a common complaint. |
-| Looping visuals | Motion behind the controls | Canvas looping videos supplied by artists | Animated artwork | Visualizers (free) | No | Plexamp for owned files: it needs no artist-supplied video | Gunmetal cannot rely on artist-supplied loops. |
+| Looping visuals | Motion behind the controls | Canvas looping videos supplied by artists | Animated artwork | Visualizers (free) | No | Plexamp for owned files: it needs no artist-supplied video | Bytestream cannot rely on artist-supplied loops. |
 | Info cards below the player | Lyrics preview, artist bio and credits by scrolling down | Yes, including the SongDNA card (beta from March 2026) | Lyrics and credits (unverified detail) | Artist bio; lyrics are Pass only | Partial | Spotify | Scrolling down from the player is now a standard pattern. |
 | Credits | Who wrote, produced and played | Credits plus SongDNA (writers, producers, samples, covers) | Credits (unverified) | Unknown | Tag fields only (unverified) | Roon: cross-linked credits for performers, writers, producers and engineers | Owned files usually carry only artist and composer tags. |
-| Format and quality badge | Know whether this is the original file | Lossless badge (unverified) | Lossless, Hi-Res and Dolby Atmos badges | Shows format (unverified) | Finamp shows transcoding status above the progress bar | Finamp: it says plainly when the server is transcoding | Fits Gunmetal's "play the original" promise. |
+| Format and quality badge | Know whether this is the original file | Lossless badge (unverified) | Lossless, Hi-Res and Dolby Atmos badges | Shows format (unverified) | Finamp shows transcoding status above the progress bar | Finamp: it says plainly when the server is transcoding | Fits Bytestream's "play the original" promise. |
 | Landscape layout | Artwork and controls side by side on a docked phone | No (unverified) | New in iOS 27, with lyrics beside the artwork | Unknown | Unknown | Apple (iOS 27) | 9to5Mac found it good for docked phones. |
 | Swipe artwork to skip | Change track with a flick | Yes | Yes (unverified) | Yes (unverified) | Unknown | Spotify | Expected by now. |
 | Sleep timer | Stop playback after a time or at the end of the track | Yes on mobile, inside the queue menu since May 2025; desktop timer had 1,025 votes in 2022 | Via the Clock app (unverified) | Yes (unverified) | Finamp: in the player menu | YouTube Music extended its timer to all media (PhoneArena) | Bedtime listening is common. |
 | Lock-screen and OS controls | Control without opening the app | Yes | Yes | Yes; Windows artwork in the system panel fixed in 4.50 betas | Finamp yes; Jellyfin web works only partly with KDE controls (open issue) | Apple | Record 2 (decision 5) requires this. |
-| Share the current track | Send it to a friend | Yes | Yes | Unknown | No | Spotify | For Gunmetal, sharing means sharing within the household or server. |
+| Share the current track | Send it to a friend | Yes | Yes | Unknown | No | Spotify | For Bytestream, sharing means sharing within the household or server. |
 
 ### Queue management
 
@@ -119,7 +119,7 @@ sentiment appears only where a news article reported it.
 | Queue history | See what just played | Recently played (unverified in the queue) | Scroll up for history (unverified) | Unknown | Finamp shows previous tracks above the current one | Finamp | — |
 | Save the queue as a playlist | Keep a good session | No (unverified) | Unknown | Unknown | Jellyfin web save queue (unverified) | Unknown | Low-cost, often missing. |
 | Queue survives a restart | Pick up where you left off | Yes | Yes | Yes | Finamp: queue restoration fixed in 0.9.23-beta | Spotify | — |
-| Queue follows you between devices | Start on the phone, continue on the speaker | Yes, through Connect (the queue lives in the cloud) | Hand-off to HomePod (unverified) | Server-side play queues (unverified) | No; Finamp "Play On" with the web client is requested (18 votes) | Spotify | Record 2 (decision 4) makes this a Gunmetal goal. |
+| Queue follows you between devices | Start on the phone, continue on the speaker | Yes, through Connect (the queue lives in the cloud) | Hand-off to HomePod (unverified) | Server-side play queues (unverified) | No; Finamp "Play On" with the web client is requested (18 votes) | Spotify | Record 2 (decision 4) makes this a Bytestream goal. |
 | Several saved queues | Keep an audiobook queue and a music queue | No | No | No | No | Symfonium: multiple media queues, each keeping its own position | Rare and valuable for mixed listening. |
 | Play several playlists together | Combine two playlists in one session | No; 879 votes in 2022 | No | Unknown | Multi-select in playlists is limited (open Jellyfin web issue) | Unknown | — |
 | Undo a queue edit | Recover from a slip | Not documented (unverified) | Not documented (unverified) | Unknown | Unknown | None found | A gap no one advertises. |
@@ -152,7 +152,7 @@ sentiment appears only where a news article reported it.
 | Biography | Context about the artist | Yes | Yes | Yes, from Plex metadata | Yes, from server metadata | Roon: bios, reviews and photos | Needs an external metadata source. |
 | Similar artists | Where to go next | "Fans also like" | Similar Artists | Sonically similar artists (Pass) | Similar (unverified) | Plexamp: similarity from audio analysis works on owned files | — |
 | Artist radio | Endless music in the artist's style | Yes | Station | Artist radio; Mix builders are Pass only | Instant Mix | Plexamp | — |
-| Tour dates | Know when they play nearby | Yes | Yes, on artist pages in iOS 27 | No | No | Spotify and Apple | Needs a third-party feed; a plugin for Gunmetal. |
+| Tour dates | Know when they play nearby | Yes | Yes, on artist pages in iOS 27 | No | No | Spotify and Apple | Needs a third-party feed; a plugin for Bytestream. |
 | Several artists per track | Every credited artist gets their page | Yes, from a clean catalogue | Yes | Weak; "Better support for albums and tracks with multiple artists" has 520 votes | Navidrome implemented multi-artist support; Jellyfin (unverified) | Streaming apps | Owned files need multi-value tag parsing. |
 | Composer view | Browse by composer, not performer | No | Apple Music Classical is a separate app | Requested (89 votes) | Composer tags shown (unverified) | Roon and Apple Music Classical | Classical listeners are vocal and underserved. |
 
@@ -186,12 +186,12 @@ sentiment appears only where a news article reported it.
 | Rule-based views | Saved filters such as "unplayed jazz added this year" | Smart Filters only | Smart playlists on Mac only (unverified) | Smart playlists (free) | Navidrome smart playlists; Jellyfin needs a plugin | Marvis Pro Smart Rules: any number of grouped filters, sorts and limits | — |
 | Downloaded filter | See what works offline | Yes | Yes | Dedicated offline mode (4.50) | Finamp offline mode | Plexamp 4.50 | — |
 | User tags | Personal labels such as "wedding" or "gym" | Missing; "Tag Music" had 1,888 votes in January 2025 | No | Requested; "Tag support for robust music library organization" has 866 votes | Server tags (unverified) | Roon (tags) | — |
-| Personal play counts | How often you played this | Missing; a personal song counter had 963 votes and a streams counter 901 votes in 2022 | Mac shows plays (unverified) | Stored (unverified) | Stored by the server (unverified) | Owned-library apps | Gunmetal already keeps an append-only listening log (record 1, decision 5). |
+| Personal play counts | How often you played this | Missing; a personal song counter had 963 votes and a streams counter 901 votes in 2022 | Mac shows plays (unverified) | Stored (unverified) | Stored by the server (unverified) | Owned-library apps | Bytestream already keeps an append-only listening log (record 1, decision 5). |
 | Listening history by date | What did I play last March | Limited; "See what I listened to Days, Months, Years ago" had 2,035 votes in January 2025 | Replay (unverified) | History (unverified) | Finamp basic playback history | Last.fm and ListenBrainz scrobbling | — |
 | Remove from history | Keep a guilty pleasure out of the record | Missing; 5,458 votes (Live Idea) | Unknown | Unknown | Unknown | None found | Needs a private-listening switch too. |
 | Hide or snooze a track | Stop hearing a song without deleting it | Hide, and Snooze for 30 days (2025) | "Suggest less" (unverified) | Unknown | No | Spotify | Marvis Pro can auto-skip disliked songs. |
 | Warning when a track disappears | Know when something is gone | Missing; 887 votes in 2022 | Greyed out | Not applicable | Not applicable | Not applicable | Files do not vanish from licences; deleted files still need reporting. |
-| Library opens quickly | No spinner when browsing | Fast | Fast | Plexamp 4.50 aims at faster local browsing | Jellyfin 10.11 brought slow-loading regressions (39 votes on one issue) | Streaming apps | Gunmetal's synced library is meant to make this instant. |
+| Library opens quickly | No spinner when browsing | Fast | Fast | Plexamp 4.50 aims at faster local browsing | Jellyfin 10.11 brought slow-loading regressions (39 votes on one issue) | Streaming apps | Bytestream's synced library is meant to make this instant. |
 
 ### Playlists
 
@@ -204,10 +204,10 @@ sentiment appears only where a news article reported it.
 | Custom cover | Make a playlist recognisable | Yes, Premium (2025) | Yes (unverified) | Custom posters (implemented) | Yes (unverified) | Roon added custom covers in 2.73 (September 2026) | — |
 | Collaborative playlists | Friends add tracks | Yes | Yes (unverified) | No (unverified) | No | Spotify | Household sharing matters more for a home server. |
 | Smart playlists | Playlists that maintain themselves | No (Smart Filters only) | Mac only (unverified) | Yes, free; smart playlists now stay downloaded through refreshes (4.50 betas) | Navidrome yes; Jellyfin by plugin | Plexamp | "Playlist presence" as a rule had 101 Plex votes. |
-| Import from another service | Bring playlists over | Playlist transfer through TuneMyMusic | Import from Spotify, YouTube Music, Tidal, Deezer and Amazon Music (iOS 26) | No (unverified) | No | Apple | For Gunmetal, import means matching names to files the user owns. |
+| Import from another service | Bring playlists over | Playlist transfer through TuneMyMusic | Import from Spotify, YouTube Music, Tidal, Deezer and Amazon Music (iOS 26) | No (unverified) | No | Apple | For Bytestream, import means matching names to files the user owns. |
 | Playlists from a prompt | Describe a mood and get a list | AI Playlist and Prompted Playlist | No (unverified) | Sonic Sage was removed in 2026 as not consistent or useful enough | No | Spotify | YouTube Music launched AI Playlist for Premium in February 2026. |
 | Designed transitions | DJ-style blends between tracks | Mix: transitions such as fade and rise, set per playlist (2025) | AutoMix: beat-matched, avoids breaking albums; not over AirPlay in iOS 26 | Sweet Fades (free) | No | Apple AutoMix, improved again in iOS 27 and extended to Apple TV and HomePod | — |
-| M3U import and export | Move playlists between programs | No | Mac export (unverified) | M3U import (unverified) | M3U support (unverified) | Owned-library servers | Gunmetal's roadmap already lists M3U. |
+| M3U import and export | Move playlists between programs | No | Mac export (unverified) | M3U import (unverified) | M3U support (unverified) | Owned-library servers | Bytestream's roadmap already lists M3U. |
 | Share a playlist | Send a list to someone | Yes | Yes | Unknown | No | Spotify | — |
 
 ### Discovery
@@ -222,7 +222,7 @@ sentiment appears only where a news article reported it.
 | What friends play | Social discovery | Friend Activity, Blend and Listening Activity in Messages (2026) | A Friends playlist updated every Thursday (iOS 27) | No | No | Spotify | — |
 | Credit exploration | Follow writers and producers | SongDNA (2026) | No | No | No | Spotify SongDNA and Roon | — |
 | Negative feedback | Teach the app what not to play | Hide, Snooze and excluding tracks from the taste profile (2025) | "Suggest less" (unverified) | Unknown | No | Spotify | "Reset Taste Profile / History" has 5,871 votes (Not Right Now). |
-| Labels for AI-generated music | Avoid machine-made filler | Not shipped; "Mark / Disable AI Generated Songs" has 13,401 votes | Unknown | Not applicable | Not applicable | Not applicable: an owned library contains what the user put there | A structural advantage for Gunmetal. |
+| Labels for AI-generated music | Avoid machine-made filler | Not shipped; "Mark / Disable AI Generated Songs" has 13,401 votes | Unknown | Not applicable | Not applicable | Not applicable: an owned library contains what the user put there | A structural advantage for Bytestream. |
 
 ### Lyrics
 
@@ -270,7 +270,7 @@ sentiment appears only where a news article reported it.
 | Casting to other systems | Sonos, Chromecast, DLNA | Connect speakers and Chromecast | AirPlay | Chromecast and AirPlay (free) | Finamp cast support requested (27 votes) | Symfonium: Sonos, Chromecast, DLNA/UPnP, Kodi and Plex players | — |
 | Listening together | A shared queue | Jam: Premium hosts, guests join by QR code, link, Bluetooth or Wi-Fi; Request to Jam from Messages (2026) | SharePlay (unverified) | "Listen Together for Music" requested (76 votes) | Jellyfin SyncPlay is video-oriented (unverified) | Spotify Jam | Free users can join only in person. |
 | Friends' activity | See what friends play | Friend Activity on desktop; opt-in Listening Activity in Messages (2026) | Friends playlist (iOS 27) | No | No | Spotify | Privacy controls matter. |
-| Dedicated players | A box that just plays | Connect speakers | HomePod | Headless Plexamp on a Raspberry Pi (Pass) | No | Plexamp | Fits Gunmetal's low-hardware goal. |
+| Dedicated players | A box that just plays | Connect speakers | HomePod | Headless Plexamp on a Raspberry Pi (Pass) | No | Plexamp | Fits Bytestream's low-hardware goal. |
 | Watch apps | Control from the wrist | Yes (unverified) | Yes | Unknown | No | Symfonium (Wear OS sync for phone-free listening) | — |
 
 ### Desktop specifics
@@ -282,7 +282,7 @@ sentiment appears only where a news article reported it.
 | Drag and drop | Drag tracks into playlists and the queue | Yes | Yes | Yes (unverified) | No (unverified) | Spotify | Marvis Pro lets you drop songs on queue zones such as start, end or shuffle. |
 | Multi-select | Act on many tracks at once | Yes | Yes | Yes | Limited in Jellyfin web playlists (open issue) | Spotify | — |
 | Light theme | A light option for daytime use | Missing; "Light Mode option" has 7,031 votes (Not Right Now) | Follows the system | Themes | Themes | Apple | Dark-first does not have to mean dark-only. |
-| Small, fast desktop app | Low memory, small download | Unknown | Native | Moved from Electron to Tauri in 4.50 for smaller downloads and lower memory | Web | Plexamp 4.50 | A direct signal for Gunmetal's desktop shell choice. |
+| Small, fast desktop app | Low memory, small download | Unknown | Native | Moved from Electron to Tauri in 4.50 for smaller downloads and lower memory | Web | Plexamp 4.50 | A direct signal for Bytestream's desktop shell choice. |
 
 ### TV specifics
 
@@ -292,7 +292,7 @@ sentiment appears only where a news article reported it.
 | Queue on TV | See several upcoming tracks | Yes since 2023; before that only one upcoming track was shown | Yes (unverified) | Unknown | Unknown | Spotify | — |
 | Dim or ambient mode | Music on without a bright screen | Dark mode that dims to minimal information | Screensaver with lyrics (unverified) | Visualizers (unverified on TV) | No | Spotify | — |
 | Profile switching | Each person gets their own music | Profile icon top right | tvOS users | Plex Home users (unverified) | Users | Spotify | — |
-| Sign in from the phone | No typing on a TV keyboard | TV code (unverified) | Not applicable | plex.tv/link code (unverified) | Quick Connect | Jellyfin Quick Connect | Passkeys could do this for Gunmetal. |
+| Sign in from the phone | No typing on a TV keyboard | TV code (unverified) | Not applicable | plex.tv/link code (unverified) | Quick Connect | Jellyfin Quick Connect | Passkeys could do this for Bytestream. |
 | Karaoke and transitions on TV | Party features on the big screen | No | Sing with an iPhone as the microphone; AutoMix on Apple TV (iOS 27 cycle) | No | No | Apple | — |
 | Play-screen stability | The TV player stays familiar | A February 2025 Android TV play-screen change drew complaints on Spotify's forum (detail unverified) | Unknown | Unknown | Unknown | Unknown | — |
 
@@ -538,7 +538,7 @@ Plex counts are votes on the Plex forum's feature-suggestion board, read on
     ([issue](https://github.com/finamp-app/finamp/issues/220)), showing how
     much users care about the default look.
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea below is tied to a pain point above and checked against the
 architecture records. "What must be true" lists the technical conditions.
@@ -581,7 +581,7 @@ architecture records. "What must be true" lists the technical conditions.
    the device (README, record 1), every list, page and search answers locally
    with no spinner, and still works on a plane. Search is typo-tolerant, has
    type chips, and can search lyrics stored in the files. Plexamp needed a
-   rebuild in 2026 to reach an offline mode; Gunmetal can start there. This
+   rebuild in 2026 to reach an offline mode; Bytestream can start there. This
    answers pain points 7, 12 and 14. *What must be true:* a delta sync
    protocol for library metadata, a local full-text index on each client, an
    artwork cache with a size budget, and published numbers for how large a
@@ -608,7 +608,7 @@ architecture records. "What must be true" lists the technical conditions.
    answers pain point 6 and follows from record 1 (decision 10).
 
 8. **Your devices, controlled from any one of them.** A device picker shows
-   every Gunmetal player the user owns (phone, desktop, TV, a headless
+   every Bytestream player the user owns (phone, desktop, TV, a headless
    box); picking one moves playback, position and queue there, and the phone
    becomes the remote. Desktop and headless players let the user choose the
    output device and keep that choice. Grouped multi-room playback comes later.
@@ -627,7 +627,7 @@ architecture records. "What must be true" lists the technical conditions.
 
 10. **A quality badge that tells the truth.** The player says "Original FLAC,
     24-bit, 96 kHz, played directly" or "Opus 160 kbps, converted for mobile
-    data". Finamp shows transcoding status today; Gunmetal can make it a
+    data". Finamp shows transcoding status today; Bytestream can make it a
     first-class part of the player. This fits the README's promise to play
     the original. *What must be true:* the playback decision engine in the
     core reports its decision and reason to the UI.
@@ -676,7 +676,7 @@ architecture records. "What must be true" lists the technical conditions.
     *What must be true:* similarity data computed at scan time or from the
     listening log, and a clear "source" field on every queue item.
 
-16. **A light theme from the first release, and calm motion.** Gunmetal stays
+16. **A light theme from the first release, and calm motion.** Bytestream stays
     dark-first (record 2, decision 7) but ships a light theme, honours
     reduce-motion and contrast settings, and avoids scrolling tickers and
     jumping bars. This answers the 7,031-vote light-mode request and the
@@ -725,7 +725,7 @@ architecture records. "What must be true" lists the technical conditions.
   before the iOS release is planned.
 - **Being inspired by Spotify without copying it.** The owner wants a
   Spotify-like feel with its own identity, and record 2 (decision 7) forbids
-  copying assets or trade dress. Gunmetal should not reuse Spotify's green
+  copying assets or trade dress. Bytestream should not reuse Spotify's green
   and black scheme, its icon shapes, its round green play button, or product
   names such as Connect, Jam, Canvas or Daylist. The three-pane layout and a
   persistent player bar are common patterns; the risk is in the details.
@@ -743,7 +743,7 @@ architecture records. "What must be true" lists the technical conditions.
 
 1. Should the "Continue with" suggestions lane be off or on by default, and
    should the answer differ between an album and a playlist?
-2. Which rating model should Gunmetal use: loves only, five stars, or both?
+2. Which rating model should Bytestream use: loves only, five stars, or both?
    Imported libraries often carry star ratings, and OpenSubsonic clients
    expect both stars and favourites (unverified).
 3. Where do playlists, ratings, tags, Home layouts and manual metadata fixes
@@ -760,7 +760,7 @@ architecture records. "What must be true" lists the technical conditions.
    Chromecast groups and existing systems such as Snapcast at first?
 9. Should a metadata plugin (artist images, bios, release types) be part of
    the first music release, so artist pages do not look bare?
-10. Will Gunmetal ever integrate a streaming catalogue, as Roon and Plexamp do
+10. Will Bytestream ever integrate a streaming catalogue, as Roon and Plexamp do
     with Tidal or Qobuz, or stay with owned files only?
 11. Are music videos in scope for the music player, given that Spotify and
     YouTube Music now mix them in?

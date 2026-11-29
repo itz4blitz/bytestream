@@ -45,7 +45,7 @@ test('the committed workspace requires frozen script-free mature trusted registr
 // The whole manifest is compared, so a script, an override or a new dependency cannot arrive unnoticed.
 test('the root client manifest pins the reviewed runtime and package manager', async () => {
   assert.deepEqual(await jsonFile('package.json'), {
-    name: '@gunmetal/clients',
+    name: '@bytestream/clients',
     private: true,
     type: 'module',
     engines: { node: '24.20.0', pnpm: '12.7.0' },

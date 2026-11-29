@@ -10,7 +10,7 @@ it tracked there.
 ## Context
 
 [Record 27](0027-extensions-review-on-personal-github.md) named
-`itz4blitz/gunmetal-extensions` as the review home and said this build
+`itz4blitz/bytestream-extensions` as the review home and said this build
 does not fetch that repository. The owner then asked for the pipeline to
 be the door: a pull request merged into `main` lists the record in the
 store.
@@ -21,7 +21,7 @@ an extension.
 ## Decisions
 
 1. **The only way into the store index is a pull request merged to `main`**
-   of `itz4blitz/gunmetal-extensions`. The `package` check has to pass.
+   of `itz4blitz/bytestream-extensions`. The `package` check has to pass.
    A direct push does not land. The merge publishes `catalog.json`.
 2. **The listen host fetches that one pinned release URL** and serves it
    at `/extensions/catalog.json`. The browser does not contact GitHub.

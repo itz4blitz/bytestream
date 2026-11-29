@@ -1,4 +1,4 @@
-//! Repository checks for Gunmetal: `cargo run --locked -p xtask -- <check>`.
+//! Repository checks for Bytestream: `cargo run --locked -p xtask -- <check>`.
 //!
 //! The security baseline asks for its CI checks as code under the same gate
 //! as everything else, not as shell in workflow files
@@ -6,12 +6,12 @@
 //! `mod` line and one dispatch line per subcommand, and each check lives in
 //! its own file, owned by the package that adds it.
 //!
-//! - `check-harnesses`: every parser entry point in `gunmetal-core` has a
+//! - `check-harnesses`: every parser entry point in `bytestream-core` has a
 //!   registered fuzz harness, and every harness has its files (SEC-MED-027,
 //!   SEC-MED-031).
 //! - `crypto-inventory`: the cryptographic inventory in record 9 and the
 //!   two crypto modules agree (SEC-STD-018).
-//! - `core-deps <cargo-tree-output>`: `gunmetal-core`'s normal dependencies
+//! - `core-deps <cargo-tree-output>`: `bytestream-core`'s normal dependencies
 //!   are exactly the reviewed allowlist (SEC-SUP-025).
 //! - `docs-lint`: requirement tables, citations, ownership and the docs
 //!   checks in the security baseline (SEC-TM-001, SEC-TM-072 to SEC-TM-075,
@@ -55,7 +55,7 @@
 //! - `repo codeql <sarif>`: no `CodeQL` result at `error` level or security
 //!   severity 7.0 or more (SEC-SUP-018).
 //! - `site`: the project site's static files under `site/` hold the
-//!   security baseline's rules for gunmetal.tv (SEC-SUP-008, SEC-STD-016,
+//!   security baseline's rules for bytestream.sh (SEC-SUP-008, SEC-STD-016,
 //!   SEC-PRV-054, SEC-PRV-055, SEC-HIS-061).
 //! - `standards-coverage`: ASVS items at or below each chapter target have
 //!   a citing requirement or a complete register row (SEC-STD-002).
@@ -67,7 +67,7 @@
 //! - `trace-report <release>`: the requirements due in that release and the
 //!   evidence for each, `test`, `review` or `missing`, for publishing.
 //! - `wasm-types`: the TypeScript declarations committed under
-//!   `crates/gunmetal-wasm/types/` are the ones the WebAssembly facade's
+//!   `crates/bytestream-wasm/types/` are the ones the WebAssembly facade's
 //!   mirror types generate (record 12, decision 13).
 //! - `wasm-types print <file>`: the generated text of one of those files,
 //!   to be written to its place after a mirror type changed.
@@ -106,8 +106,8 @@ use std::fmt::Debug;
 use std::io::{self, Write};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use gunmetal_fuzz::registry;
-use gunmetal_server::routes;
+use bytestream_fuzz::registry;
+use bytestream_server::routes;
 
 use crate::tree::{Disk, Tree};
 
@@ -263,9 +263,9 @@ mod tests {
         (result, String::from_utf8(out).expect("output is UTF-8"))
     }
 
-    /// The harnesses registered in `gunmetal-fuzz`.
+    /// The harnesses registered in `bytestream-fuzz`.
     fn registered() -> Vec<&'static str> {
-        gunmetal_fuzz::registry::all()
+        bytestream_fuzz::registry::all()
             .iter()
             .map(|harness| harness.name)
             .collect()
@@ -352,8 +352,8 @@ mod tests {
             run_in(FIXTURES, &["check-harnesses"], 0, &["ebml"]),
             (
                 Err(findings(&[
-                    r#"Missing { harness: "ebml", path: "crates/gunmetal-fuzz/src/ebml.rs" }"#,
-                    r#"Missing { harness: "ebml", path: "crates/gunmetal-fuzz/tests/ebml_corpus.rs" }"#,
+                    r#"Missing { harness: "ebml", path: "crates/bytestream-fuzz/src/ebml.rs" }"#,
+                    r#"Missing { harness: "ebml", path: "crates/bytestream-fuzz/tests/ebml_corpus.rs" }"#,
                     r#"Missing { harness: "ebml", path: "fuzz/fuzz_targets/ebml.rs" }"#,
                     r#"NoTarget { harness: "ebml" }"#,
                 ])),
@@ -402,7 +402,7 @@ mod tests {
     fn wasm_types_print_writes_the_generated_text_of_one_file() {
         let committed = read(
             &super::tree::Disk::new(ROOT),
-            "crates/gunmetal-wasm/types/links.d.ts",
+            "crates/bytestream-wasm/types/links.d.ts",
         );
         assert_eq!(
             committed.as_ref().map(|text| text.lines().nth(4)),

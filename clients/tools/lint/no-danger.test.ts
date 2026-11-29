@@ -11,8 +11,8 @@ function lint(code: string): unknown {
         {
           files: ['**/*.tsx'],
           languageOptions: { parser: tseslint.parser },
-          plugins: { gunmetal: { rules: { 'no-danger': noDanger() } } },
-          rules: { 'gunmetal/no-danger': 'error' },
+          plugins: { bytestream: { rules: { 'no-danger': noDanger() } } },
+          rules: { 'bytestream/no-danger': 'error' },
         },
       ],
       'screen.tsx',
@@ -33,7 +33,7 @@ for (const [name, code, column] of [
   ['a quoted property of a props object', "export const props = { 'dangerouslySetInnerHTML': { __html: title } };", 24],
 ] as const) {
   test(`dangerouslySetInnerHTML as ${name} fails the lint`, () => {
-    expect(lint(code)).toStrictEqual([{ ruleId: 'gunmetal/no-danger', message, line: 1, column }]);
+    expect(lint(code)).toStrictEqual([{ ruleId: 'bytestream/no-danger', message, line: 1, column }]);
   });
 }
 

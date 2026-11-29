@@ -42,7 +42,7 @@ export function archiveFiles(archive: Uint8Array, nested = false): Map<string, B
 // entries of the archive just checked; and they name the pinned manager.
 // It does not cover the other files beside the executable, the Node runtime running this check, or a
 // writer that replaces the executable between this comparison and the caller's exec of the returned path.
-export async function nativePnpm(root = process.env.GUNMETAL_NATIVE_PNPM_ROOT, checksum = nativePnpmChecksum): Promise<string> {
+export async function nativePnpm(root = process.env.BYTESTREAM_NATIVE_PNPM_ROOT, checksum = nativePnpmChecksum): Promise<string> {
   if (typeof root !== 'string' || root === '') throw new NativePnpmRefusal('native pnpm root is required');
   const archive = join(root, 'pnpm.tgz');
   const packageRoot = join(root, 'node_modules/@pnpm/exe.linux-x64');

@@ -38,7 +38,7 @@ owner took the recommendation: hand-written.
 
 ### 1. What this record allows
 
-The server may extract exactly one kind of archive: a Gunmetal backup in
+The server may extract exactly one kind of archive: a Bytestream backup in
 the format below, and only through restore (WP-109). Every other archive
 format stays forbidden. The `deny.toml` ban on archive-extraction crates
 that WP-001 adds stays whole, and no archive crate is added. Any later need,
@@ -47,17 +47,17 @@ such as subtitle archives from providers (SEC-MED-055, R2) or comic books
 
 ### 2. The file
 
-A backup file is named by the server, `gunmetal-<server ID>-<UTC
+A backup file is named by the server, `bytestream-<server ID>-<UTC
 time>.gmb`; restore ignores the name of an uploaded file. All integers are
 big-endian.
 
 | Offset | Size | Field |
 |---|---|---|
-| 0 | 8 | Magic: the ASCII bytes `GMBACKUP` |
+| 0 | 8 | Magic: the ASCII bytes `BSBACKUP` |
 | 8 | 2 | Format version: 1 |
 | 10 | 2 | Header length H: exactly 336 in version 1 |
 | 12 | H | The header, below |
-| 12 + H | 64 | Ed25519 signature by `backup_signing` ([record 9](0009-cryptography.md)) over the label `gunmetal/v1/backup-header` followed by bytes 0 to 12 + H |
+| 12 + H | 64 | Ed25519 signature by `backup_signing` ([record 9](0009-cryptography.md)) over the label `bytestream/v1/backup-header` followed by bytes 0 to 12 + H |
 | 76 + H | the rest | The age v1 payload |
 
 The header, version 1:
@@ -68,7 +68,7 @@ The header, version 1:
 | 8 | Creation time, Unix seconds, UTC |
 | 32 | The `backup_signing` public key that made the signature |
 | 32 | The server's `identity` public key ([record 9](0009-cryptography.md)) |
-| 64 | The certificate of that `backup_signing` key: an Ed25519 signature by the `identity` key over the label `gunmetal/v1/backup-signing-key`, the server's public ID and the `backup_signing` public key (decision 6) |
+| 64 | The certificate of that `backup_signing` key: an Ed25519 signature by the `identity` key over the label `bytestream/v1/backup-signing-key`, the server's public ID and the `backup_signing` public key (decision 6) |
 | 8 | Sequence number of the latest signed audit checkpoint, which the writer asks the audit log to make just before the backup (SEC-OPS-024) |
 | 32 | That checkpoint's head hash |
 | 32 | The `audit_signing` public key that signed the checkpoint |
@@ -204,7 +204,7 @@ one in the backup with the server's other keys (record 9), so the
 fingerprint the kit prints stays valid.
 
 - **Certification.** When a `backup_signing` epoch begins, the secrets
-  crate signs the label `gunmetal/v1/backup-signing-key`, the server's
+  crate signs the label `bytestream/v1/backup-signing-key`, the server's
   public ID and the epoch's public key with `identity`. It keeps the
   signature beside the epoch's public key, and the writer copies both
   keys and the signature into every header (decision 2).
@@ -249,7 +249,7 @@ fingerprint the kit prints stays valid.
   decision 1), and if it travels in the backup file it does so as a new
   format version.
 - The restore size limit needs an entry in the limits register
-  (`crates/gunmetal-server/limits.toml`, which WP-130's check reads)
+  (`crates/bytestream-server/limits.toml`, which WP-130's check reads)
   before WP-109 ships.
 - Large libraries make large backups, because version 1 does not compress.
   Compression can come later as a new format version, through the one

@@ -1,6 +1,6 @@
 name: WASM
 
-# The web client's facade, crates/gunmetal-wasm, built for
+# The web client's facade, crates/bytestream-wasm, built for
 # wasm32-unknown-unknown (WP-235). wasm-bindgen and tsify generate their glue
 # for that target, so this build is where the facade's `unsafe_code` lint
 # meets the generated code (record 12, decision 14). The facade's manifest
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: [self-hosted, gunmetal-mutants]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
@@ -53,12 +53,12 @@ jobs:
           cache-workspace-crates: true
           env-vars: RUSTFLAGS
       - name: The facade builds for wasm32 under its lint tables
-        run: cargo build --locked -p gunmetal-wasm --target wasm32-unknown-unknown
+        run: cargo build --locked -p bytestream-wasm --target wasm32-unknown-unknown
       # tsify puts each mirror type's declaration into the module, where the
       # binding generator reads it. The committed copies under
-      # crates/gunmetal-wasm/types/ are checked by `xtask wasm-types`.
+      # crates/bytestream-wasm/types/ are checked by `xtask wasm-types`.
       - name: The module carries the mirror types' declarations
-        run: grep --text --count --fixed-strings 'export interface Link {' target/wasm32-unknown-unknown/debug/gunmetal_wasm.wasm
+        run: grep --text --count --fixed-strings 'export interface Link {' target/wasm32-unknown-unknown/debug/bytestream_wasm.wasm
       # Each export is a plain function, tested on the host, and a wrapper
       # compiled only for wasm32, which only converts types (record 12, the
       # addition of 2026-10-05). One macro writes the wrappers, and `xtask
@@ -68,15 +68,15 @@ jobs:
       # exported symbol after its JavaScript name.
       - name: The module exports the core's link filter and text normalisation
         run: |
-          grep --text --count --fixed-strings 'parseLink' target/wasm32-unknown-unknown/debug/gunmetal_wasm.wasm
-          grep --text --count --fixed-strings 'normaliseText' target/wasm32-unknown-unknown/debug/gunmetal_wasm.wasm
+          grep --text --count --fixed-strings 'parseLink' target/wasm32-unknown-unknown/debug/bytestream_wasm.wasm
+          grep --text --count --fixed-strings 'normaliseText' target/wasm32-unknown-unknown/debug/bytestream_wasm.wasm
       # A canary, like the gate's self-tests in ci.yml: with one `unsafe`
       # block written by hand in the facade, the same build must fail, and
       # fail on that lint.
       - name: The same build refuses unsafe written by hand
         run: |
-          printf '\n/// A canary.\npub fn canary() {\n    unsafe {}\n}\n' >> crates/gunmetal-wasm/src/links.rs
-          if cargo build --locked -p gunmetal-wasm --target wasm32-unknown-unknown > build.log 2>&1; then
+          printf '\n/// A canary.\npub fn canary() {\n    unsafe {}\n}\n' >> crates/bytestream-wasm/src/links.rs
+          if cargo build --locked -p bytestream-wasm --target wasm32-unknown-unknown > build.log 2>&1; then
             cat build.log
             echo "::error::the wasm32 build passed although the facade holds unsafe written by hand"
             exit 1

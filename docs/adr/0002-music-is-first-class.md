@@ -5,7 +5,7 @@ Status: accepted. Supersedes the Scope section of [record 1](0001-architecture.m
 
 ## Context
 
-Record 1 put music after movies, TV and live TV. That would make Gunmetal a
+Record 1 put music after movies, TV and live TV. That would make Bytestream a
 video server with a music add-on, which is what Plex and Jellyfin already
 are. We want a full media player: music that works out of the box, with a
 player good enough to replace a streaming app.

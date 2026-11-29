@@ -119,11 +119,11 @@ external tool; **No** means not available; **Pass** means Plex Pass required.
 | Watchlist for titles I don't have | Save a film I heard about even before it is on the server | Yes, universal watchlist across streaming services since 2022 | Plugin (Seerr requests) | Plugin | Plex | Needs an external metadata source |
 | Shareable watchlist link | Send my list to a friend | Pass (unique watchlist URLs) | No | No | Plex | |
 | Favourites | Heart a title, artist or library | Yes | Yes; 10.11 extended favourites to more types | Yes | Tie | Infuse added favourite sync for Emby and Jellyfin in 2025 |
-| Watch history page | See what I watched and when | Yes, in the user menu | No; 830-vote request, planned | Unverified | Plex | ADR 1 makes history a first-class log for Gunmetal |
+| Watch history page | See what I watched and when | Yes, in the user menu | No; 830-vote request, planned | Unverified | Plex | ADR 1 makes history a first-class log for Bytestream |
 | Personal ratings | Rate titles and filter by my own score | Yes (stars) (unverified) | No; 453-vote request, planned | Unverified | Plex (unverified) | |
 | Thumbs or "not interested" | Teach the recommender | No (unverified) | No | No | Netflix (thumbs feed recommendations) | |
-| Trakt or external sync | Keep history in step with Trakt | Plugin or third-party tool (unverified) | Plugin | Plugin | Infuse (built in, with Trakt VIP display) | Third-party network calls; a plugin concern for Gunmetal |
-| Export and import history | Leave without losing history | Partial (unverified) | Plugin | Unverified | KefinTweaks exports its watchlist to JSON | Gunmetal's append-only log is designed for this |
+| Trakt or external sync | Keep history in step with Trakt | Plugin or third-party tool (unverified) | Plugin | Plugin | Infuse (built in, with Trakt VIP display) | Third-party network calls; a plugin concern for Bytestream |
+| Export and import history | Leave without losing history | Partial (unverified) | Plugin | Unverified | KefinTweaks exports its watchlist to JSON | Bytestream's append-only log is designed for this |
 
 ### Recommendations
 
@@ -164,7 +164,7 @@ external tool; **No** means not available; **Pass** means Plex Pass required.
 | Results outside my library | Find a film I don't own and see where to get it | Yes (Discover, can be disabled) | Plugin (Seerr, via Streamyfin, KefinTweaks) | Plugin | Plex, for those who want it | Infuse shows a TMDB details page for deep-linked titles not in the library |
 | Pluggable search providers | Plugins add search sources | No | Yes, new in 12.0 | Unverified | Jellyfin 12.0 | Community search accelerators exist: Jellysearch, Meilisearch plugin |
 | Disambiguate duplicates | Same title in two libraries shown clearly | Partial (merged results) | No; open request (2 votes) | Unverified | Plex | |
-| Search that works offline | Find something on a plane | No | No | No | No one among servers | Gunmetal's synced library makes this possible |
+| Search that works offline | Find something on a plane | No | No | No | No one among servers | Bytestream's synced library makes this possible |
 
 ### Browse, filter and sort
 
@@ -173,7 +173,7 @@ external tool; **No** means not available; **Pass** means Plex Pass required.
 | Endless grid without pagination | Scroll a 10,000-film library smoothly | Yes (unverified) | No; 1,179-vote request, "started" | Unverified | Plex (unverified) | Apple TV app beta capped personal library categories at 75 items |
 | Alphabet jump | Jump to "S" | Yes (unverified) | Yes | Yes (unverified) | Infuse (alphabet scrollbar, 8.1) | |
 | Rich filters | Genre, year, rating, resolution, HDR, codec, unwatched | Yes (unverified detail) | Partial; "friendlier filters" request 137 votes | Unverified | Plex (unverified) | |
-| Filter by audio or subtitle language | "Films with a French track" | Unverified | No; 172-vote request since 2019 | Unverified | Unverified | Gunmetal's parser knows every track at scan time |
+| Filter by audio or subtitle language | "Films with a French track" | Unverified | No; 172-vote request since 2019 | Unverified | Unverified | Bytestream's parser knows every track at scan time |
 | Remember filter state | The library opens with my last filter | Unverified | Partial; 73-vote request, started | Unverified | Unverified | |
 | Save a filter as a smart collection | One click from filter to living collection | Yes | No | Unverified | Plex | |
 | Multi-key sort | Sort by year, then title | Unverified | No; 12-vote request | Unverified | Unverified | |
@@ -215,7 +215,7 @@ external tool; **No** means not available; **Pass** means Plex Pass required.
 | Lock the parent profile | Kids cannot hop into the adult profile | Yes, via PIN | No; 62-vote request | Yes (unverified) | Netflix (Profile Lock PIN) | |
 | Restricted users still get discovery | Kids get recommendations too | Discover was missing for managed users; request thread has 104 posts | Yes (same rows) | Yes (unverified) | Netflix | |
 | Adult artwork kept off shared surfaces | Screensavers and home never show explicit art | Unverified | Yes for home (completed); screensaver rating filter declined | Unverified | Unverified | |
-| Hidden libraries per user | Each user sees only granted libraries | Yes | Yes | Yes | Tie | Gunmetal: must also hold for the synced device cache |
+| Hidden libraries per user | Each user sees only granted libraries | Yes | Yes | Yes | Tie | Bytestream: must also hold for the synced device cache |
 
 ### Seasonal, editorial and curated rows
 
@@ -241,7 +241,7 @@ external tool; **No** means not available; **Pass** means Plex Pass required.
 | Autoplay previews with an off switch | Trailers on focus, or silence | Partial (cinema trailers before films, Pass) | No | No | Netflix (has a toggle) | |
 | Long-press context menu | Mark watched, remove, add to list without opening the item | Yes | Partial | Unverified | Infuse (context menus for Emby, Jellyfin, Plex, 2025) | |
 | Remote-friendly alphabet jump | Letter picker on TV | Yes (unverified) | Yes (unverified) | Unverified | Infuse | |
-| Smooth scrolling with large posters | No lag on a cheap stick | Fire TV 2026 users reported lag and 30-second local starts | Varies by client | Unverified | Apple TV app (unverified) | Hardware ceiling matters: Gunmetal targets cheap devices |
+| Smooth scrolling with large posters | No lag on a cheap stick | Fire TV 2026 users reported lag and 30-second local starts | Varies by client | Unverified | Apple TV app (unverified) | Hardware ceiling matters: Bytestream targets cheap devices |
 | Poster orientation choice | Portrait posters or landscape thumbs | Unverified | Yes on Roku 3.1.9 and Wholphin | Yes | Wholphin | tvOS 26 switched the TV app to portrait to fit more per row |
 | Screensaver from library art | Ambient art when idle, OLED-safe | Yes (unverified) | Yes; OLED-friendly screensaver completed | Unverified | Apple TV aerials (system) | |
 | UI scale and text size | Readable from the sofa | Unverified | No; 10-vote request for scaling | Yes, font size options | Emby | |
@@ -266,13 +266,13 @@ Here the relevant rivals are music apps, not the three video servers.
 | Resume long audio | Audiobooks and podcasts resume | Yes (view-offset resume) | Partial; "continue listening" section (unverified) | Unverified | Plexamp | Jellyfin requests autoplay of the next audiobook chapter (26 votes) |
 | Recently added albums | New arrivals | Yes | Yes | Yes | Tie | |
 | Library radio and stations | Endless play seeded by artist, album, style or mood | Yes; style and mood stations, multi-artist mix builder | Partial (instant mix) (unverified detail) | Partial (client dependent, unverified) | Plexamp | |
-| Sonic similarity | Tracks that sound alike, not just tagged alike | Pass (neural analysis of the library) | No; 98-vote request | No | Plexamp | Heavy compute; not part of Gunmetal's first release |
+| Sonic similarity | Tracks that sound alike, not just tagged alike | Pass (neural analysis of the library) | No; 98-vote request | No | Plexamp | Heavy compute; not part of Bytestream's first release |
 | Personal mixes | Mixes built from my heavy rotation | Pass (mix builders) | Symfonium (adaptive mixes) | Unverified | Plexamp, Symfonium | |
-| Natural-language playlists | "Upbeat 90s indie for a run" | Pass (Sonic Sage) | No | No | Plexamp | Needs an AI provider; a plugin question for Gunmetal |
+| Natural-language playlists | "Upbeat 90s indie for a run" | Pass (Sonic Sage) | No | No | Plexamp | Needs an AI provider; a plugin question for Bytestream |
 | Smart playlists | Rule-based music playlists | Yes | Symfonium yes; Jellyfin core no (588-vote request covers all media) | Yes | Navidrome (core, free) and Symfonium | |
 | "On this day" | Albums released on this date | Yes | No | No | Plexamp | |
 | Customisable music home | Choose the music home's sections | Yes ("All Music on home" option and more) | Symfonium (widgets) | Client dependent | Symfonium | |
-| Listening-history recommendations | Picks from ListenBrainz or Last.fm | Unverified | Yes, ListenBrainz provider in 12.0 (28-vote request preceded it) | Plugin or client (unverified) | Jellyfin 12.0 for open services | Third-party network calls: plugin territory for Gunmetal |
+| Listening-history recommendations | Picks from ListenBrainz or Last.fm | Unverified | Yes, ListenBrainz provider in 12.0 (28-vote request preceded it) | Plugin or client (unverified) | Jellyfin 12.0 for open services | Third-party network calls: plugin territory for Bytestream |
 | Per-user play counts, ratings, favourites | My stats, not the household's | Yes | Yes | Yes | Tie | |
 
 ### Patterns from streaming apps and players
@@ -502,12 +502,12 @@ recommendation providers; Emby already has per-user sections with sort,
 artwork and limits plus viewing schedules; Kodi skins remain the most
 flexible home screens anywhere.
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain point it answers, stays inside the architecture
 records, and says what has to be true technically.
 
-1. **A home that is yours by default.** (Pain points 1 and 2.) Gunmetal ships
+1. **A home that is yours by default.** (Pain points 1 and 2.) Bytestream ships
    no vendor content, so the home is only the user's media. Anything from
    outside (trending lists, streaming availability, "upcoming") arrives
    through a plugin with an explicit network grant, off by default.
@@ -564,7 +564,7 @@ records, and says what has to be true technically.
    date added") powers a home row, a smart collection, a smart playlist and a
    kids profile's allowed set. *Technically:* a versioned rule AST in the
    core crate, evaluated identically on server and device, with every field
-   the scanner knows, including audio and subtitle languages from Gunmetal's
+   the scanner knows, including audio and subtitle languages from Bytestream's
    own parsers (172-vote Jellyfin request). Rules need a stable,
    forward-compatible serialisation because users will keep them for years.
 
@@ -665,7 +665,7 @@ records, and says what has to be true technically.
   hiding is not enough, and PINs are guessable.
 - **Customisation versus good defaults.** Plex was punished both for removing
   customisation (2021) and for changing defaults (2025). Too many settings is
-  its own failure; Gunmetal needs strong defaults and a small set of
+  its own failure; Bytestream needs strong defaults and a small set of
   powerful controls (rules, layouts) rather than many toggles.
 - **TV focus performance in React Native.** Focus handling and large
   virtualised grids on TV are the most common source of lag; this is where

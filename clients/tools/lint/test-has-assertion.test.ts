@@ -11,8 +11,8 @@ function lint(code: string): unknown {
         {
           files: ['**/*.ts'],
           languageOptions: { parser: tseslint.parser },
-          plugins: { gunmetal: { rules: { 'test-has-assertion': testHasAssertion() } } },
-          rules: { 'gunmetal/test-has-assertion': 'error' },
+          plugins: { bytestream: { rules: { 'test-has-assertion': testHasAssertion() } } },
+          rules: { 'bytestream/test-has-assertion': 'error' },
         },
       ],
       'module.test.ts',
@@ -21,7 +21,7 @@ function lint(code: string): unknown {
 }
 function bare(line: number, column: number): unknown {
   return {
-    ruleId: 'gunmetal/test-has-assertion',
+    ruleId: 'bytestream/test-has-assertion',
     message: 'A test asserts something: compare a whole value with expect (testing rule 3).',
     line,
     column,

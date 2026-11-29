@@ -1,5 +1,5 @@
 import { supported } from './capability.ts';
-import { installGunmetalLoader, scriptUrl, type TrustedTypes } from './policy.ts';
+import { installBytestreamLoader, scriptUrl, type TrustedTypes } from './policy.ts';
 
 export type Host = {
   wasm: boolean;
@@ -14,7 +14,7 @@ export type Host = {
 export type BootResult = 'app' | 'unsupported' | 'missing-root';
 
 export function start(host: Host): BootResult {
-  installGunmetalLoader(host.trustedTypes, (url) => scriptUrl(url, host.origin));
+  installBytestreamLoader(host.trustedTypes, (url) => scriptUrl(url, host.origin));
   if (!supported({ wasm: host.wasm, secure: host.secure })) {
     host.navigateUnsupported();
     return 'unsupported';

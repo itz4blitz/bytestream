@@ -1,4 +1,4 @@
-# Code owners for the paths that control how Gunmetal is built, checked and
+# Code owners for the paths that control how Bytestream is built, checked and
 # released, and for the security-sensitive source (SEC-SUP-005,
 # SEC-STD-035). A change to any of them needs a code owner's approval once
 # the ruleset on main requires code-owner review. Once two maintainers
@@ -45,58 +45,58 @@ Cargo.lock @itz4blitz
 /.github/workflows/build.yml @itz4blitz
 
 # Parsers of untrusted input in the shared core.
-/crates/gunmetal-core/src/ @itz4blitz
-/crates/gunmetal-core/src/formats/ @itz4blitz
-/crates/gunmetal-core/src/tags/ @itz4blitz
-/crates/gunmetal-core/src/http/ @itz4blitz
-/crates/gunmetal-core/src/provider/ @itz4blitz
-/crates/gunmetal-core/src/webauthn/ @itz4blitz
-/crates/gunmetal-core/src/authz/ @itz4blitz
-/crates/gunmetal-core/src/token/ @itz4blitz
-/crates/gunmetal-core/src/crypto.rs @itz4blitz
-/crates/gunmetal-core/src/audit_event.rs @itz4blitz
-/crates/gunmetal-core/src/client_context.rs @itz4blitz
-/crates/gunmetal-core/src/retention.rs @itz4blitz
-/crates/gunmetal-core/src/inflate.rs @itz4blitz
+/crates/bytestream-core/src/ @itz4blitz
+/crates/bytestream-core/src/formats/ @itz4blitz
+/crates/bytestream-core/src/tags/ @itz4blitz
+/crates/bytestream-core/src/http/ @itz4blitz
+/crates/bytestream-core/src/provider/ @itz4blitz
+/crates/bytestream-core/src/webauthn/ @itz4blitz
+/crates/bytestream-core/src/authz/ @itz4blitz
+/crates/bytestream-core/src/token/ @itz4blitz
+/crates/bytestream-core/src/crypto.rs @itz4blitz
+/crates/bytestream-core/src/audit_event.rs @itz4blitz
+/crates/bytestream-core/src/client_context.rs @itz4blitz
+/crates/bytestream-core/src/retention.rs @itz4blitz
+/crates/bytestream-core/src/inflate.rs @itz4blitz
 
 # Policy, credentials, cryptography, sandbox, egress, audit and names.
-/crates/gunmetal-secrets/ @itz4blitz
-/crates/gunmetal-egress/ @itz4blitz
-/crates/gunmetal-plugins/ @itz4blitz
-/crates/gunmetal-durable/src/audit/ @itz4blitz
-/crates/gunmetal-durable/src/identity/permitted.rs @itz4blitz
-/crates/gunmetal-fs/src/sqlite.rs @itz4blitz
-/crates/gunmetal-worker/src/host.rs @itz4blitz
-/crates/gunmetal-worker/src/ipc.rs @itz4blitz
-/crates/gunmetal-worker/src/sandbox/ @itz4blitz
-/crates/gunmetal-names/ @itz4blitz
+/crates/bytestream-secrets/ @itz4blitz
+/crates/bytestream-egress/ @itz4blitz
+/crates/bytestream-plugins/ @itz4blitz
+/crates/bytestream-durable/src/audit/ @itz4blitz
+/crates/bytestream-durable/src/identity/permitted.rs @itz4blitz
+/crates/bytestream-fs/src/sqlite.rs @itz4blitz
+/crates/bytestream-worker/src/host.rs @itz4blitz
+/crates/bytestream-worker/src/ipc.rs @itz4blitz
+/crates/bytestream-worker/src/sandbox/ @itz4blitz
+/crates/bytestream-names/ @itz4blitz
 
 # Server authentication, the policy layer, the listener and the public-route
 # allow-list. Paths are listed before the packages that create them.
-/crates/gunmetal-http/ @itz4blitz
-/crates/gunmetal-server/src/listener.rs @itz4blitz
-/crates/gunmetal-server/src/routes.rs @itz4blitz
-/crates/gunmetal-server/security/ @itz4blitz
-/crates/gunmetal-server/src/session/ @itz4blitz
-/crates/gunmetal-server/src/verifier/ @itz4blitz
-/crates/gunmetal-server/src/limiter/ @itz4blitz
-/crates/gunmetal-server/src/limits/ @itz4blitz
-/crates/gunmetal-server/src/access/ @itz4blitz
-/crates/gunmetal-server/src/audit_sink/ @itz4blitz
-/crates/gunmetal-server/src/audit_cli/ @itz4blitz
-/crates/gunmetal-server/src/passkey/ @itz4blitz
-/crates/gunmetal-server/src/oidc/ @itz4blitz
-/crates/gunmetal-server/src/signin/ @itz4blitz
-/crates/gunmetal-server/src/recovery/ @itz4blitz
-/crates/gunmetal-server/src/recovery_codes/ @itz4blitz
-/crates/gunmetal-server/src/setup/ @itz4blitz
-/crates/gunmetal-server/src/users/ @itz4blitz
-/crates/gunmetal-server/src/shares/ @itz4blitz
-/crates/gunmetal-server/src/keys/ @itz4blitz
-/crates/gunmetal-server/src/posture/ @itz4blitz
-/crates/gunmetal-server/src/stream/ @itz4blitz
-/crates/gunmetal-server/src/backup/ @itz4blitz
-/crates/gunmetal-server/src/restore/ @itz4blitz
-/crates/gunmetal-server/src/erasure/ @itz4blitz
-/crates/gunmetal-server/tests/route_security/ @itz4blitz
-/crates/gunmetal-server/tests/storage_access.rs @itz4blitz
+/crates/bytestream-http/ @itz4blitz
+/crates/bytestream-server/src/listener.rs @itz4blitz
+/crates/bytestream-server/src/routes.rs @itz4blitz
+/crates/bytestream-server/security/ @itz4blitz
+/crates/bytestream-server/src/session/ @itz4blitz
+/crates/bytestream-server/src/verifier/ @itz4blitz
+/crates/bytestream-server/src/limiter/ @itz4blitz
+/crates/bytestream-server/src/limits/ @itz4blitz
+/crates/bytestream-server/src/access/ @itz4blitz
+/crates/bytestream-server/src/audit_sink/ @itz4blitz
+/crates/bytestream-server/src/audit_cli/ @itz4blitz
+/crates/bytestream-server/src/passkey/ @itz4blitz
+/crates/bytestream-server/src/oidc/ @itz4blitz
+/crates/bytestream-server/src/signin/ @itz4blitz
+/crates/bytestream-server/src/recovery/ @itz4blitz
+/crates/bytestream-server/src/recovery_codes/ @itz4blitz
+/crates/bytestream-server/src/setup/ @itz4blitz
+/crates/bytestream-server/src/users/ @itz4blitz
+/crates/bytestream-server/src/shares/ @itz4blitz
+/crates/bytestream-server/src/keys/ @itz4blitz
+/crates/bytestream-server/src/posture/ @itz4blitz
+/crates/bytestream-server/src/stream/ @itz4blitz
+/crates/bytestream-server/src/backup/ @itz4blitz
+/crates/bytestream-server/src/restore/ @itz4blitz
+/crates/bytestream-server/src/erasure/ @itz4blitz
+/crates/bytestream-server/tests/route_security/ @itz4blitz
+/crates/bytestream-server/tests/storage_access.rs @itz4blitz

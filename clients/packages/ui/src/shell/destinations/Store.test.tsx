@@ -5,7 +5,7 @@ import { Store } from './Store.tsx';
 
 afterEach(() => {
   cleanup();
-  localStorage.removeItem('gunmetal.extension.choices');
+  localStorage.removeItem('bytestream.extension.choices');
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -53,13 +53,13 @@ test('a record page carries the record own settings and saves a choice', () => {
       .querySelector('[data-store-setting="archive"] [data-store-setting-option="off"]')
       ?.getAttribute('data-store-setting-selected'),
   ).toStrictEqual('1');
-  expect(localStorage.getItem('gunmetal.extension.choices')).toContain('"archive":"off"');
+  expect(localStorage.getItem('bytestream.extension.choices')).toContain('"archive":"off"');
   // A key the group does not offer changes nothing; Enter on a chip changes it.
   const on = screen.getByRole('button', { name: 'Cover Art Archive On' });
   fireEvent.keyDown(on, { key: 'Tab' });
-  expect(localStorage.getItem('gunmetal.extension.choices')).toContain('"archive":"off"');
+  expect(localStorage.getItem('bytestream.extension.choices')).toContain('"archive":"off"');
   fireEvent.keyDown(on, { key: 'Enter' });
-  expect(localStorage.getItem('gunmetal.extension.choices')).toContain('"archive":"on"');
+  expect(localStorage.getItem('bytestream.extension.choices')).toContain('"archive":"on"');
 });
 
 test('installing a record this build cannot run says Saved and can be undone', () => {
@@ -75,11 +75,11 @@ test('installing a record this build cannot run says Saved and can be undone', (
   expect(page?.querySelector('[data-store-saved-note]')?.textContent).toStrictEqual(
     'Saved. This server does not run it yet.',
   );
-  expect(localStorage.getItem('gunmetal.extension.choices')).toContain('"lyrics":{"installed":true');
+  expect(localStorage.getItem('bytestream.extension.choices')).toContain('"lyrics":{"installed":true');
   fireEvent.click(screen.getByRole('button', { name: 'Uninstall Lyrics lookup' }));
   expect(page?.querySelector('[data-store-status]')?.textContent).toStrictEqual('In the store');
   expect(page?.querySelector('[data-store-saved-note]')).toBeNull();
-  expect(localStorage.getItem('gunmetal.extension.choices')).toContain('"lyrics":{"installed":false');
+  expect(localStorage.getItem('bytestream.extension.choices')).toContain('"lyrics":{"installed":false');
   // Keyboard install works too: Enter, then Space on the way back.
   fireEvent.keyDown(screen.getByRole('button', { name: 'Install Lyrics lookup' }), { key: 'Enter' });
   expect(page?.querySelector('[data-store-status]')?.textContent).toStrictEqual('Saved');
@@ -93,13 +93,13 @@ test('uninstalling a record this server runs turns it Off', () => {
   expect(page?.querySelector('[data-store-status]')?.textContent).toStrictEqual('On this server');
   fireEvent.click(screen.getByRole('button', { name: 'Uninstall Address style' }));
   expect(page?.querySelector('[data-store-status]')?.textContent).toStrictEqual('Off');
-  expect(localStorage.getItem('gunmetal.extension.choices')).toContain('"url-style":{"installed":false');
+  expect(localStorage.getItem('bytestream.extension.choices')).toContain('"url-style":{"installed":false');
 });
 
 test('the address style record offers Name and Id, and Id is saved', () => {
   renderDetail('url-style');
   fireEvent.click(screen.getByRole('button', { name: 'Address style Id' }));
-  expect(localStorage.getItem('gunmetal.extension.choices')).toContain('"style":"id"');
+  expect(localStorage.getItem('bytestream.extension.choices')).toContain('"style":"id"');
 });
 
 test('back to store is the store route, by pointer and by key', () => {
@@ -135,7 +135,7 @@ test('the same-origin index replaces the built-in list when it answers', async (
     'fetch',
     vi.fn(async () => ({
       ok: true,
-      text: async () => JSON.stringify({ id: 'gunmetal.extensions', version: '1', extensions: [listing] }),
+      text: async () => JSON.stringify({ id: 'bytestream.extensions', version: '1', extensions: [listing] }),
     })),
   );
   const view = render(<Store messages={catalogue().destinations} />);

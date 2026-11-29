@@ -35,7 +35,7 @@ const identity = Buffer.from(JSON.stringify({ name: '@pnpm/exe.linux-x64', versi
 const packed = [{ name: 'package/pnpm', data: program }, { name: 'package/package.json', data: identity }];
 type Layout = { root: string; checksum: string; executable: string };
 async function layout(archive = tarball(packed), files: Record<string, Buffer> = { pnpm: program, 'package.json': identity }): Promise<Layout> {
-  const root = await mkdtemp(join(tmpdir(), 'gunmetal-native-pnpm-'));
+  const root = await mkdtemp(join(tmpdir(), 'bytestream-native-pnpm-'));
   await writeFile(join(root, 'pnpm.tgz'), archive);
   const packageRoot = join(root, 'node_modules/@pnpm/exe.linux-x64');
   await mkdir(join(root, 'bin'), { recursive: true });

@@ -1,6 +1,6 @@
 import type { SettingsStore } from '../../../../packages/ui/src/shell/theme.ts';
 
-const KEY = 'gunmetal.settings.v1';
+const KEY = 'bytestream.settings.v1';
 
 // The one place the demo touches localStorage for preferences. It holds the
 // theme choice and nothing else: a preference is not Activity, Identity or

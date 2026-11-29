@@ -27,11 +27,11 @@ test('real licence collection covers the project and physically installed manage
 
 // Verifies: SEC-SUP-029. Where the manager root lives must not change the inventory it is matched against.
 test('real licence collection gives the same result when the native manager root is reached through a symlink', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-linked-manager-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-linked-manager-'));
   try {
     const linked = join(directory, 'native-pnpm');
-    await symlink(String(process.env.GUNMETAL_NATIVE_PNPM_ROOT), linked);
-    assert.deepEqual(check(client, { ...process.env, GUNMETAL_NATIVE_PNPM_ROOT: linked }), { status: 0, signal: null, stderr: '', result: {
+    await symlink(String(process.env.BYTESTREAM_NATIVE_PNPM_ROOT), linked);
+    assert.deepEqual(check(client, { ...process.env, BYTESTREAM_NATIVE_PNPM_ROOT: linked }), { status: 0, signal: null, stderr: '', result: {
       allowed,
       packages: [
         { name: '@pnpm/exe.linux-x64', version: '12.7.0', license: 'MIT' },
@@ -43,7 +43,7 @@ test('real licence collection gives the same result when the native manager root
 
 // Verifies: SEC-SUP-011. The manager refusal reaches the licence collector's result as itself.
 test('without a native manager root the licence collector reports that refusal', () => {
-  const { GUNMETAL_NATIVE_PNPM_ROOT: _root, ...withoutRoot } = process.env;
+  const { BYTESTREAM_NATIVE_PNPM_ROOT: _root, ...withoutRoot } = process.env;
   assert.deepEqual(check(client, withoutRoot), { status: 1, signal: null, stderr: '', result: [{
     rule: 'SEC-SUP-011', path: 'runtime.pnpm', message: 'native pnpm root is required',
   }] });
@@ -51,7 +51,7 @@ test('without a native manager root the licence collector reports that refusal',
 
 for (const license of ['SSPL-1.0', undefined]) {
   test(`actual installed licence metadata refuses ${license ?? 'missing licence'}`, async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'gunmetal-installed-licence-'));
+    const directory = await mkdtemp(join(tmpdir(), 'bytestream-installed-licence-'));
     try {
       const project = join(directory, 'clients');
       await mkdir(project);
@@ -94,7 +94,7 @@ for (const [name, policy] of [
   ['a repeated licence', '[licenses]\nallow = [\n    "MIT",\n    "MIT",\n]\n'],
 ] as const) {
   test(`a project licence policy with ${name} fails closed`, async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'gunmetal-licence-policy-'));
+    const directory = await mkdtemp(join(tmpdir(), 'bytestream-licence-policy-'));
     try {
       const project = join(directory, 'clients');
       await mkdir(project);
@@ -108,7 +108,7 @@ for (const [name, policy] of [
 
 // Verifies: SEC-SUP-029. No program found on PATH decides which licences are allowed.
 test('a decoy python3 first on PATH is never executed by the licence collector', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-decoy-python-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-decoy-python-'));
   try {
     const { env, script, marker } = await decoy(directory, 'python3');
     assert.deepEqual(check(client, env), { status: 0, signal: null, stderr: '', result: {

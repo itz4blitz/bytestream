@@ -11,7 +11,7 @@ afterEach(() => {
 
 // Runs the command in this process on a report file holding `text`: what it printed and its exit status.
 async function command(text: string): Promise<unknown> {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-mutation-report-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-mutation-report-'));
   const argv = process.argv;
   try {
     const path = join(directory, 'mutation.json');

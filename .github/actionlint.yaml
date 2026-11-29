@@ -1,7 +1,7 @@
 # Custom runner labels (actionlint otherwise only knows GitHub-hosted names).
 self-hosted-runner:
   labels:
-    - gunmetal-mutants
+    - bytestream-mutants
 paths:
   .github/workflows/**/*.{yml,yaml}:
     ignore:

@@ -54,8 +54,8 @@ fi
 rustup_dir="${HOME}/.cache/qodana/rustup"
 registry_dir="${HOME}/.cache/qodana/cargo-registry"
 git_dir="${HOME}/.cache/qodana/cargo-git"
-results_dir="${HOME}/.cache/qodana/gunmetal/results"
-cache_dir="${HOME}/.cache/qodana/gunmetal/cache"
+results_dir="${HOME}/.cache/qodana/bytestream/results"
+cache_dir="${HOME}/.cache/qodana/bytestream/cache"
 mkdir -p "${rustup_dir}" "${registry_dir}" "${git_dir}" "${results_dir}" "${cache_dir}"
 
 if ! find "${rustup_dir}/toolchains" -type f -name rustc -print -quit 2>/dev/null | grep -q .; then
@@ -89,8 +89,8 @@ chmod 1777 "${rustup_dir}" "${rustup_dir}/tmp" || true
 # until Cargo, DefMaps, and that queue have been quiet.
 plugin_src="${PWD}/qodana/rust-wait"
 plugin_root="${cache_dir}/rust-wait-plugin"
-plugin_jar="${plugin_root}/lib/gunmetal-rust-wait.jar"
-src_file="${plugin_src}/src/local/gunmetal/qodana/RustModelTracker.java"
+plugin_jar="${plugin_root}/lib/bytestream-rust-wait.jar"
+src_file="${plugin_src}/src/local/bytestream/qodana/RustModelTracker.java"
 if [[ ! -f "${plugin_jar}" || "${src_file}" -nt "${plugin_jar}" || "${plugin_src}/META-INF/plugin.xml" -nt "${plugin_jar}" ]]; then
   echo "==> compile the Rust model wait plugin"
   build_dir="$(mktemp -d)"
@@ -99,7 +99,7 @@ if [[ ! -f "${plugin_jar}" || "${src_file}" -nt "${plugin_jar}" || "${plugin_src
     -v "${build_dir}:/out" \
     --entrypoint bash \
     jetbrains/qodana-rust@sha256:418f6af742dd1f1240e9247e6e7ec1ee29276b7f0bd4b3e7a5dbc26937209c68 \
-    -lc 'rm -rf /out/classes && mkdir -p /out/classes && /opt/idea/jbr/bin/javac --release 25 -encoding UTF-8 -cp "/opt/idea/lib/*:/opt/idea/plugins/intellij-rust/lib/modules/intellij.rustrover.core.jar" -d /out/classes /src/src/local/gunmetal/qodana/RustModelTracker.java && chmod -R a+rwX /out'
+    -lc 'rm -rf /out/classes && mkdir -p /out/classes && /opt/idea/jbr/bin/javac --release 25 -encoding UTF-8 -cp "/opt/idea/lib/*:/opt/idea/plugins/intellij-rust/lib/modules/intellij.rustrover.core.jar" -d /out/classes /src/src/local/bytestream/qodana/RustModelTracker.java && chmod -R a+rwX /out'
   mkdir -p "${plugin_root}/lib"
   python3 - "${build_dir}/classes" "${plugin_src}/META-INF/plugin.xml" "${plugin_jar}" <<'PY'
 import pathlib, sys, zipfile
@@ -132,7 +132,7 @@ qodana scan \
   --volume "${rustup_dir}:/usr/local/rustup" \
   --volume "${registry_dir}:/usr/local/cargo/registry" \
   --volume "${git_dir}:/usr/local/cargo/git" \
-  --volume "${plugin_root}:/opt/idea/plugins/gunmetal-rust-wait:ro" \
+  --volume "${plugin_root}:/opt/idea/plugins/bytestream-rust-wait:ro" \
   --fail-threshold 0 \
   --print-problems \
   >"${log}" 2>&1

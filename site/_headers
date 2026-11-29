@@ -1,4 +1,4 @@
-# Response headers for gunmetal.tv, in the format Cloudflare Pages and
+# Response headers for bytestream.sh, in the format Cloudflare Pages and
 # Netlify both read. `cargo run -p xtask -- site` and the gate's tests check
 # this file: every page gets HSTS for two years with includeSubDomains and
 # preload (SEC-STD-016), and a Content-Security-Policy that loads nothing

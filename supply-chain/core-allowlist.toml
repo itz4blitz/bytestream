@@ -1,6 +1,6 @@
-# The reviewed allowlist of gunmetal-core's normal dependencies (SEC-SUP-025).
+# The reviewed allowlist of bytestream-core's normal dependencies (SEC-SUP-025).
 #
-# gunmetal-core is compiled into the server, the web client and the native
+# bytestream-core is compiled into the server, the web client and the native
 # clients, so every crate it uses at run time ships everywhere. A crate may
 # become a normal dependency of the core, directly or through another crate,
 # only once it is listed here. It is listed after its dependency checklist
@@ -19,7 +19,7 @@
 #
 # Checked by the core's tests (direct dependencies in every table form,
 # tests/workspace_rules.rs) and by scripts/gate.sh (every crate in `cargo
-# tree -p gunmetal-core -e normal --target all`), which WP-008's `xtask
+# tree -p bytestream-core -e normal --target all`), which WP-008's `xtask
 # core-deps` takes over.
 #
 # One entry per crate, sorted by name:

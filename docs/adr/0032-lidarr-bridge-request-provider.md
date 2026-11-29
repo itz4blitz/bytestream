@@ -21,9 +21,9 @@ platform facts this record builds on:
   owner-scoped secrets (`SecretDecl { per_user: false }`), and runs worlds
   from a closed list. Today that list is `scrobbler@1` and
   `music-metadata-provider@1`; both link only `egress`, `kv`, `log` and
-  `secrets` (`crates/gunmetal-plugins`, landed with the plugin host rules).
+  `secrets` (`crates/bytestream-plugins`, landed with the plugin host rules).
 - The occupant catalogue renders six slots; none is request-shaped
-  (`gunmetal-core/src/slots.rs`, `catalogue.ts`).
+  (`bytestream-core/src/slots.rs`, `catalogue.ts`).
 - SEC-EXT-076: a new capability arrives as a new versioned interface with
   its own permission name and consent text through an architecture record.
   This is that record.
@@ -68,7 +68,7 @@ platform facts this record builds on:
    text says so, and the default policy is owner-only until the owner
    decides otherwise.
 7. **Wanted and monitored states arrive as typed annotation data**, drawn
-   by Gunmetal's clients; the shapes are validated per SEC-EXT-028 and
+   by Bytestream's clients; the shapes are validated per SEC-EXT-028 and
    added when a test needs them.
 8. **The plugin receives no inbound calls.** Lidarr cannot notify it
    (SEC-EXT-031). Refresh stays native (INT-118); wanted state refreshes
@@ -76,7 +76,7 @@ platform facts this record builds on:
    Lidarr does not redeliver.
 9. **The store lists the record before it is built.** `lidarr-bridge`
    (plane server, slot `request-provider`, status `not-in-build`) is
-   published through `itz4blitz/gunmetal-extensions`; listing installs
+   published through `itz4blitz/bytestream-extensions`; listing installs
    nothing.
 10. **The bridge ships after the host.** The work is WP-243, a package
     after WP-225; no WebAssembly runtime is named before SEC-EXT-019 to

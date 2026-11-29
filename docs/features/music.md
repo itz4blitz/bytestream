@@ -12,7 +12,7 @@ sonic features need Plex Pass, whose lifetime price rose to US$749.99 on
 1 July 2026. Navidrome models owned music best (multiple artists, release
 types, editions, word-synced lyrics) but relies on other people's clients and
 its web player will not do gapless. Jellyfin's most-voted music request,
-gapless playback, has been open since 2019 with 647 votes. Gunmetal's first
+gapless playback, has been open since 2019 with 647 votes. Bytestream's first
 release and its point releases (R1 to R1.3) have to match Plexamp's free
 tier wherever a web player can, model
 music at least as well as Navidrome, keep everything a person authors safe
@@ -67,7 +67,7 @@ Conventions used in the tables:
 
 ### Library model
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-001 | Every credited artist linked | A collaboration appears under each credited artist, and each has their own page | Plex no (request open since 2015); Jellyfin partial (10.11 keeps a random subset of artist tags, #15283); Navidrome yes | High: Plex 520 votes for multiple artists and 866 for robust tags; Jellyfin regressions #15283 and #14622 | R1 | Credits are ordered rows of artist, role and join phrase, read by the core from true multi-value tags, never a single artist text column | Credits table; multi-value tag reader; credit rows in the sync feed | Track rows; album header; artist page; now-playing credit line | SEC-TM-031, SEC-MED-006, SEC-MED-013, SEC-MED-057, SEC-API-015 |
 | MUS-002 | Display credit kept as tagged | "A feat. B" reads exactly as written, and both names are links | Plex no; Jellyfin unverified; Navidrome yes | Medium: comes with the multi-artist requests | R1 | Parity with Navidrome: the display string is stored beside the linked credits | Display string per track and album; join phrases | Track rows; player; album header | SEC-MED-013, SEC-API-048, SEC-MED-057, SEC-TM-036 |
@@ -87,7 +87,7 @@ Conventions used in the tables:
 | MUS-016 | Grouping versus work tag setting | Grouping and Work do not swap after an iTunes-style retag | Rivals unverified; Lyrion 9.1 added this option | Low | R2 | A per-library setting the core applies when reading TIT1 and GRP1 | Library setting; rescan of affected files | Library settings | SEC-API-019, SEC-TM-024, SEC-API-064 |
 | MUS-017 | Multi-valued genres per track | A track can be both Jazz and Soul | Plex mostly per album, from its own metadata; Jellyfin multi-valued (per-track unverified); Navidrome multi-valued | Medium: genre hierarchy requests on Jellyfin and Emby | R1 | Per-track genres from tags, rolled up to the album | Genre table and links | Genre browse; filters; rule field | SEC-MED-006, SEC-MED-013, SEC-API-048 |
 | MUS-018 | Genre aliases and merges | See DIS-108, which owns this feature. | Not covered by the research; owned-file genre tags are messy | Medium | R2 | See DIS-108. | None beyond DIS-108. | Genre page edit menu; admin genre list | SEC-TM-024, SEC-API-019 |
-| MUS-019 | Moods, styles, labels and grouping | More ways into a large library | Plex yes (moods, styles, record labels); Jellyfin unverified; Navidrome label filter, grouping requested (#2045) | Low | R1.1 | From tags only. Plex fills these from its own metadata service, which Gunmetal does not have, so Plex is richer here for untagged libraries. Browsing by mood and label (MUS-060) arrives with these fields ([D-88](../decisions.md#d-88-browsing-by-mood-and-label)) | Mood, label and grouping fields | Browse by label or mood; filters | SEC-MED-013, SEC-API-048, SEC-MED-057 |
+| MUS-019 | Moods, styles, labels and grouping | More ways into a large library | Plex yes (moods, styles, record labels); Jellyfin unverified; Navidrome label filter, grouping requested (#2045) | Low | R1.1 | From tags only. Plex fills these from its own metadata service, which Bytestream does not have, so Plex is richer here for untagged libraries. Browsing by mood and label (MUS-060) arrives with these fields ([D-88](../decisions.md#d-88-browsing-by-mood-and-label)) | Mood, label and grouping fields | Browse by label or mood; filters | SEC-MED-013, SEC-API-048, SEC-MED-057 |
 | MUS-020 | Sort names and natural sort | "The Beatles" files under B; "Part 2" comes before "Part 10" | Plex yes; Jellyfin partial; Navidrome yes (natural sort in 0.64) | Medium: Jellyfin sort-albums-by-year request has 49 votes | R1 | Parity; sort keys are computed once in the core, so the server and every client sort the same way | Sort-name tags; collation keys | Every list; alphabet jump | SEC-MED-013, SEC-API-048, SEC-TM-039, SEC-STD-012 |
 | MUS-021 | Technical details | See and filter by codec, sample rate, bit depth, bitrate and channels | Plex badges, filtering requested; Jellyfin requested (17 votes each for codec and bitrate); Navidrome requested (#1438) | Medium | R1 | Read from stream headers by the core during the scan, at no extra cost | Technical fields per file | Track details (MUS-236); the track info sheet from R1.1 (MUS-114); album badge; filters | SEC-MED-014, SEC-TM-039 |
 | MUS-022 | BPM and key from tags | Sort or filter by tempo | Plex requested (22 votes); Jellyfin no; Navidrome stores BPM | Low | R2 | Read from tags; computing tempo belongs to sonic analysis (MUS-172) Deferred from R1 to R2 to keep the first release small (feature map README, "The R1 cut"). | BPM and key fields | Track info sheet; rule fields | SEC-MED-014, SEC-TM-031 |
@@ -104,7 +104,7 @@ Conventions used in the tables:
 
 ### Tags, scanning and files
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-032 | Core formats | FLAC, MP3, AAC and ALAC in MP4, Ogg Vorbis, Opus and PCM WAV are scanned, and play where the browser can decode them (AIFF too where the browser probe allows it) | Plex, Jellyfin and Navidrome broad, transcoding what a client cannot play | High: the README's first core milestone | R1 | Pure-Rust parsers with typed errors and no FFmpeg at scan time. Which of these a browser can decode varies by browser (unverified per browser) | Parsers in the core; byte serving | Track details (MUS-236); the track info sheet from R1.1 (MUS-114) | SEC-MED-011, SEC-MED-018, SEC-MED-001, SEC-MED-031, SEC-TM-033, SEC-MED-059 |
 | MUS-229 | Honest unplayable state | A track the browser cannot decode is marked before play, skipped in the queue with a reason, and listed in the health report by format and browser | Not covered by the research for any rival | High: likely a common first-week complaint from Apple Music (ALAC) libraries (unverified) | R1 | R1 has no transcoder, so this replaces a silent failure with a stated reason and a count the owner can act on; ALAC playback in Chrome and Firefox is unverified | Codec and container per file in the sync feed; a browser capability probe in the client | Track rows (dimmed with a reason); queue; Library health | SEC-MED-012, SEC-MED-059, SEC-TM-040, SEC-API-068 |
@@ -127,7 +127,7 @@ Conventions used in the tables:
 
 ### Browsing the library
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-049 | Music home with sections you arrange | Continue listening, recently played, recently added, loves, rediscovery and pinned playlists, in your order | Spotify cannot be customised (marked "Not Right Now"); Plexamp customisation needs Pass | High: Spotify "Customize Start Screen" 15,697 votes | R1.2 | Sections are saved rules over the synced library (engine owned by the discovery map), with no ads, podcasts or upsells; the same definitions later feed TV rows and the car browse tree. Sections are stored in the core rule format, which ships in R1.1 work with its parser budgets, because saved filters (DIS-105) use it from R1.1; the rule editor and smart playlists stay R1.3 (DIS-119; [D-85](../decisions.md#d-85-when-the-rule-format-ships)) | Section definitions in user data | Home; section editor | SEC-TM-026, SEC-API-014, SEC-CLI-020, SEC-TM-039, SEC-STD-011 |
 | MUS-050 | Continue listening by album or playlist | Return to the album or playlist you were in, not a single track | Plexamp yes; Jellyfin low-vote requests (4 and 2); every streaming app leads with this | Medium | R1 | The rule treats albums and playlists as the unit, using the context IDs the queue already stores (MUS-122, LAT-009); history events keep only the fields the privacy baseline allows, so they carry no source | Queue context IDs; history events unchanged | Home, first row | SEC-PRV-002, SEC-PRV-022, SEC-PRV-024 |
@@ -149,7 +149,7 @@ Conventions used in the tables:
 
 ### Playback and player controls
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-066 | Play the original file | FLAC arrives as FLAC; the server reads bytes and sends them | Plex, Jellyfin and Navidrome yes | High: the README's core promise | R1 | Parity with Navidrome on raw streaming; ahead on safety through short-lived, per-object signed URLs (ADR 1). | Byte-range serving; signed URLs | Quality badge | SEC-API-026, SEC-API-027, SEC-API-028, SEC-API-029, SEC-MED-036, SEC-MED-059, SEC-TM-068 |
 | MUS-067 | Gapless in the web client | Live albums and DJ mixes play without gaps in a browser tab | Plex Chrome request (30 votes, current state unverified); Jellyfin web depends on the browser; Navidrome web not planned (#745) | High: Jellyfin's top music request (647 votes); gapless is Emby users' top gap | R1 | Trim values from the scan drive Media Source Extensions append windows or Web Audio scheduling; sample-accurate fixtures test each join; iOS Safari gets its own plan (ManagedMediaSource) | Priming and padding counts in the protocol; seek index Depends on MUS-230 (audio packaging into fragmented MP4); per-browser MSE support is unverified. | Player (gapless shown in track details, MUS-236, and from R1.1 in the track info sheet, MUS-114) | SEC-MED-014, SEC-API-027, SEC-API-029, SEC-CLI-021 |
@@ -167,15 +167,15 @@ Conventions used in the tables:
 | MUS-078 | Resume long tracks | A two-hour DJ mix or live set resumes where you stopped | Plexamp resumes long audio; music players not covered by the research | Low | R2 | Resume applies only above a length threshold, from position events in the log Owns long-audio resume; LAT-011 adds per-kind thresholds and DIS-020 shows the row. Deferred from R1 to R2 to keep the first release small (feature map README, "The R1 cut"). | Position events | Track row progress; player | SEC-PRV-002, SEC-PRV-024, SEC-API-027 |
 | MUS-079 | Damaged files skipped safely | A corrupt file is skipped with a notice instead of blasting noise | Not covered by the research; one Hacker News user had a corrupt file play at painful volume | Low | R1 | The health report flags damage at scan; the player skips flagged files and keeps a true-peak ceiling | Health flags in the sync feed | Notice; link to the health report | SEC-MED-015, SEC-MED-017, SEC-MED-019 |
 | MUS-080 | Keyboard shortcuts and command palette | See CLI-061, which owns this feature. | Spotify hotkey to queue requested (988 votes in 2022); Finamp Space and Ctrl+N/P | Medium: 988 votes | R2 | See CLI-061. | None beyond CLI-061. | Web client; shortcut help | None specific |
-| MUS-081 | Desktop media keys and system panels | See CLI-063, which owns this feature. Music specifics: the module responds only while Gunmetal is the active player and never launches the app uninvited. Later, because the security baseline puts the desktop shell in Later. | Plexamp fixed MPRIS and Windows artwork in 4.50; Jellyfin web only partly works with KDE; a tool to stop the Mac Music app launching on the play key reached 669 points on Hacker News | Medium | Later | See CLI-063. | None beyond CLI-063. | OS media panels | SEC-CLI-069, SEC-TM-074 |
+| MUS-081 | Desktop media keys and system panels | See CLI-063, which owns this feature. Music specifics: the module responds only while Bytestream is the active player and never launches the app uninvited. Later, because the security baseline puts the desktop shell in Later. | Plexamp fixed MPRIS and Windows artwork in 4.50; Jellyfin web only partly works with KDE; a tool to stop the Mac Music app launching on the play key reached 669 points on Hacker News | Medium | Later | See CLI-063. | None beyond CLI-063. | OS media panels | SEC-CLI-069, SEC-TM-074 |
 | MUS-082 | Mini player window | See CLI-065, which owns this feature. Later, because the security baseline puts the desktop shell in Later. | Apple MiniPlayer; Feishin request (32 votes) | Low | Later | See CLI-065. | None beyond CLI-065. | Mini player | SEC-CLI-069, SEC-TM-074 |
 | MUS-083 | Visualiser | Something to watch on a big screen | Plexamp yes; Caldera has a MilkDrop-compatible engine; Plex request (27 posts) | Low | Later | Client-side, from the decoded audio | None | Player; TV ambient mode | None specific: client-side drawing |
 
 ### Loudness, transitions and sound
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
-| MUS-084 | ReplayGain and R128 tags, track and album | Existing scans from foobar2000 or dBpoweramp are honoured | Plex unclear (a June 2026 forum post asks it to honour them); Jellyfin yes, album gain only since 12.0; Navidrome passes them to clients | High: Emby users rank ReplayGain their second music gap (98 replies) | R1 | Read by the core at scan and applied the same way by every Gunmetal client | Gain fields | Track details "gain source" (MUS-236); the track info sheet from R1.1 (MUS-114) | SEC-MED-014, SEC-MED-015 |
+| MUS-084 | ReplayGain and R128 tags, track and album | Existing scans from foobar2000 or dBpoweramp are honoured | Plex unclear (a June 2026 forum post asks it to honour them); Jellyfin yes, album gain only since 12.0; Navidrome passes them to clients | High: Emby users rank ReplayGain their second music gap (98 replies) | R1 | Read by the core at scan and applied the same way by every Bytestream client | Gain fields | Track details "gain source" (MUS-236); the track info sheet from R1.1 (MUS-114) | SEC-MED-014, SEC-MED-015 |
 | MUS-085 | Opus gain done right | Opus files play at the correct level | Rivals unverified | Low | R1 | The RFC 7845 rule (header output gain always applies, R128 tags add to it) implemented and tested in the core | Opus header gain | None (behaviour) | SEC-MED-014, SEC-MED-015, SEC-MED-004 |
 | MUS-086 | Loudness measured for untagged files | Normalisation works on a library nobody pre-scanned | Plex yes, on the server and, since Sept 2026, on the device; Jellyfin server-side (unverified); Navidrome relies on tags (unverified) | Medium: Symfonium users ask for Plexamp-style levelling | R1.3 | Integrated loudness and true peak (BS.1770, EBU R128) measured in Rust by a background, throttled, resumable job that decodes in the scan worker under its memory and time limits, never in the server process; Opus waits for a pure-Rust decoder Owns scan-time loudness measurement; LIB-066 points here. | Decode pass in the scan worker; job queue; progress Depends on an ADR admitting a pure-Rust decoder crate for untrusted audio after the recorded review the security baseline requires (licence, fuzzing, resource limits, no unreviewed unsafe code); Symphonia (MPL-2.0) lacks Opus and HE-AAC per the research. R1 ships with loudness tags plus the MUS-089 fallback gain; this row arrives in R1.3 if that ADR is accepted by then (D-10), and moves to R2 if it is not. | Admin job progress; track info | SEC-MED-018, SEC-MED-021, SEC-MED-024, SEC-MED-026, SEC-TM-034 |
 | MUS-087 | Auto, track and album modes | Albums keep their internal dynamics; shuffles stay even | Roon Auto mode; Spotify applies album gain to whole albums; rivals unverified | Medium | R1 | Auto reads the queue: consecutive tracks from one album in the source lane get album gain, everything else track gain | None (decided on the client from the queue) | Settings: playback; player info | SEC-MED-015 |
@@ -193,7 +193,7 @@ Conventions used in the tables:
 
 ### Output quality and data use
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-099 | A quality badge that tells the truth | "Original FLAC, 24-bit, 96 kHz, played directly", or the reason it was converted | Finamp says when the server is transcoding; Apple shows lossless badges | Medium | R1 | The core's playback decision returns its choice and its reason, and the badge shows exactly that | Decision record per playback session, kept with the live session and never added to history events | Player; now-playing bar; track details (MUS-236); the track info sheet from R1.1 (MUS-114) | SEC-PRV-002, SEC-PRV-001, SEC-PRV-005, SEC-PRV-025 |
 | MUS-100 | Sample-rate matching | Output switches to each file's rate instead of resampling | Plexamp (Pass) on macOS, iOS and Android; Symfonium; Roon | Medium: Plex hi-res (31 votes) and passthrough (49) requests | R2 | Free; the native player module sets the output rate | None | Settings: sound | SEC-CLI-047 |
@@ -207,7 +207,7 @@ Conventions used in the tables:
 
 ### Now playing
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-108 | Persistent now-playing bar | Play, skip, progress, love and output device on every screen | Spotify stable; Apple's floating bar criticised by NN/g; Tidal shipped a mini player without skip buttons | High: ADR 2, decision 7 | R1 | A fixed position under the layout contract (MUS-113), and no scrolling ticker | None | Bar on every screen | SEC-MED-057 |
 | MUS-109 | Love from the bar | One tap loves the current track | Spotify swapped its heart for a plus in 2023 | Medium: "Bring back the heart button!" has 5,769 votes | R1 | A plain love toggle that writes a user-log event | Love events | Now-playing bar; player | SEC-TM-024, SEC-CLI-007 |
@@ -221,7 +221,7 @@ Conventions used in the tables:
 
 ### Queue
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-116 | Three-lane queue | "Up next" (your picks), then "From" the album or playlist, then an optional "Continue with" lane | Spotify two lanes; Finamp "Next Up"; Apple's queue order confuses people | High: queue complaints across Apple, Spotify and YouTube Music | R1 | The queue rules are pure logic in the core, so every client behaves the same and mutation tests pin the behaviour down. The "Continue with" lane stays empty until suggestions arrive in R1.3 (MUS-129) | Queue object with lanes | Queue panel; player | SEC-PRV-022, SEC-TM-024, SEC-API-016, SEC-STD-030 |
 | MUS-117 | Play next keeps your order | Three "play next" picks play in the order you chose them | Apple plays them in reverse, a complaint for years | Medium | R1 | An insertion cursor inside the "Up next" lane | None beyond the queue object | Context menu "Play next" | SEC-TM-024 |
@@ -242,7 +242,7 @@ Conventions used in the tables:
 
 ### Playlists and smart playlists
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-132 | Manual playlists | Create, rename, reorder and remove; duplicates allowed | All rivals; Jellyfin stores items as rows since 12.0 | High: Plex "Better Playlists" 1,425 votes | R1 | Playlists live in the user log, so a cache rebuild cannot lose them, and items point at content identity, so moving files does not break them | Playlist events; identity references | Playlist page; sidebar | SEC-TM-024, SEC-PRV-022, SEC-PRV-023, SEC-MED-051, SEC-STD-030, SEC-API-048 |
 | MUS-133 | Add-to-playlist sheet | Search your playlists, see where a track already is, add to several at once | Spotify sheet | Medium: adding one song to several playlists had 1,026 votes (2022) | R1 | Local search over playlists; one batch edit | None beyond playlists | Add-to-playlist sheet | SEC-API-012, SEC-TM-024 |
@@ -269,7 +269,7 @@ Conventions used in the tables:
 
 ### Lyrics
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-154 | Embedded lyrics | Lyrics stored in the file appear | Plex partial (reading embedded lyrics still requested, 49 votes); Jellyfin yes since 10.9; Navidrome yes | High: Jellyfin's lyrics request reached 550 votes | R1 | Parsed at scan from USLT, SYLT, LYRICS and ©lyr, and carried in the synced library; free | Lyrics store | Lyrics view | SEC-MED-049, SEC-API-090, SEC-MED-051, SEC-MED-057 |
 | MUS-155 | Synced .lrc sidecars | Lines highlight in time and scroll along | Plex unverified; Jellyfin yes; Navidrome yes, with reports of .lrc files not showing (#4148, #5531) | High: Navidrome .lrc request 56 reactions | R1 | A malformed file returns a typed error that lands in the health report, instead of silently showing nothing | LRC parser | Lyrics view; health report | SEC-MED-049, SEC-MED-017, SEC-MED-027, SEC-MED-057 |
@@ -285,7 +285,7 @@ Conventions used in the tables:
 
 ### Radio, mixes and discovery
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-165 | Library radio from any seed | Endless play from your own music around a track, album, artist or genre | Plexamp yes (track and album radio need Pass); Jellyfin Instant Mix and ListenBrainz (12.0); Navidrome Instant Mix via Last.fm, Deezer or plugins | High: the most-replied comment in Hacker News's "Jellyfin as a Spotify alternative" thread (26 replies) says radio is what you lose | R1.3 | Music specifics of DIS-067, using the neighbour table owned by DIS-060. Computed locally from credits, genres, eras and your own listening; works offline and labels every pick. Other people's listening is not used; household co-listening could come later only from people who opt in, counting items at least three of them played. Behind Plexamp (sonic analysis), Jellyfin 12.0 (ListenBrainz) and Navidrome (Last.fm, Deezer) until similarity data exists (MUS-175 in R2, MUS-172 Later); parity at best with a basic tag-based Instant Mix. | None beyond DIS-060 and DIS-067. | Context menu "Start radio"; queue "Continue with" | SEC-PRV-022, SEC-HIS-060, SEC-PRV-024, SEC-API-014, SEC-CLI-020 |
 | MUS-166 | Rediscovery mixes | Loved but not played lately, albums never played, forgotten favourites | Plexamp (Pass); Roon ARC Smart Downloads | Medium | R2 | Built-in smart playlists over the log, free Deferred from R1 to R2 to keep the first release small (feature map README, "The R1 cut"). | None beyond the rule engine | Home sections | SEC-PRV-022, SEC-PRV-049 |
@@ -299,14 +299,14 @@ Conventions used in the tables:
 | MUS-174 | Guest DJ helper | Keeps adding fitting tracks to the queue | Plexamp Guest DJ (Pass) | Low | Later | Writes only to the labelled "Continue with" lane | None beyond radio | Queue panel | SEC-TM-024 |
 | MUS-175 | Similar-artist and similar-track data from ListenBrainz or Last.fm | Radio and "more like this" draw on the listening services' similarity data, so a new or one-person library gets good picks | Jellyfin ListenBrainz source (12.0); Navidrome plugin | Low | R2 | A first-party plugin with a network grant, off by default. Results are written into the DIS-060 neighbour table, labelled by source, and stay usable offline. Parity with Jellyfin 12.0 and Navidrome on source data; the edge is that nothing is fetched until the owner grants it. | Plugin host (INT-054); neighbour-table import from the plugin | Home section | SEC-TM-065, SEC-EXT-026, SEC-PRV-013, SEC-PRV-014, SEC-EXT-028 |
 | MUS-176 | New releases from artists you follow | See DIS-043, which owns this feature. | Spotify Release Radar; an owned library only knows what has been added | Low | R2 | See DIS-043. | None beyond DIS-043. | Home section; artist page | SEC-TM-065, SEC-PRV-014, SEC-EXT-026 |
-| MUS-231 | Where to buy | Store links (Bandcamp and others) for albums you are missing and new releases from artists you follow | Not covered by the research for any media server | Medium: buying music legally is the biggest gap after leaving streaming (pain-points theme 13) | R2 | A MusicBrainz-relations plugin, labelled and off by default; Gunmetal sells nothing and earns nothing from the links | Plugin reading MusicBrainz URL relations | Album and artist pages (missing albums, new releases) | SEC-API-047, SEC-CLI-002, SEC-EXT-028, SEC-TM-065 |
+| MUS-231 | Where to buy | Store links (Bandcamp and others) for albums you are missing and new releases from artists you follow | Not covered by the research for any media server | Medium: buying music legally is the biggest gap after leaving streaming (pain-points theme 13) | R2 | A MusicBrainz-relations plugin, labelled and off by default; Bytestream sells nothing and earns nothing from the links | Plugin reading MusicBrainz URL relations | Album and artist pages (missing albums, new releases) | SEC-API-047, SEC-CLI-002, SEC-EXT-028, SEC-TM-065 |
 | MUS-177 | Internet radio stations | Play stream stations, including channels an M3U marks as radio, alongside the library | Plex requested (272 votes); Navidrome admin-managed stations | Medium: Plex 272 votes | R3 | Stations arrive with the M3U module and play in the music player with the now-playing bar | Station list from M3U | Radio section; player | SEC-TM-071, SEC-HIS-025, SEC-API-082, SEC-MED-078, SEC-CLI-067, SEC-EXT-075 |
 | MUS-178 | Streaming catalogue in radio | Radio blends in music you do not own | Roon Radio mixes in Tidal and Qobuz; Plex ended its TIDAL integration in Oct 2024 | Low: among self-hosters | No | Not doing: see below | None | None | None (No) |
 | MUS-179 | Tour dates | When an artist plays nearby | Spotify and Apple | Low | No | Not doing: see below | None | None | None (No) |
 
 ### Loves, ratings, history and statistics
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-180 | Loves | Heart a track, album, artist or playlist | All rivals; Jellyfin loses song favourites during playback (#14981, 25 reactions) | High | R1 | Loves are user-log events, so a playback race or a cache rebuild cannot lose them | Love events | Heart on rows, pages and the bar | SEC-TM-024, SEC-PRV-022, SEC-CLI-007 |
 | MUS-181 | Star ratings | Rate from 1 to 5, with optional half stars | Plex yes (half stars requested); Jellyfin favourites only (unverified); Navidrome yes, per user | Medium: Plex 24 votes; Emby users ask for any ratings | R1.1 | Per user, in the user log, usable in rules (the rating model is open decision 3) Rateable objects: tracks, albums and artists, each rated directly. An album rating is entered by the user, never derived from its tracks; when an album has none, sorting by rating places it after rated albums. Playlists are not rated. General rating behaviour is DIS-047. | Rating events | Rating control in menu and track info | SEC-TM-024, SEC-PRV-022, SEC-PRV-025 |
@@ -326,7 +326,7 @@ Conventions used in the tables:
 
 ### Scrobbling
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-192 | Last.fm scrobbling | See INT-102, which owns this feature. Music specifics: the half-or-four-minutes rule uses exact client play time. | Plex built in (2025 forum post); Jellyfin plugin; Navidrome built in, per user | Medium: Jellyfin native request 27 votes | R2 | See INT-102. | None beyond INT-102. | Settings: connected services | SEC-PRV-033, SEC-PRV-034, SEC-PRV-035, SEC-PRV-036, SEC-EXT-031 |
 | MUS-193 | ListenBrainz scrobbling | See INT-103, which owns this feature. Music specifics: MusicBrainz IDs from tags go in every submission. | Plex no (requested since 2018); Jellyfin plugin; Navidrome built in | Medium: Plex 23 votes; Jellyfin 28 | R2 | See INT-103. | None beyond INT-103. | Settings: connected services | SEC-PRV-033, SEC-PRV-034, SEC-PRV-035, SEC-PRV-036, SEC-EXT-050 |
@@ -336,7 +336,7 @@ Conventions used in the tables:
 
 ### Devices, handoff and remote control
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-197 | Device picker and handoff | See CLI-101, which owns this feature. Music specifics: the queue lanes (MUS-116) and position move with playback; the target device's volume is shown and can be changed. | Spotify Connect is the reference; Plexamp yes; Jellyfin requested; Finamp "Play On" requested; Navidrome no | High: Jellyfin 29 votes, Finamp 18 reactions, Emby asks | R2 | See CLI-101. | None beyond CLI-101. | Device picker in the bar and player | SEC-HIS-014, SEC-API-016, SEC-IAM-042, SEC-TM-024 |
 | MUS-198 | Phone as remote | See CLI-102, which owns this feature. | Plex yes, even away from home; Jellyfin web can control sessions; Navidrome jukebox control broken for some (#2771, 49 comments) | Medium | R2 | See CLI-102. | None beyond CLI-102. | Remote mode in the player | SEC-HIS-014, SEC-API-043, SEC-TM-024 |
@@ -352,7 +352,7 @@ Conventions used in the tables:
 
 ### Offline and downloads
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-208 | Instant browsing from the synced library | Every list, page and search answers locally, with no spinner | Plexamp needed a 2026 rebuild to cache its library; Jellyfin 10.11 slow-loading regressions | High: Feishin's top issue is offline (88 votes) | R1 | Delta sync into the core's store on the device (WASM in the browser), computed per person, so an item someone may no longer see arrives only as a removal. A browser keeps the store on disk only when the person marked it as personal at sign-in; on a shared browser it lives in memory, and signing out or a revoked session deletes it | Change log; delta sync; size budgets | All library screens | SEC-API-015, SEC-CLI-020, SEC-CLI-009, SEC-CLI-010, SEC-CLI-021, SEC-IAM-017 |
 | MUS-209 | Full offline mode | Browse, search, queue and play what is on the device with no server | Plexamp since Sept 2026; Finamp offline mode | High: Jellyfin's top request, offline on Android, has 1,820 votes | R2 | Music specifics of CLI-025 and CLI-026. From R1.1, losing the server leaves browse and search working where the browser allows it (CLI-025, CLI-150); playing with no server needs downloads, which arrive in R2 (CLI-078). Unplayable items are dimmed. | Availability flag per item | All screens; offline indicator | SEC-TM-060, SEC-CLI-035, SEC-CLI-036, SEC-CLI-063 |
@@ -367,7 +367,7 @@ Conventions used in the tables:
 
 ### Phone, car, TV and wearables
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | MUS-218 | CarPlay | Browse and play from the car screen | Plexamp free; Finamp beta; official Jellyfin none | High: Finamp 57 reactions; Jellyfin 38 votes | Later | Later; R2 if the App Store licence decision allows (open decision 3 in the feature map README). Owned by CLI-117. Comes with the Apple builds: a native template module fed by the on-device library, free | None | CarPlay browse tree; now playing | SEC-CLI-061, SEC-CLI-062 |
 | MUS-219 | Android Auto | The same on Android cars | Plexamp free; Symfonium advanced; Finamp beta | High: car support lags in free clients | R2 | Free; a native media library service fed by the on-device library | None | Android Auto browse tree | SEC-CLI-055, SEC-CLI-054, SEC-CLI-061 |
@@ -393,7 +393,7 @@ smart playlists arrive in R1.3.
    10.11 and still splits some multi-disc albums, and classical listeners
    are underserved on both. Navidrome is already good here, so this does
    not beat Navidrome on its own; it beats it in combination with
-   Gunmetal's own player, and it is what makes a Plex or Jellyfin music
+   Bytestream's own player, and it is what makes a Plex or Jellyfin music
    user move. The scan report (MUS-035, R1) makes wrong guesses visible,
    and user-log corrections (MUS-007, R1.3) make them fixable.
 2. **Gapless and levelled playback everywhere, including the browser
@@ -412,19 +412,19 @@ smart playlists arrive in R1.3.
    R1; handoff, CLI-101, in R2).** Three clearly separated lanes, picks
    that play in the order chosen, shuffle that is shown before it plays,
    and nothing paywalled, in one versioned server object. Jellyfin can
-   already remote-control its sessions; Gunmetal's edge is one versioned
+   already remote-control its sessions; Bytestream's edge is one versioned
    queue that any device can take over with the same position and lanes,
    offline-tolerant, which Spotify Connect does with an account and Plexamp
    only with plex.tv.
 4. **Smart playlists with an editor, evaluated anywhere (MUS-143, MUS-144,
    MUS-145 in R1.3, then MUS-212 in R2).** Jellyfin has none (588 votes),
-   Navidrome makes you write JSON, and Plexamp's are good. Gunmetal's rule
+   Navidrome makes you write JSON, and Plexamp's are good. Bytestream's rule
    language runs in the core on the server and on every device, so the same
    rules power home sections and, in R2, offline download rules.
 5. **Lyrics that are simply there, free (MUS-154 and MUS-155 in R1; MUS-156
    and MUS-158 in R1.1).** Plexamp charges for lyrics, Plex users want them
    visible automatically (260 votes), and Navidrome's .lrc handling has
-   open bug reports. Gunmetal reads embedded and LRC lyrics at scan time in
+   open bug reports. Bytestream reads embedded and LRC lyrics at scan time in
    R1 and reports malformed files instead of hiding them; word-timed lyrics
    and a lyrics view that stays open across tracks follow in R1.1.
 6. **History you own (MUS-180, MUS-182 to MUS-185, MUS-188, all in R1).**
@@ -444,7 +444,7 @@ smart playlists arrive in R1.3.
 ## Deliberately not doing
 
 - **Writing tags into media files (MUS-048).** The library stays read-only.
-  Corrections live in the user log and can be exported, so Gunmetal can run
+  Corrections live in the user log and can be exported, so Bytestream can run
   against read-only mounts and can never damage a carefully tagged
   collection. Dedicated taggers such as MusicBrainz Picard already do this
   well.
@@ -457,7 +457,7 @@ smart playlists arrive in R1.3.
   in the labelled "Continue with" lane, which is off by default.
 - **Karaoke vocal reduction (MUS-164).** It needs source-separation models,
   which conflicts with the low-hardware goal for a small audience.
-- **A streaming catalogue (MUS-178).** Gunmetal plays music people own. Plex
+- **A streaming catalogue (MUS-178).** Bytestream plays music people own. Plex
   shows the risk of depending on a partner catalogue: its TIDAL integration
   ended in October 2024. A third party could still write a plugin.
 - **Tour dates (MUS-179).** Outside the job of a library player; a plugin
@@ -471,9 +471,9 @@ smart playlists arrive in R1.3.
   unlock.
 - **Telemetry that includes titles or account names.** Plexamp 4.50 sends
   download telemetry with track titles and the account name and offers no
-  off switch. Gunmetal sends nothing by default (accounts map).
+  off switch. Bytestream sends nothing by default (accounts map).
 - **Hosting or bundling a lyrics database.** Lyrics text is copyrighted.
-  Gunmetal shows lyrics that are in the user's files, and a user can choose
+  Bytestream shows lyrics that are in the user's files, and a user can choose
   to enable a lookup plugin (MUS-162).
 - **A DLNA or UPnP server in the core.** It is an unauthenticated LAN
   protocol. If it ever exists, it is a plugin with an explicit grant
@@ -653,7 +653,7 @@ smart playlists arrive in R1.3.
     *Recommendation:* Later. The device picker moved to R2 with the native
     clients (CLI-101); point people to Music Assistant through the
     OpenSubsonic adapter in R2.
-13. **A streaming catalogue, ever?** *Recommendation:* no. Gunmetal plays
+13. **A streaming catalogue, ever?** *Recommendation:* no. Bytestream plays
     owned music; discovery beyond the library can only come from plugins
     that the user enables.
 14. **Internet radio: music or the live module?** *Recommendation:* the R3

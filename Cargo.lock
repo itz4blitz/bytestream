@@ -117,6 +117,147 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
+name = "bytestream-core"
+version = "0.0.0"
+dependencies = [
+ "bytestream-testkit",
+ "miniz_oxide",
+ "postcard",
+ "proptest",
+ "serde",
+ "sha2",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "bytestream-durable"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "bytestream-fs",
+ "bytestream-testkit",
+ "proptest",
+]
+
+[[package]]
+name = "bytestream-egress"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "proptest",
+]
+
+[[package]]
+name = "bytestream-fs"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "bytestream-testkit",
+ "cap-std",
+ "proptest",
+ "rusqlite",
+ "rustix",
+]
+
+[[package]]
+name = "bytestream-fuzz"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "bytestream-testkit",
+]
+
+[[package]]
+name = "bytestream-http"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "bytestream-core",
+ "proptest",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "bytestream-plugins"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "bytestream-egress",
+ "proptest",
+ "toml",
+]
+
+[[package]]
+name = "bytestream-secrets"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "bytestream-fs",
+ "bytestream-testkit",
+ "chacha20poly1305",
+ "getrandom 0.4.3",
+ "hkdf",
+ "hmac",
+ "sha2",
+]
+
+[[package]]
+name = "bytestream-server"
+version = "0.0.0"
+dependencies = [
+ "axum",
+ "bytestream-core",
+ "bytestream-durable",
+ "bytestream-fs",
+ "bytestream-http",
+ "bytestream-secrets",
+ "bytestream-testkit",
+ "proptest",
+ "rustix",
+ "toml",
+]
+
+[[package]]
+name = "bytestream-store"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "bytestream-fs",
+ "bytestream-testkit",
+ "proptest",
+]
+
+[[package]]
+name = "bytestream-testkit"
+version = "0.0.0"
+dependencies = [
+ "proptest",
+]
+
+[[package]]
+name = "bytestream-wasm"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "serde",
+ "serde-wasm-bindgen",
+ "tsify",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "bytestream-worker"
+version = "0.0.0"
+dependencies = [
+ "bytestream-core",
+ "landlock",
+ "rustix",
+ "seccompiler",
+ "serde",
+]
+
+[[package]]
 name = "cap-primitives"
 version = "4.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -233,9 +374,9 @@ dependencies = [
 
 [[package]]
 name = "ctutils"
-version = "0.4.2"
+version = "0.4.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7d5515a3834141de9eafb9717ad39eea8247b5674e6066c404e8c4b365d2a29e"
+checksum = "261af4dc7a06ea8a527a8717d8cbba3417530d6ea14e1edb3de6b67806be474f"
 dependencies = [
  "cmov",
 ]
@@ -371,147 +512,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gunmetal-core"
-version = "0.0.0"
-dependencies = [
- "gunmetal-testkit",
- "miniz_oxide",
- "postcard",
- "proptest",
- "serde",
- "sha2",
- "unicode-normalization",
-]
-
-[[package]]
-name = "gunmetal-durable"
-version = "0.0.0"
-dependencies = [
- "gunmetal-core",
- "gunmetal-fs",
- "gunmetal-testkit",
- "proptest",
-]
-
-[[package]]
-name = "gunmetal-egress"
-version = "0.0.0"
-dependencies = [
- "gunmetal-core",
- "proptest",
-]
-
-[[package]]
-name = "gunmetal-fs"
-version = "0.0.0"
-dependencies = [
- "cap-std",
- "gunmetal-core",
- "gunmetal-testkit",
- "proptest",
- "rusqlite",
- "rustix",
-]
-
-[[package]]
-name = "gunmetal-fuzz"
-version = "0.0.0"
-dependencies = [
- "gunmetal-core",
- "gunmetal-testkit",
-]
-
-[[package]]
-name = "gunmetal-http"
-version = "0.0.0"
-dependencies = [
- "axum",
- "gunmetal-core",
- "proptest",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "gunmetal-plugins"
-version = "0.0.0"
-dependencies = [
- "gunmetal-core",
- "gunmetal-egress",
- "proptest",
- "toml",
-]
-
-[[package]]
-name = "gunmetal-secrets"
-version = "0.0.0"
-dependencies = [
- "chacha20poly1305",
- "getrandom 0.4.3",
- "gunmetal-core",
- "gunmetal-fs",
- "gunmetal-testkit",
- "hkdf",
- "hmac",
- "sha2",
-]
-
-[[package]]
-name = "gunmetal-server"
-version = "0.0.0"
-dependencies = [
- "axum",
- "gunmetal-core",
- "gunmetal-durable",
- "gunmetal-fs",
- "gunmetal-http",
- "gunmetal-secrets",
- "gunmetal-testkit",
- "proptest",
- "rustix",
- "toml",
-]
-
-[[package]]
-name = "gunmetal-store"
-version = "0.0.0"
-dependencies = [
- "gunmetal-core",
- "gunmetal-fs",
- "gunmetal-testkit",
- "proptest",
-]
-
-[[package]]
-name = "gunmetal-testkit"
-version = "0.0.0"
-dependencies = [
- "proptest",
-]
-
-[[package]]
-name = "gunmetal-wasm"
-version = "0.0.0"
-dependencies = [
- "gunmetal-core",
- "serde",
- "serde-wasm-bindgen",
- "tsify",
- "wasm-bindgen",
-]
-
-[[package]]
-name = "gunmetal-worker"
-version = "0.0.0"
-dependencies = [
- "gunmetal-core",
- "landlock",
- "rustix",
- "seccompiler",
- "serde",
-]
-
-[[package]]
 name = "hkdf"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -644,9 +644,9 @@ checksum = "ce5d3ddc6d3fa000eb1536d85e147bfe31aacaba692ed6a876f95cb7c855be78"
 
 [[package]]
 name = "libsqlite3-sys"
-version = "0.38.2"
+version = "0.39.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1d20bef17f513b9b3004532233187769cd072d790971f4e4da0e346eb6401e8"
+checksum = "14a5f01b87b92705d07b433c06f96cbc764637d81a0bffb5734ce17cf0f9a2b3"
 dependencies = [
  "cc",
  "pkg-config",
@@ -855,9 +855,9 @@ checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
 name = "rusqlite"
-version = "0.40.2"
+version = "0.41.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23f2a97da3e3873c73cb2a2e71b35c40ff95e0b1eefa8d72d8499a6928c3b5b3"
+checksum = "da9bba6f3506135e120a6586df05be18b48d18896600646a4bec8f993d91a594"
 dependencies = [
  "bitflags",
  "fallible-iterator",
@@ -868,9 +868,9 @@ dependencies = [
 
 [[package]]
 name = "rustix"
-version = "1.1.5"
+version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "891efababe418670775f199f0d233d84843c227a0949a883ce15b37c78d6629d"
+checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
 dependencies = [
  "bitflags",
  "errno",
@@ -1460,10 +1460,10 @@ checksum = "f17a85883d4e6d00e8a97c586de764dabcc06133f7f1d55dce5cdc070ad7fe59"
 name = "xtask"
 version = "0.0.0"
 dependencies = [
- "gunmetal-fuzz",
- "gunmetal-http",
- "gunmetal-server",
- "gunmetal-wasm",
+ "bytestream-fuzz",
+ "bytestream-http",
+ "bytestream-server",
+ "bytestream-wasm",
 ]
 
 [[package]]

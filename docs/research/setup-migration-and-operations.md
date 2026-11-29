@@ -13,8 +13,8 @@ than one server.
 Rivals studied:
 
 - **Plex Media Server**, **Jellyfin** and **Emby**, the three video servers
-  Gunmetal is measured against.
-- **Navidrome**, the music server in the same weight class as Gunmetal's
+  Bytestream is measured against.
+- **Navidrome**, the music server in the same weight class as Bytestream's
   first release (a single binary, SQLite, music first).
 - **Immich**, a photo server, used as the reference for onboarding, backups
   and upgrades, which self-hosters often praise.
@@ -59,14 +59,14 @@ during this research.
 | Official container image | One `docker run` or compose file | Yes, `plexinc/pms-docker` | Yes, with Docker, Podman and Kubernetes guidance | Yes, Docker is listed | Jellyfin: official image plus Podman and Kubernetes docs | Immich is container-only and runs as a Docker Compose stack of several containers, including Postgres (exact set unverified). |
 | Reproducible container tags | Pin a version, or follow a major line without crossing a breaking change | Version tags exist, but the `public` and `beta` tags contain no server; they download and install the latest build each time the container starts | Unverified | Unverified | Immich: an `IMMICH_VERSION` pin plus major-line tags such as `v3` that never cross into a breaking release | Plex's download-at-start tags mean the image does not fix the version that runs. |
 | NAS vendor packages | Install from the NAS app centre | Broad: Synology, QNAP, ASUSTOR, Netgear, WD and others (inferred from PlexDBRepair's supported-platform list) | Synology and TrueNAS SCALE are listed | Broadest list found: ASUSTOR, QNAP, Synology DSM 6, 7 and 7.2+, TerraMaster, Thecus, WD, Netgear, OpenMediaVault, unRAID, TrueNAS and FreeNAS | Emby: the most vendors on its own download page | A Synology package can block downgrades (Plex forum thread 840714). |
-| FreeBSD and TrueNAS CORE | Run on BSD-based NAS systems | Unverified | Not supported, because .NET does not support FreeBSD | Yes, FreeBSD and FreeNAS are on the download page | Emby | Navidrome users asked for FreeBSD binaries in September 2026 (#6213). Rust builds for FreeBSD, which is an opening for Gunmetal. |
+| FreeBSD and TrueNAS CORE | Run on BSD-based NAS systems | Unverified | Not supported, because .NET does not support FreeBSD | Yes, FreeBSD and FreeNAS are on the download page | Emby | Navidrome users asked for FreeBSD binaries in September 2026 (#6213). Rust builds for FreeBSD, which is an opening for Bytestream. |
 | 32-bit ARM and old single-board computers | Reuse old Raspberry Pi-class hardware | Unverified | Dropped 32-bit ARM in 10.11.0 (October 2025); the docs say most SBCs, the Pi 5 included, are too slow | Unverified | Navidrome: ships 32-bit ARM builds and says it runs well on a Pi Zero | For a music server, a Pi Zero-class box is a realistic target; for video transcoding it is not. |
 | Bundled dependencies | Nothing else to install | Ships its own transcoder (unverified) | Ships its own FFmpeg build (unverified) | Bundled (unverified) | Plex, Jellyfin and Emby: no extra installation steps | Navidrome requires a system FFmpeg; Immich requires Postgres and other companion containers (exact set unverified). |
 | Service management from the command line | Install and control the system service with one command | The installer sets it up (unverified) | Packages ship service units (unverified) | Unverified | Navidrome: the `service` command installs and controls the OS service | |
 | Refuse to run as root | A safe default for a network-facing service | Unverified | Unverified | Unverified | Navidrome: the `EnforceNonRootUser` option (0.62, June 2026) exits at startup when run as root | |
 | Config validation | Typos in config are reported instead of silently ignored | Unverified | Unverified | Unverified | Navidrome: 0.64.0 warns about unrecognised config options | |
 | Universal Linux packages | Flatpak or Snap install | Unverified | Unverified | Yes, Flatpak and Snap are on the download page | Emby | |
-| Managed hosting | Someone else runs the server | No first-party hosting found | No | Hosting partners listed on the download page (Cloudron, Cloudzy) | Navidrome: its install docs point to PikaPods and Zenith | Not a Gunmetal goal, but cheap to list in the docs. |
+| Managed hosting | Someone else runs the server | No first-party hosting found | No | Hosting partners listed on the download page (Cloudron, Cloudzy) | Navidrome: its install docs point to PikaPods and Zenith | Not a Bytestream goal, but cheap to list in the docs. |
 
 ### First-run setup
 
@@ -113,7 +113,7 @@ during this research.
 | Downgrade or rollback | Undo a bad upgrade | Users reinstall the older build, which fixed regressions in the 1.25.5 and 1.43.0 threads; a Synology package can block it | Only by restoring a backup taken before the upgrade | Unverified | Plex, in practice | Immich does not support downgrades, even within a minor version. Navidrome's 0.58 schema changes cannot be undone by downgrading, and 0.64 re-encodes every ID and asks for a backup first. |
 | Breaking-change communication | Know in advance what will break | Release notes on the forum (unverified) | Detailed release posts with sections for administrators and developers | Unverified | Immich: release notes plus a breaking-change label on announcements | |
 | Plugin safety on upgrade | Plugins do not break the upgrade | Not applicable (unverified) | 12.0: remove third-party plugins before upgrading; plugins must be rebuilt for .NET 10 | Unverified | Nobody | |
-| Security update outreach | Learn when you must patch | Emailed owners of affected versions about CVE-2025-34158 (August 2025) | The release post explains the security fixes | Unverified | Plex, because its account system knows who runs which version | Gunmetal cannot do the same without a central account. |
+| Security update outreach | Learn when you must patch | Emailed owners of affected versions about CVE-2025-34158 (August 2025) | The release post explains the security fixes | Unverified | Plex, because its account system knows who runs which version | Bytestream cannot do the same without a central account. |
 | Pulling a bad release | A broken build stops spreading | Rolled the production channel back to 1.42.2 after the 1.43.0 packaging failure | Unverified | Unverified | Plex | |
 
 ### Backup and restore
@@ -169,7 +169,7 @@ during this research.
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
 | Now playing | Who is watching what, right now | Free | Yes, active devices on the dashboard | Yes (unverified) | Plex | Navidrome redesigned its Now Playing panel in 0.62. |
-| Playback decision detail | Why a stream is being transcoded | Shown (detail unverified) | Shown (detail unverified) | Unverified | Unverified | This is where Gunmetal's direct-play story is proved or disproved to the admin. |
+| Playback decision detail | Why a stream is being transcoded | Shown (detail unverified) | Shown (detail unverified) | Unverified | Unverified | This is where Bytestream's direct-play story is proved or disproved to the admin. |
 | Bandwidth graphs | Local and remote traffic, live and historical | Plex Pass | Not built in (unverified) | Unverified | Plex | |
 | CPU and memory charts | Health at a glance | Plex Pass on the web dashboard; also in the mobile and TV dashboards since July 2026 (whether those need Plex Pass is unverified) | No; 10.11 added storage space and item counts | Unverified | Plex | |
 | Play history and top users | Who watches most, and what | Plex Pass | A plugin or Jellystat | Unverified | Tautulli (about 6.6k stars) | |
@@ -441,7 +441,7 @@ progress page and separate migration mode; Navidrome's small CLI toolset
 Plex's maintenance window, mobile dashboards and multi-server client; and
 Emby's packaging breadth.
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain point it answers, how it fits the architecture
 records, and what has to be true for it to work. IDs are for the feature
@@ -464,7 +464,7 @@ iroh link (ADR 1, decision 7) may avoid it.
 SQLite a rebuildable cache and the watch history an append-only, exportable
 log. Taken seriously, the backup is just the log, the configuration and the
 identities: kilobytes to megabytes, not the tens to hundreds of GB of Plex
-and Jellyfin data directories. Gunmetal can therefore back up on a schedule
+and Jellyfin data directories. Bytestream can therefore back up on a schedule
 by default, keep many copies, offer "download backup" in the UI, and offer
 "restore from backup" on the first-run screen, as Immich does, with no
 paywall. What must be true: every piece of user-created state lives in the
@@ -479,7 +479,7 @@ machine, because the log holds viewing history.
 older binary can always be started against the same data: it discards the
 newer cache and rebuilds from files plus the log. Every upgrade also takes
 an automatic snapshot (SQLite's online backup) before migrating, migrations
-run in a separate step that can be checked (`gunmetal migrate --check`,
+run in a separate step that can be checked (`bytestream migrate --check`,
 like Jellyfin's `--mode MigrateSystem`), and the startup page shows
 progress. Any version can upgrade straight to the latest. What must be
 true: the log and config formats only ever change additively, with versioned
@@ -524,7 +524,7 @@ explicit action. What must be true: the scanner treats "root missing" and
 
 **OPS-7. Scans that are cheap on network shares and cloud drives** (P7,
 P14). ADR 1 already moves probing to pure-Rust parsers and builds the
-segment map once at scan time. Gunmetal should promise, and measure, that a
+segment map once at scan time. Bytestream should promise, and measure, that a
 scan reads only container headers, tags and index data, never whole files,
 and never launches a process per file. Thumbnail and frame extraction stay
 off by default for remote roots. Each root gets an I/O profile ("local",
@@ -552,7 +552,7 @@ storage. An opt-in OpenMetrics endpoint serves people who run Grafana. What
 must be true: the decision engine in the core emits structured reasons, and
 the activity history has retention and anonymisation settings (P11).
 
-**OPS-10. `gunmetal doctor`, in the CLI and the UI** (P4, P6, P10). One
+**OPS-10. `bytestream doctor`, in the CLI and the UI** (P4, P6, P10). One
 check run covers: database integrity, data directory on a local filesystem,
 free space, root reachability and permissions, clock sanity, FFmpeg
 presence and version, whether the transcode sandbox can actually start on
@@ -585,7 +585,7 @@ sandbox.
 
 **OPS-13. Few scheduled tasks, all visible** (P7, P10, P13). Most of the
 maintenance Plex and Jellyfin schedule exists because of per-file probing,
-image extraction and database bloat. Gunmetal should need very few tasks
+image extraction and database bloat. Bytestream should need very few tasks
 (backup, rescan, trash purge, optional optimise), run them in a maintenance
 window, show each one's progress, last run, duration and errors, let any
 task be cancelled, and never run a destructive cleanup while a root is
@@ -634,7 +634,7 @@ unwatched on one server".
 - **The sandbox varies by kernel.** Some NAS kernels are old. If the
   transcode sandbox cannot start, transcoding has to be off and clearly
   reported, which may surprise users who expect Plex-like behaviour.
-- **Without telemetry, the project is blind to what breaks.** Gunmetal will
+- **Without telemetry, the project is blind to what breaks.** Bytestream will
   not know which versions are deployed or which upgrades fail. Plex used
   exactly that knowledge to email owners about CVE-2025-34158. Opt-in
   crash reports and the opt-in update check are the only substitutes.
@@ -657,7 +657,7 @@ unwatched on one server".
 4. Which packages ship with the first music release: static binaries and
    containers only, or deb, rpm and Windows installers too? When do NAS
    packages come?
-5. Does Gunmetal ever write into media folders (NFO files, artwork,
+5. Does Bytestream ever write into media folders (NFO files, artwork,
    lyrics)? A strict read-only default makes network shares and shared
    libraries safer but removes a feature some Plex and Jellyfin users rely
    on.
@@ -671,12 +671,12 @@ unwatched on one server".
    is broken?
 9. Is server-to-server history replication in scope for the first version,
    or is client-side aggregation enough?
-10. What footprint numbers will Gunmetal publish (idle memory, memory during
+10. What footprint numbers will Bytestream publish (idle memory, memory during
     a scan, bytes read per file, database size per 10,000 items), and on
     which reference hardware?
 11. Is there any case for supporting an external database such as Postgres?
     Jellyfin's demand for MySQL (663 votes) mostly comes from locking pain,
-    which Gunmetal's design should avoid, but large multi-user installs may
+    which Bytestream's design should avoid, but large multi-user installs may
     still ask.
 
 ## Sources

@@ -1,4 +1,4 @@
-# 27. Extension records are reviewed in itz4blitz/gunmetal-extensions
+# 27. Extension records are reviewed in itz4blitz/bytestream-extensions
 
 Date: 2026-10-08
 Status: accepted, through the owner's request on 2026-10-08 that the
@@ -9,7 +9,7 @@ owner adds one if he wants it tracked there.
 ## Context
 
 [Record 26](0026-extensions-store-on-github.md) named
-`PremierStudio/gunmetal-extensions`. GitHub Actions is disabled for that
+`itz4blitz/bytestream-extensions`. GitHub Actions is disabled for that
 organization, so the pack check could not run. The owner asked to move the
 repository to `itz4blitz`.
 
@@ -19,7 +19,7 @@ runtime before SEC-EXT-019 to SEC-EXT-034 pass is still refused.
 
 ## Decisions
 
-1. **The review home is** `https://github.com/itz4blitz/gunmetal-extensions`.
+1. **The review home is** `https://github.com/itz4blitz/bytestream-extensions`.
    `officialExtensionsRepository()` names that owner. This build does not
    fetch it.
 2. **A pull request is how a record is approved.** `main` requires a pull
@@ -30,5 +30,5 @@ runtime before SEC-EXT-019 to SEC-EXT-034 pass is still refused.
 
 ## Consequences
 
-The store shows `itz4blitz/gunmetal-extensions`. The old organization URL
+The store shows `itz4blitz/bytestream-extensions`. The old organization URL
 redirects there. The sandbox host is not started by this move.

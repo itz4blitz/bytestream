@@ -1,7 +1,7 @@
 /**
  * The extension repository this build advertises.
  *
- * A package targets `gunmetal.extensions` version `1` by naming one of these
+ * A package targets `bytestream.extensions` version `1` by naming one of these
  * ids. The record is data: a title, a version, a plane, a slot, and the
  * grants it would ask for. This module does not fetch, import, or run
  * anything a record names (INT-074, SEC-EXT-018).
@@ -9,7 +9,7 @@
 
 import { EXTENSION_CHOICES_KEY, parseChoices, savedChoicesRaw } from './extension-choices.ts';
 
-export const EXTENSION_REPOSITORY_ID = 'gunmetal.extensions';
+export const EXTENSION_REPOSITORY_ID = 'bytestream.extensions';
 export const EXTENSION_REPOSITORY_VERSION = '1';
 
 /** The two official address styles. A plugin record names which one is canonical. */
@@ -37,16 +37,16 @@ export function addressStyle(): AddressStyle {
 export function officialExtensionsRepository(): {
   forge: 'https://github.com';
   owner: 'itz4blitz';
-  name: 'gunmetal-extensions';
-  path: 'itz4blitz/gunmetal-extensions';
-  url: 'https://github.com/itz4blitz/gunmetal-extensions';
+  name: 'bytestream-extensions';
+  path: 'itz4blitz/bytestream-extensions';
+  url: 'https://github.com/itz4blitz/bytestream-extensions';
 } {
   return {
     forge: 'https://github.com',
     owner: 'itz4blitz',
-    name: 'gunmetal-extensions',
-    path: 'itz4blitz/gunmetal-extensions',
-    url: 'https://github.com/itz4blitz/gunmetal-extensions',
+    name: 'bytestream-extensions',
+    path: 'itz4blitz/bytestream-extensions',
+    url: 'https://github.com/itz4blitz/bytestream-extensions',
   };
 }
 
@@ -154,7 +154,7 @@ function records(): readonly ExtensionRecord[] {
       status: 'on',
       summary: 'Addresses for artists, albums, tracks, movies and shows. This build uses unique name slugs.',
       detail: [
-        'An official extension, reviewed with the others in itz4blitz/gunmetal-extensions.',
+        'An official extension, reviewed with the others in itz4blitz/bytestream-extensions.',
         'Slug style: /music/albums/harbour-lights and /watch/shows/the-wire.',
         'Id style: /music/albums/demo-album-01. Both open the same page. The address bar shows the slug.',
         'This build does not download a URL style. The choice is data.',

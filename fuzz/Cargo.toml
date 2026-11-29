@@ -1,5 +1,5 @@
 # cargo-fuzz targets (SEC-TM-033). Each target is a thin wrapper around a
-# harness in crates/gunmetal-fuzz, which stable `cargo test` also replays
+# harness in crates/bytestream-fuzz, which stable `cargo test` also replays
 # over the committed corpus in seeds/ (SEC-MED-027, SEC-MED-028).
 #
 # Coverage-guided fuzzing needs a nightly toolchain, so this is a workspace
@@ -17,12 +17,12 @@
 # path = "fuzz_targets/<name>.rs". `xtask check-harnesses` fails when a
 # registered harness has no block, a block names no registered harness, a
 # block builds any other file, or a target file does not call
-# gunmetal_fuzz::<name>::run. Targets named canary_* are not harnesses:
+# bytestream_fuzz::<name>::run. Targets named canary_* are not harnesses:
 # each carries a planted bug that the fuzz workflow's canary job must find
 # (SEC-MED-029).
 
 [package]
-name = "gunmetal-fuzz-targets"
+name = "bytestream-fuzz-targets"
 version = "0.0.0"
 edition = "2024"
 license = "AGPL-3.0-or-later"
@@ -35,7 +35,7 @@ cargo-fuzz = true
 [workspace]
 
 [dependencies]
-gunmetal-fuzz = { path = "../crates/gunmetal-fuzz", version = "0.0.0" }
+bytestream-fuzz = { path = "../crates/bytestream-fuzz", version = "0.0.0" }
 libfuzzer-sys = "0.4.13"
 
 [[bin]]

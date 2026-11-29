@@ -11,8 +11,8 @@ function lint(code: string): unknown {
         {
           files: ['**/*.ts'],
           languageOptions: { parser: tseslint.parser },
-          plugins: { gunmetal: { rules: { 'no-escape-hatch-comment': noEscapeHatchComment() } } },
-          rules: { 'gunmetal/no-escape-hatch-comment': 'error' },
+          plugins: { bytestream: { rules: { 'no-escape-hatch-comment': noEscapeHatchComment() } } },
+          rules: { 'bytestream/no-escape-hatch-comment': 'error' },
         },
       ],
       'module.ts',
@@ -34,15 +34,15 @@ for (const comment of [
 ] as const) {
   test(`the comment ${comment} fails the lint`, () => {
     expect(lint(`export const one = 1;\n${comment}\nexport const two = 2;`)).toStrictEqual([
-      { ruleId: 'gunmetal/no-escape-hatch-comment', message, line: 2, column: 1 },
+      { ruleId: 'bytestream/no-escape-hatch-comment', message, line: 2, column: 1 },
     ]);
   });
 }
 
 test('every such comment in a file is reported', () => {
   expect(lint('/* v8 ignore next */\nexport const one = 1; // Stryker disable all')).toStrictEqual([
-    { ruleId: 'gunmetal/no-escape-hatch-comment', message, line: 1, column: 1 },
-    { ruleId: 'gunmetal/no-escape-hatch-comment', message, line: 2, column: 23 },
+    { ruleId: 'bytestream/no-escape-hatch-comment', message, line: 1, column: 1 },
+    { ruleId: 'bytestream/no-escape-hatch-comment', message, line: 2, column: 23 },
   ]);
 });
 

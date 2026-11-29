@@ -23,7 +23,7 @@ async function check(directory: string, cache: string | undefined): Promise<void
   if (createHash('sha512').update(archive).digest('base64') !== checksum) {
     throw new Refusal('bootstrap.parser', 'parser archive must match the pinned checksum');
   }
-  const tools = await mkdtemp(join(tmpdir(), 'gunmetal-parser-bootstrap-'));
+  const tools = await mkdtemp(join(tmpdir(), 'bytestream-parser-bootstrap-'));
   try {
     // The parser is unpacked here, in-process, from the bytes whose checksum was just compared.
     // No `tar` or other program found on PATH handles the archive or can add a file to the parser.

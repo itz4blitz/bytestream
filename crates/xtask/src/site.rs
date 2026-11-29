@@ -1,4 +1,4 @@
-//! `xtask site`: the project site, gunmetal.tv, is the static files under
+//! `xtask site`: the project site, bytestream.sh, is the static files under
 //! `site/`, and this check holds them to the security baseline's rules for
 //! a service the project operates (work package WP-139). It runs against
 //! the real repository in this module's tests, so the gate enforces it on
@@ -6,7 +6,7 @@
 //!
 //! - `site/.well-known/security.txt` has `Contact`, `Expires`, `Policy`,
 //!   `Canonical` and `Preferred-Languages` (RFC 9116), its addresses use
-//!   HTTPS, its canonical address is on gunmetal.tv, and it expires in the
+//!   HTTPS, its canonical address is on bytestream.sh, and it expires in the
 //!   future and less than a year ahead (SEC-SUP-008).
 //! - `site/_headers`, which Cloudflare Pages and Netlify both read, sends
 //!   every page `Strict-Transport-Security` with a `max-age` of at least
@@ -69,10 +69,10 @@ const REQUIRED: [&str; 4] = [SECURITY_TXT, HEADERS, PRIVACY_NOTICE, INVITE];
 const PRIVACY_LINK: &str = "/privacy/";
 
 /// The site's own origin.
-const ORIGIN: &str = "https://gunmetal.tv";
+const ORIGIN: &str = "https://bytestream.sh";
 
 /// Where `security.txt` says it lives (RFC 9116, section 2.5.2).
-const CANONICAL: &str = "https://gunmetal.tv/.well-known/security.txt";
+const CANONICAL: &str = "https://bytestream.sh/.well-known/security.txt";
 
 /// The shortest HSTS `max-age` the project's domains may send, two years
 /// in seconds (SEC-STD-016).
@@ -808,11 +808,11 @@ mod tests {
     const SECURITY_TXT: &str = "\
 # A comment line.
 
-Contact: https://github.com/PremierStudio/gunmetal/security/advisories/new
+Contact: https://github.com/itz4blitz/bytestream/security/advisories/new
 contact: https://github.com/itz4blitz
 Expires: 2027-09-30T00:00:00Z
-Policy: https://github.com/PremierStudio/gunmetal/blob/main/SECURITY.md
-Canonical: https://gunmetal.tv/.well-known/security.txt
+Policy: https://github.com/itz4blitz/bytestream/blob/main/SECURITY.md
+Canonical: https://bytestream.sh/.well-known/security.txt
 PREFERRED-LANGUAGES: en, en-GB
 Hiring: anything else is ignored
 ";
@@ -830,7 +830,7 @@ Hiring: anything else is ignored
 ";
 
     /// A page that links to the privacy notice and to another site.
-    const PAGE: &str = "<!doctype html>\n<html lang=\"en\"><!-- A comment. -->\n<a href=\"/privacy/\">Privacy</a> <a href='https://github.com/PremierStudio/gunmetal'>Source</a></html>\n";
+    const PAGE: &str = "<!doctype html>\n<html lang=\"en\"><!-- A comment. -->\n<a href=\"/privacy/\">Privacy</a> <a href='https://github.com/itz4blitz/bytestream'>Source</a></html>\n";
 
     /// A site with every required file, each passing every check, with the
     /// files in `overrides` added or replaced.
@@ -1050,7 +1050,7 @@ Contact: http://example.com/report
 Contact: https://github.com/itz4blitz
 expires: 2027-09-30T00:00:00Z
 POLICY: mailto:security@example.com
-Canonical: https://gunmetal.tv/.well-known/security.txt
+Canonical: https://bytestream.sh/.well-known/security.txt
 Canonical: https://example.com/.well-known/security.txt
 Preferred-Languages: en,
 ";
@@ -1284,7 +1284,7 @@ Preferred-Languages: en,
     #[test]
     fn no_header_names_another_origin() {
         let text = format!(
-            "{HEADERS}  Link: </privacy/>; rel=help\n  Access-Control-Allow-Origin: https://gunmetal.tv\n  Link: <https://tracker.example/pixel.gif>; rel=preload; as=image\n  refresh: 0; url=/\\evil.example/\n"
+            "{HEADERS}  Link: </privacy/>; rel=help\n  Access-Control-Allow-Origin: https://bytestream.sh\n  Link: <https://tracker.example/pixel.gif>; rel=preload; as=image\n  refresh: 0; url=/\\evil.example/\n"
         );
         let foreign = |header: &str, value: &str| Finding::ForeignHeader {
             header: header.to_owned(),
@@ -1484,14 +1484,14 @@ Preferred-Languages: en,
     fn pages_load_nothing_from_another_origin() {
         let html = "\
 <a href=/privacy/>Privacy</a>
-<a href=\"https://github.com/PremierStudio/gunmetal\">Links may leave the site</a>
-<link rel=canonical href=https://gunmetal.tv>
-<img src=\"https://gunmetal.tv/icon.png\" alt=\"\">
-<img src=\" https://gunmetal.tv/icon.png\">
+<a href=\"https://github.com/itz4blitz/bytestream\">Links may leave the site</a>
+<link rel=canonical href=https://bytestream.sh>
+<img src=\"https://bytestream.sh/icon.png\" alt=\"\">
+<img src=\" https://bytestream.sh/icon.png\">
 <img src=\"https://analytics.example/pixel.gif\">
 <img src=//cdn.example/a.png>
 <link rel=stylesheet href='HTTPS://fonts.example/css'>
-<img srcset=\"https://gunmetal.tv.example/a.png 2x\">
+<img srcset=\"https://bytestream.sh.example/a.png 2x\">
 <meta http-equiv=refresh content=\"0; url=http://example.com/\">
 <area href=\"https://tracker.example/\">
 <img src=\"/\\evil.example/a.png\">
@@ -1501,12 +1501,12 @@ Preferred-Languages: en,
 <img src=\"/\r/evil.example/e.png\">
 <img src=\"Http:evil.example/f.png\">
 <img src=\"https:evil.example/g.png\">
-<img src=\"https://gunmetal.tv@evil.example/h.png\">
+<img src=\"https://bytestream.sh@evil.example/h.png\">
 <img src=\"/images/a.png\" alt=\"A picture: the logo\">
 <p style=\"background: url(http:evil.example/i.png)\">
 <img srcset=\"/a.png 1x, https:evil.example/j.png 2x\">
-<img srcset=\"https://gunmetal.tv/a.png 1x, http:evil.example/k.png 2x\">
-<img src=\"https://gunmetal.tv//evil.example/l.png\">
+<img srcset=\"https://bytestream.sh/a.png 1x, http:evil.example/k.png 2x\">
+<img src=\"https://bytestream.sh//evil.example/l.png\">
 ";
         assert_eq!(
             invite(html),
@@ -1514,7 +1514,7 @@ Preferred-Languages: en,
                 third_party("img", "src", "https://analytics.example/pixel.gif"),
                 third_party("img", "src", "//cdn.example/a.png"),
                 third_party("link", "href", "HTTPS://fonts.example/css"),
-                third_party("img", "srcset", "https://gunmetal.tv.example/a.png 2x"),
+                third_party("img", "srcset", "https://bytestream.sh.example/a.png 2x"),
                 third_party("meta", "content", "0; url=http://example.com/"),
                 third_party("area", "href", "https://tracker.example/"),
                 third_party("img", "src", "/\\evil.example/a.png"),
@@ -1524,15 +1524,15 @@ Preferred-Languages: en,
                 third_party("img", "src", "/\r/evil.example/e.png"),
                 third_party("img", "src", "Http:evil.example/f.png"),
                 third_party("img", "src", "https:evil.example/g.png"),
-                third_party("img", "src", "https://gunmetal.tv@evil.example/h.png"),
+                third_party("img", "src", "https://bytestream.sh@evil.example/h.png"),
                 third_party("p", "style", "background: url(http:evil.example/i.png)"),
                 third_party("img", "srcset", "/a.png 1x, https:evil.example/j.png 2x"),
                 third_party(
                     "img",
                     "srcset",
-                    "https://gunmetal.tv/a.png 1x, http:evil.example/k.png 2x"
+                    "https://bytestream.sh/a.png 1x, http:evil.example/k.png 2x"
                 ),
-                third_party("img", "src", "https://gunmetal.tv//evil.example/l.png"),
+                third_party("img", "src", "https://bytestream.sh//evil.example/l.png"),
             ]
         );
     }

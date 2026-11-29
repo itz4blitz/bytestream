@@ -3,6 +3,6 @@
 #![no_main]
 
 libfuzzer_sys::fuzz_target!(|data: &[u8]| {
-    let _ = gunmetal_fuzz::id3_structure::run(data);
-    let _ = gunmetal_fuzz::id3_structure::id3v2(data);
+    let _ = bytestream_fuzz::id3_structure::run(data);
+    let _ = bytestream_fuzz::id3_structure::id3v2(data);
 });

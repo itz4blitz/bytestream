@@ -14,15 +14,15 @@ const html = 'It writes a string as HTML; render untrusted text as text (SEC-CLI
 
 export default [
   // The one path the lint skips: planted-fault fixtures, which are faulty on purpose and are not source.
-  { name: 'gunmetal/skipped', ignores: ['tools/fixtures/**'] },
+  { name: 'bytestream/skipped', ignores: ['tools/fixtures/**'] },
   ...tseslint.configs.strict,
   {
-    name: 'gunmetal/everywhere',
+    name: 'bytestream/everywhere',
     files: ['**/*.{js,ts,tsx}'],
     // A comment cannot switch a rule off: it has no effect, and ESLint reports it.
     linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' },
     plugins: {
-      gunmetal: {
+      bytestream: {
         rules: {
           'jsx-no-script-url': jsxNoScriptUrl(),
           'message-origin-check': messageOriginCheck(),
@@ -34,8 +34,8 @@ export default [
     },
     rules: {
       // HTML and code sinks (SEC-CLI-001, SEC-API-045, SEC-MED-057, SEC-HIS-027, SEC-TM-036).
-      'gunmetal/no-danger': 'error',
-      'gunmetal/jsx-no-script-url': 'error',
+      'bytestream/no-danger': 'error',
+      'bytestream/jsx-no-script-url': 'error',
       'no-eval': 'error',
       'no-implied-eval': 'error',
       'no-new-func': 'error',
@@ -49,9 +49,9 @@ export default [
         { object: 'document', property: 'writeln', message: html },
       ],
       // SEC-API-050.
-      'gunmetal/message-origin-check': 'error',
+      'bytestream/message-origin-check': 'error',
       // The escape hatches of the testing rules (ground rules 2 to 4 of the client plan).
-      'gunmetal/no-escape-hatch-comment': 'error',
+      'bytestream/no-escape-hatch-comment': 'error',
       '@typescript-eslint/ban-ts-comment': [
         'error',
         {
@@ -81,8 +81,8 @@ export default [
     },
   },
   {
-    name: 'gunmetal/tests',
+    name: 'bytestream/tests',
     files: ['**/*.test.{ts,tsx}'],
-    rules: { 'gunmetal/test-has-assertion': 'error' },
+    rules: { 'bytestream/test-has-assertion': 'error' },
   },
 ];

@@ -22,7 +22,7 @@ run.
 ## Decision
 
 The full run's mutation shards run on the project's own GitHub Actions
-runners, labelled `gunmetal-mutants`. Everything else stays on GitHub's
+runners, labelled `bytestream-mutants`. Everything else stays on GitHub's
 runners: the `checks` job, a package pull request's diff-scoped shards, and
 every other workflow.
 

@@ -10,20 +10,20 @@ import { inspect } from './policy.ts';
 
 // What the pinned manager writes for one project that depends on another with `workspace:*`.
 const members = {
-  'packages/consumer': { dependencies: { '@gunmetal/probe-member': { specifier: 'workspace:*', version: 'link:../member' } } },
+  'packages/consumer': { dependencies: { '@bytestream/probe-member': { specifier: 'workspace:*', version: 'link:../member' } } },
   'packages/member': {},
 };
 
 // Verifies: SEC-SUP-033. The workspace-member shape the lockfile policy accepts is the one pnpm really records.
 test('the pinned manager records a workspace member the way the lockfile fixture does', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-workspace-lock-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-workspace-lock-'));
   try {
     const settings = JSON.parse(await readFile(new URL('../../../pnpm-workspace.yaml', import.meta.url), 'utf8')) as Record<string, unknown>;
     await writeFile(join(directory, 'pnpm-workspace.yaml'), JSON.stringify({ ...settings, packages: ['packages/*'], storeDir: join(directory, 'store') }));
-    await writeFile(join(directory, 'package.json'), JSON.stringify({ name: 'gunmetal-workspace-probe', private: true }));
+    await writeFile(join(directory, 'package.json'), JSON.stringify({ name: 'bytestream-workspace-probe', private: true }));
     for (const [name, manifest] of [
-      ['member', { name: '@gunmetal/probe-member', version: '1.0.0', private: true }],
-      ['consumer', { name: '@gunmetal/probe-consumer', version: '1.0.0', private: true, dependencies: { '@gunmetal/probe-member': 'workspace:*' } }],
+      ['member', { name: '@bytestream/probe-member', version: '1.0.0', private: true }],
+      ['consumer', { name: '@bytestream/probe-consumer', version: '1.0.0', private: true, dependencies: { '@bytestream/probe-member': 'workspace:*' } }],
     ] as const) {
       await mkdir(join(directory, 'packages', name), { recursive: true });
       await writeFile(join(directory, 'packages', name, 'package.json'), JSON.stringify(manifest));

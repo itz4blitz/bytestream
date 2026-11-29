@@ -6,7 +6,7 @@
  * run stays not running, even when the choice says installed.
  */
 
-export const EXTENSION_CHOICES_KEY = 'gunmetal.extension.choices';
+export const EXTENSION_CHOICES_KEY = 'bytestream.extension.choices';
 
 export type ExtensionSettingKind = 'toggle' | 'choice';
 

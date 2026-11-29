@@ -14,7 +14,7 @@ async function marker(path: string): Promise<string | null> {
     throw error;
   }
 }
-const names = ['gunmetal-implicit-gyp-canary', 'gunmetal-install-canary'];
+const names = ['bytestream-implicit-gyp-canary', 'bytestream-install-canary'];
 // What this test itself finds on disk for one install: which canaries are really there, and what they left.
 async function observed(project: string): Promise<unknown> {
   const installed: string[] = [];
@@ -53,7 +53,7 @@ const ran = { installed: names, preinstall: 'preinstall ran', implicitBuild: 'im
 // The canary reports its own verdict, and a canary whose fixtures cannot execute fails the positive control.
 for (const format of ['committed', 'ordinary YAML']) {
   test(`frozen installs suppress both scripts with ${format} settings and prove both controls execute`, async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'gunmetal-install-canary-'));
+    const directory = await mkdtemp(join(tmpdir(), 'bytestream-install-canary-'));
     try {
       assert.deepEqual(await canary(directory, format === 'committed' ? undefined : stringify(await committed())), {
         status: 0, signal: null, stderr: '', verdict: { secure: quiet, control: ran, findings: [] }, secure: quiet, control: ran,
@@ -66,11 +66,11 @@ for (const format of ['committed', 'ordinary YAML']) {
 
 // Verifies: SEC-SUP-033. The secure install runs under the workspace settings as committed, so loosening them fails the canary.
 test('workspace settings that let install scripts run turn the canary red', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-install-canary-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-install-canary-'));
   try {
     const loosened = { ...await committed(), ignoreScripts: false, allowBuilds: {
-      'gunmetal-install-canary@file:../gunmetal-install-canary-1.0.0.tgz': true,
-      'gunmetal-implicit-gyp-canary@file:../gunmetal-implicit-gyp-canary-1.0.0.tgz': true,
+      'bytestream-install-canary@file:../bytestream-install-canary-1.0.0.tgz': true,
+      'bytestream-implicit-gyp-canary@file:../bytestream-implicit-gyp-canary-1.0.0.tgz': true,
     } };
     const message = 'the committed settings must install the canaries without running their scripts';
     assert.deepEqual(await canary(directory, JSON.stringify(loosened)), {
@@ -86,7 +86,7 @@ test('workspace settings that let install scripts run turn the canary red', asyn
 
 // Verifies: SEC-SUP-033, SEC-CLI-018. A control that cannot run its scripts proves nothing, and the canary says so.
 test('a positive control that is kept from running its scripts turns the canary red', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-install-canary-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-install-canary-'));
   try {
     const message = 'the positive control must install the canaries and run their scripts';
     assert.deepEqual(await canary(directory, undefined, { ...process.env, pnpm_config_ignore_scripts: 'true' }), {

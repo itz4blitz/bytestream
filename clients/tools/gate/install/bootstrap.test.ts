@@ -20,7 +20,7 @@ async function workspace(root: string): Promise<string> {
 // Verifies: SEC-SUP-011, SEC-SUP-033. Bootstrap must validate before any project install.
 for (const unsafe of [false, true]) {
   test(`checksum-pinned parser bootstrap checks a dependency-free workspace, unsafe=${unsafe}`, async () => {
-    const root = await mkdtemp(join(tmpdir(), 'gunmetal-before-install-'));
+    const root = await mkdtemp(join(tmpdir(), 'bytestream-before-install-'));
     try {
       const directory = await workspace(root);
       if (unsafe) {
@@ -43,7 +43,7 @@ for (const unsafe of [false, true]) {
 }
 
 test('parser bootstrap refuses a modified cached archive without extracting or installing', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-parser-integrity-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-parser-integrity-'));
   try {
     const archive = join(directory, 'yaml.tgz');
     await writeFile(archive, 'modified package archive');
@@ -58,7 +58,7 @@ test('parser bootstrap refuses a modified cached archive without extracting or i
 
 // Verifies: SEC-SUP-011. The parser is unpacked in-process, so no `tar` found on PATH can supply it.
 test('a decoy tar first on PATH is never executed by the parser bootstrap', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'gunmetal-decoy-tar-'));
+  const root = await mkdtemp(join(tmpdir(), 'bytestream-decoy-tar-'));
   try {
     const directory = await workspace(root);
     const { env, script, marker } = await decoy(root, 'tar');

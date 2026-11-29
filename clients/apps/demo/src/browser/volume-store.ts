@@ -1,6 +1,6 @@
 import type { VolumeStore } from '../../../../packages/ui/src/shell/volume-store.ts';
 
-const KEY = 'gunmetal.volume.v1';
+const KEY = 'bytestream.volume.v1';
 
 // The one place the demo touches localStorage for sound. It holds the output
 // level and the mute choice and nothing else: a listener preference, not

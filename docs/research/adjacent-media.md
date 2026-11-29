@@ -2,7 +2,7 @@
 
 ## Scope
 
-This document covers the media types that sit next to Gunmetal's first
+This document covers the media types that sit next to Bytestream's first
 release: audiobooks, podcasts, music videos and concerts, home videos,
 photos, ebooks, and comics and manga. None of them ships in the first
 version. Record 1 originally said photos and books come later, and record 2
@@ -133,7 +133,7 @@ Rivals: the three video servers, which are the products that handle this.
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
 | Video linked to a track | The music video appears on the song | Yes; the file name must start with the track's file name and sit in the same folder | No; a 2026 request to match music videos to the music library has 9 votes | (unverified) | Plex | |
-| Typed artist extras | Live sets, concerts, interviews, behind-the-scenes, lyric videos on the artist page | Yes, through suffixes such as `-live`, `-concert`, `-interview`, `-behindthescenes`, `-lyrics`, `-video` | No | (unverified) | Plex | A file-naming convention Gunmetal could accept for easy migration |
+| Typed artist extras | Live sets, concerts, interviews, behind-the-scenes, lyric videos on the artist page | Yes, through suffixes such as `-live`, `-concert`, `-interview`, `-behindthescenes`, `-lyrics`, `-video` | No | (unverified) | Plex | A file-naming convention Bytestream could accept for easy migration |
 | Separate music video folder | Keep videos away from audio files | A single global music video path for the whole server | Its own library type | Music video library type (unverified) | Jellyfin, because the folder is per library | |
 | Online metadata for music videos | Titles and artwork filled in | (unverified) | None by default; NFO files only | (unverified) | (unverified) | |
 | Combined music and video browsing | One artist page for songs and videos | Yes | Requested (38 votes since 2020) | (unverified) | Plex | |
@@ -433,7 +433,7 @@ Counts were read on 2 October 2026.
   and KOReader sync, now says it is entering maintenance mode in favour of a
   successor. https://github.com/booklore-app/booklore
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 ### Verdict by media type
 
@@ -496,7 +496,7 @@ What has to be true:
   offset, a text locator, a page index out of a total, or a percentage. The
   Readium Locator model already defines a portable text locator (resource,
   progression within it, progression across the publication, position, and
-  surrounding text), so Gunmetal does not need to invent one.
+  surrounding text), so Bytestream does not need to invent one.
 - Journal events also cover finished, bookmark (with note), annotation (with
   range and note), subscription and album membership.
 - Each event records device and time so conflicts can be resolved by a
@@ -525,7 +525,7 @@ What has to be true:
   the plugin does the I/O.
 - Episodes can be streamed from the publisher or archived to the library.
 - Bookmarks, folders, speed per show and the sleep timer are free, because
-  they are features of Gunmetal's player, not a subscription.
+  they are features of Bytestream's player, not a subscription.
 - Trim silence and volume boost are possible on native clients through
   libmpv's audio filters (unverified for every platform). On the web they
   need Web Audio work, so they may be mobile-first at first, as in Pocket
@@ -534,9 +534,9 @@ What has to be true:
   free: OpenSubsonic defines podcast channel, episode and refresh endpoints,
   plus bookmarks and play-queue endpoints.
 - Supporting the gPodder sync API or the Open Podcast API would let
-  AntennaPod-style apps sync with Gunmetal (support details unverified).
+  AntennaPod-style apps sync with Bytestream (support details unverified).
 
-Pocket Casts is free, excellent and syncs at no cost; Gunmetal should not
+Pocket Casts is free, excellent and syncs at no cost; Bytestream should not
 pretend otherwise. The pitch is no account, your own archive, and one app
 for music, books and podcasts.
 
@@ -570,7 +570,7 @@ What has to be true:
   core already parses (and Matroska's date field), with filename dates as a
   fallback (exact keys unverified). Timezones need care.
 - No online lookup is attempted for this library kind.
-- Remote viewing is free, as it is for everything in Gunmetal.
+- Remote viewing is free, as it is for everything in Bytestream.
 - Share links are signed, scoped to one item and expiring, which record 1,
   decision 6 already calls for.
 
@@ -579,15 +579,15 @@ What has to be true:
 Ties to: Plex's photo regressions, Jellyfin's minimal photo support, Plex's
 121-vote slideshow request, and Immich's hardware floor.
 
-The honest call is that Immich is better than anything Gunmetal could build
-soon, and its machine-learning features contradict Gunmetal's low-hardware
-goal. What Gunmetal can do well is show photos on TVs and big screens, with
+The honest call is that Immich is better than anything Bytestream could build
+soon, and its machine-learning features contradict Bytestream's low-hardware
+goal. What Bytestream can do well is show photos on TVs and big screens, with
 slideshows and music, which Plex has let slide.
 
 What has to be true:
 
 - Option A: an Immich plugin, granted network access to one host and given
-  an Immich API key, shows albums and memories on Gunmetal's TV clients.
+  an Immich API key, shows albums and memories on Bytestream's TV clients.
 - Option B: a read-only folder photo library. EXIF and XMP parsing is pure
   logic and fits the core. Thumbnails need image decoding, which is attack
   surface (the 2023 libwebp heap overflow, CVE-2023-4863, is the standard
@@ -595,7 +595,7 @@ What has to be true:
   as FFmpeg. Clients that decode HEIC natively get the original bytes, in
   keeping with "send the original".
 - Motion photos are a still image with an MP4 appended; for HEIC and AVIF the
-  video sits in an `mpvd` box. Gunmetal's MP4 parser can find the video
+  video sits in an `mpvd` box. Bytestream's MP4 parser can find the video
   without decoding anything.
 - No phone backup and no face recognition in the first photo work. If they
   come, face recognition should run on the phone, not the server
@@ -610,16 +610,16 @@ What has to be true:
 
 - An OPDS 2 catalogue and OPDS page streaming. For CBZ, pages are entries in
   a ZIP archive and can be sent as stored bytes without decoding the images,
-  which matches Gunmetal's direct-play philosophy.
+  which matches Bytestream's direct-play philosophy.
 - A KOReader-compatible sync endpoint. KOReader identifies documents by an
-  MD5-based hash and sends a progress string and percentage; Gunmetal can
+  MD5-based hash and sends a progress string and percentage; Bytestream can
   store both and keep a Readium locator alongside, so a position is not cut
   back to a chapter start.
 - Kobo sync later, after checking the protocol and its legal position
   (unverified).
 - EPUB OPF metadata and ComicInfo.xml parsed in the core. XML parsing must
   refuse external entities and entity expansion.
-- Readers in Gunmetal's own clients come last, if at all. On TVs they matter
+- Readers in Bytestream's own clients come last, if at all. On TVs they matter
   little; on phones, people already have good OPDS readers.
 - Metadata fetching is a free plugin, not a paid tier.
 
@@ -652,7 +652,7 @@ not prevent it:
 
 - **Scope.** Each type needs its own screens, metadata sources and edge
   cases. Audiobookshelf's single maintainer has kept the iOS app in beta for
-  years; Booklore entered maintenance mode. Gunmetal's music-first schedule
+  years; Booklore entered maintenance mode. Bytestream's music-first schedule
   is the thing to protect.
 - **Parser attack surface.** Images, PDFs, RAR archives and XML (EPUB, OPF,
   ComicInfo, RSS, XMP) are all classic sources of exploits. XML parsing in
@@ -660,12 +660,12 @@ not prevent it:
   decoding and PDF rendering belong in the sandbox, never the core.
 - **RAR.** CBR files are RAR archives. The reference unrar code is C with a
   licence that restricts use (details unverified), and a mature pure-Rust RAR
-  decoder is (unverified). Komga solved this in Java. Gunmetal may need a
+  decoder is (unverified). Komga solved this in Java. Bytestream may need a
   sandboxed decoder or to treat CBR as a lower tier.
 - **PDF.** Rendering PDFs on the server is large and risky. Sending the
   original to clients that render PDF natively avoids most of it.
 - **Hardware.** Face recognition, smart search, OCR and transcript alignment
-  need machine learning. Immich needs 6 GB RAM with it on. Gunmetal's
+  need machine learning. Immich needs 6 GB RAM with it on. Bytestream's
   low-hardware promise means any of this must be optional, sandboxed and
   ideally run on client devices.
 - **Outbound network.** Podcasts make the server talk to arbitrary hosts.
@@ -674,15 +674,15 @@ not prevent it:
   grant is broad by nature.
 - **Durable user data.** Photos, annotations and albums are irreplaceable.
   Immich's documentation warns that its database backup does not include
-  the photos themselves. Gunmetal's "SQLite is a cache" rule must be paired
-  with a journal that holds all user state, or Gunmetal must refuse to own
+  the photos themselves. Bytestream's "SQLite is a cache" rule must be paired
+  with a journal that holds all user state, or Bytestream must refuse to own
   that data.
 - **Position stability.** Re-ripping an audiobook changes durations;
   replacing an EPUB changes its hash and breaks KOReader sync; editing an
   EPUB can invalidate locators. Each needs a recovery rule.
 - **Metadata legality.** Audible-derived audiobook data and Amazon-sourced
   book data come through unofficial channels. Keeping them in third-party
-  plugins limits Gunmetal's exposure but does not remove it.
+  plugins limits Bytestream's exposure but does not remove it.
 - **DRM.** Audible AAX files and DRM-protected ebooks should stay out of
   scope; supporting their removal is a legal risk for an open project.
 - **Timezones.** Photos and phone videos often carry local time without an
@@ -704,7 +704,7 @@ not prevent it:
   audio dramas, lectures and radio plays go?
 - What is the conflict rule when two devices report different positions:
   latest timestamp, furthest position, or ask the user?
-- Does Gunmetal ever write to user files (embedding tags, merging to M4B),
+- Does Bytestream ever write to user files (embedding tags, merging to M4B),
   or stay strictly read-only and offer exports instead?
 - For podcasts, does the server archive episodes, do clients download from
   the publisher, or both? Who pays the privacy cost of fetching?
@@ -712,7 +712,7 @@ not prevent it:
   OpenSubsonic through the planned adapter?
 - For photos, is an Immich integration enough, or is a native read-only
   folder library needed for people who do not run Immich?
-- Should Gunmetal build its own ebook and comic readers at all, or stop at
+- Should Bytestream build its own ebook and comic readers at all, or stop at
   OPDS, KOReader sync and later Kobo sync?
 - Is an Audiobookshelf-compatible API adapter worth it, so its apps could
   connect, the way record 1 plans a Jellyfin adapter? The Audiobookshelf FAQ

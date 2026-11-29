@@ -1,5 +1,5 @@
 {
-  "name": "@gunmetal/clients",
+  "name": "@bytestream/clients",
   "private": true,
   "type": "module",
   "engines": {

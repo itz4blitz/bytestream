@@ -1,11 +1,11 @@
 //! `xtask check-harnesses` and `xtask fuzz-targets`.
 //!
-//! Every entry point of a parser module of `gunmetal-core` must be reached
+//! Every entry point of a parser module of `bytestream-core` must be reached
 //! by a registered fuzz harness, and every registered harness must have its
 //! module, its exact-outcome replay test and a cargo-fuzz target that builds
 //! its own file and calls it (SEC-MED-027, SEC-TM-033, SEC-HIS-036). Each
 //! container format needs a structure-aware harness as well (SEC-MED-031).
-//! The seeds of every harness are checked by `gunmetal-fuzz`'s own replay
+//! The seeds of every harness are checked by `bytestream-fuzz`'s own replay
 //! test (SEC-MED-028).
 //!
 //! The rule for what counts as a parse entry point needs no Rust parser. In
@@ -31,7 +31,7 @@ use crate::toml;
 use crate::tree::{Tree, is_rust};
 
 /// Where the core's modules live.
-const CORE: &str = "crates/gunmetal-core/src";
+const CORE: &str = "crates/bytestream-core/src";
 
 /// Core modules outside the parser directories that parse untrusted input:
 /// the list in work package WP-008; `ebml.rs`, which stays where it is
@@ -141,7 +141,7 @@ pub enum Finding {
         implemented: &'static str,
     },
     /// A registered harness's cargo-fuzz target file never calls
-    /// `gunmetal_fuzz::<harness>::run(`, so fuzzing it fuzzes something
+    /// `bytestream_fuzz::<harness>::run(`, so fuzzing it fuzzes something
     /// else or nothing.
     Unwired {
         /// The harness.
@@ -196,7 +196,7 @@ pub fn check(tree: &dyn Tree, registered: &[&str]) -> Vec<Finding> {
         let harness = harness_name(&module);
         if registered.contains(&harness.as_str()) {
             let source = tree
-                .read(&format!("crates/gunmetal-fuzz/src/{harness}.rs"))
+                .read(&format!("crates/bytestream-fuzz/src/{harness}.rs"))
                 .unwrap_or_default();
             for entry in entries.into_iter().filter(|entry| !reaches(&source, entry)) {
                 let module = path.clone();
@@ -237,8 +237,8 @@ pub fn check(tree: &dyn Tree, registered: &[&str]) -> Vec<Finding> {
     let targets = targets(&tree.read("fuzz/Cargo.toml").unwrap_or_default());
     for &harness in registered {
         for path in [
-            format!("crates/gunmetal-fuzz/src/{harness}.rs"),
-            format!("crates/gunmetal-fuzz/tests/{harness}_corpus.rs"),
+            format!("crates/bytestream-fuzz/src/{harness}.rs"),
+            format!("crates/bytestream-fuzz/tests/{harness}_corpus.rs"),
             format!("fuzz/fuzz_targets/{harness}.rs"),
         ] {
             if tree.read(&path).is_none() {
@@ -249,7 +249,7 @@ pub fn check(tree: &dyn Tree, registered: &[&str]) -> Vec<Finding> {
             }
         }
         if let Some(source) = tree.read(&format!("fuzz/fuzz_targets/{harness}.rs"))
-            && !calls(&source, &format!("gunmetal_fuzz::{harness}::run"))
+            && !calls(&source, &format!("bytestream_fuzz::{harness}::run"))
         {
             findings.push(Finding::Unwired {
                 harness: harness.to_owned(),
@@ -415,13 +415,13 @@ mod tests {
 
     /// The path of the core module `module`, given below `src/`.
     fn core(module: &str) -> String {
-        format!("crates/gunmetal-core/src/{module}")
+        format!("crates/bytestream-core/src/{module}")
     }
 
     /// A cargo-fuzz manifest with one `[[bin]]` block per target.
     fn manifest(targets: &[&str]) -> String {
         let mut text = String::from(
-            "[package]\nname = \"gunmetal-fuzz-targets\"\n\n[dependencies]\nlibfuzzer-sys = \"0.4.13\"\n",
+            "[package]\nname = \"bytestream-fuzz-targets\"\n\n[dependencies]\nlibfuzzer-sys = \"0.4.13\"\n",
         );
         for target in targets {
             let _ = write!(
@@ -435,15 +435,18 @@ mod tests {
     /// A cargo-fuzz target file that calls harness `name`.
     fn target(name: &str) -> String {
         format!(
-            "#![no_main]\n\nlibfuzzer_sys::fuzz_target!(|data: &[u8]| {{\n    let _ = gunmetal_fuzz::{name}::run(data);\n}});\n"
+            "#![no_main]\n\nlibfuzzer_sys::fuzz_target!(|data: &[u8]| {{\n    let _ = bytestream_fuzz::{name}::run(data);\n}});\n"
         )
     }
 
     /// `tree` with what a registered harness needs: its module holding
     /// `source`, its replay test and its cargo-fuzz target file.
     fn with_harness(tree: Memory, name: &str, source: &str) -> Memory {
-        tree.with(&format!("crates/gunmetal-fuzz/src/{name}.rs"), source)
-            .with(&format!("crates/gunmetal-fuzz/tests/{name}_corpus.rs"), "")
+        tree.with(&format!("crates/bytestream-fuzz/src/{name}.rs"), source)
+            .with(
+                &format!("crates/bytestream-fuzz/tests/{name}_corpus.rs"),
+                "",
+            )
             .with(&format!("fuzz/fuzz_targets/{name}.rs"), &target(name))
     }
 
@@ -479,7 +482,7 @@ pub fn elements(input: &[u8]) -> Elements<'_> {
         assert_eq!(
             check(&tree, &[]),
             [Finding::Unregistered {
-                module: "crates/gunmetal-core/src/ebml.rs".to_owned(),
+                module: "crates/bytestream-core/src/ebml.rs".to_owned(),
                 harness: "ebml".to_owned(),
             }]
         );
@@ -524,7 +527,7 @@ pub fn elements(input: &[u8]) -> Elements<'_> {
         assert_eq!(
             check(&tree, &["lyrics"]),
             [Finding::Uncalled {
-                module: "crates/gunmetal-core/src/lyrics.rs".to_owned(),
+                module: "crates/bytestream-core/src/lyrics.rs".to_owned(),
                 harness: "lyrics".to_owned(),
                 function: "parse".to_owned(),
             }]
@@ -774,8 +777,8 @@ let iterator = impl_iterator();
         assert_eq!(
             check(&tree, &["ebml"]),
             [
-                missing("crates/gunmetal-fuzz/src/ebml.rs"),
-                missing("crates/gunmetal-fuzz/tests/ebml_corpus.rs"),
+                missing("crates/bytestream-fuzz/src/ebml.rs"),
+                missing("crates/bytestream-fuzz/tests/ebml_corpus.rs"),
                 missing("fuzz/fuzz_targets/ebml.rs"),
                 Finding::NoTarget {
                     harness: "ebml".to_owned()
@@ -798,7 +801,7 @@ let iterator = impl_iterator();
         let tree = with_harness(tree, "m3u", "").with("fuzz/fuzz_targets/m3u.rs", "");
         let tree = with_harness(tree, "wire", "").with(
             "fuzz/fuzz_targets/wire.rs",
-            "// gunmetal_fuzz::wire::run(data)\nlibfuzzer_sys::fuzz_target!(|data: &[u8]| {});\n",
+            "// bytestream_fuzz::wire::run(data)\nlibfuzzer_sys::fuzz_target!(|data: &[u8]| {});\n",
         );
         let unwired = |harness: &str| Finding::Unwired {
             harness: harness.to_owned(),
@@ -887,7 +890,7 @@ path = \"fuzz_targets/ebml.rs\"
     fn reads_the_name_and_path_of_each_bin_target() {
         let manifest = "\
 [package]
-name = \"gunmetal-fuzz-targets\"
+name = \"bytestream-fuzz-targets\"
 path = \"not-a-target.rs\"
 
 [[bin]]

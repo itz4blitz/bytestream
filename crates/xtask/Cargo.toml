@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Repository checks for Gunmetal, written as tested Rust instead of CI shell"
+description = "Repository checks for Bytestream, written as tested Rust instead of CI shell"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,10 +10,10 @@ homepage.workspace = true
 publish = false
 
 [dependencies]
-gunmetal-fuzz = { path = "../gunmetal-fuzz", version = "0.0.0" }
-gunmetal-http = { path = "../gunmetal-http", version = "0.0.0" }
-gunmetal-server = { path = "../gunmetal-server", version = "0.0.0" }
-gunmetal-wasm = { path = "../gunmetal-wasm", version = "0.0.0" }
+bytestream-fuzz = { path = "../bytestream-fuzz", version = "0.0.0" }
+bytestream-http = { path = "../bytestream-http", version = "0.0.0" }
+bytestream-server = { path = "../bytestream-server", version = "0.0.0" }
+bytestream-wasm = { path = "../bytestream-wasm", version = "0.0.0" }
 
 [lints]
 workspace = true

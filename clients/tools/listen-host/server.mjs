@@ -1,4 +1,4 @@
-// Library host for the Gunmetal demo. It reads the music folder, writes a
+// Library host for the Bytestream demo. It reads the music folder, writes a
 // folder-library document the client accepts, and streams the audio.
 // Paths never appear in URLs: a track id is a hash, and the file map is
 // the only way to open one.
@@ -631,7 +631,7 @@ export function buildLibrary(files) {
 // Archive. HTTPS only. The archive answers with a redirect to archive.org,
 // then to a download host under archive.org. Those two hops are allowed.
 // Nothing else is.
-const ARTWORK_UA = 'Gunmetal/0.0.0 (+https://github.com/itz4blitz/gunmetal)';
+const ARTWORK_UA = 'Bytestream/0.0.0 (+https://github.com/itz4blitz/bytestream)';
 const ARTWORK_HOSTS = new Set(['musicbrainz.org', 'coverartarchive.org']);
 const ARTWORK_CAP = 40;
 const ARTWORK_INTERVAL_MS = 1000;
@@ -1526,7 +1526,7 @@ function sendFile(req, res, file, type) {
   createReadStream(file).pipe(res);
 }
 
-const STORE_CATALOG_URL = 'https://github.com/itz4blitz/gunmetal-extensions/releases/download/extensions/catalog.json';
+const STORE_CATALOG_URL = 'https://github.com/itz4blitz/bytestream-extensions/releases/download/extensions/catalog.json';
 const STORE_HOSTS = new Set([
   'github.com',
   'release-assets.githubusercontent.com',
@@ -1576,7 +1576,7 @@ function storeCatalogValid(text) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     return false;
   }
-  return value.id === 'gunmetal.extensions' && value.version === '1' && Array.isArray(value.extensions) && value.extensions.length > 0;
+  return value.id === 'bytestream.extensions' && value.version === '1' && Array.isArray(value.extensions) && value.extensions.length > 0;
 }
 
 async function publishedStoreCatalog() {
@@ -1749,7 +1749,7 @@ async function main() {
     "frame-ancestors 'none'",
     "object-src 'none'",
     "require-trusted-types-for 'script'",
-    'trusted-types gunmetal-loader',
+    'trusted-types bytestream-loader',
   ].join('; ');
 
   createServer((req, res) => {
@@ -1863,6 +1863,6 @@ async function main() {
 }
 
 // Set by the dry logic check so importing this file does not bind a port.
-if (process.env.GUNMETAL_LISTEN_HOST_CHECK !== '1') {
+if (process.env.BYTESTREAM_LISTEN_HOST_CHECK !== '1') {
   await main();
 }

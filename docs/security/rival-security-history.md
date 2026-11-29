@@ -34,7 +34,7 @@ Sonarr, Cleanuparr and Navidrome all trusted forwarded-for headers or
 authentication bypass or a rate-limit bypass. Navidrome's Subsonic adapter
 had three separate authentication failures between December 2023 and
 September 2026. The lesson is
-that per-endpoint care does not hold. Gunmetal has to remove each failure
+that per-endpoint care does not hold. Bytestream has to remove each failure
 class by construction: a type, a single choke point or a banned API, backed
 by a test that fails the build. This is what NIST SSDF task RV.3.3 asks for:
 eradicate the class, not the instance.
@@ -91,7 +91,7 @@ The key decisions this file recommends:
    repositories and Jellyfin's CVSS 10.0 CI flaw.
 10. **Every fix is a class sweep plus a replayed exploit.** A "rival exploit
     replay" test suite reproduces every incident in this file against
-    Gunmetal, so these classes stay closed (SEC-HIS-064 to 066).
+    Bytestream, so these classes stay closed (SEC-HIS-064 to 066).
 
 Security must not make the product painful, or users will turn it off. The
 usable path is built in. TVs pair by showing a code that a signed-in phone
@@ -104,10 +104,10 @@ guidance says how its control stays usable.
 ### Incident ledger
 
 Newest first. Each row gives the root cause in one sentence and the
-Gunmetal requirements that close the class. Identifiers are as published in
+Bytestream requirements that close the class. Identifiers are as published in
 the CVE record or the project's advisory.
 
-| Date | Product | Incident | Root cause (one sentence) | Gunmetal requirements |
+| Date | Product | Incident | Root cause (one sentence) | Bytestream requirements |
 |---|---|---|---|---|
 | 2026-09 | Immich | SVG upload reaches ImageMagick's MSL coder and runs code (GHSA-q89f-h332-8q2h, High) | A parser differential let an "SVG" skip libvips and reach ImageMagick, whose coders execute scripts and write files | SEC-HIS-030, 036 |
 | 2026-09 | Jellyfin | Path traversal in virtual-folder management deletes or moves any directory (GHSA-6828-c7cx-hvqm, CVSS 9.1), reachable anonymously while the setup wizard is open | A library name supplied by the caller was joined onto a base path, and a rooted or `..` name escaped it during an unauthenticated setup window | SEC-HIS-008, 015, 016 |
@@ -271,12 +271,12 @@ CVE-2026-31852 is rated 10.0 in its CVE record.
 | SEC-HIS-058 | CI workflows must never run untrusted pull-request code with secrets or write tokens (no `pull_request_target` or `workflow_run` that checks out pull-request code), must set least-privilege `permissions` per job, must pin third-party actions to full commit SHAs, and must expose release signing keys only to protected release jobs. | NIST SP 800-218 PO.3.2, PO.5.1, PS.1.1; A03:2025; CWE-269, CWE-829 | R1 | A workflow linter (for example zizmor or actionlint plus a custom rule) run by CI on `.github/workflows`. Manual review of every workflow change. |
 | SEC-HIS-059 | Releases must be signed with build provenance and a software bill of materials, and every client and server download (advisory feed, updates, plugins) must verify a signature before use. | NIST SP 800-218 PS.2.1, PS.3.1, PS.3.2; ASVS 5.0 15.1.2; A08:2025; CWE-494 | R1 | Release CI job fails without signatures, provenance and SBOM. Unit tests of each verifier with tampered inputs. |
 | SEC-HIS-060 | A user's play history, library contents or activity must not be shown or sent to any other non-admin user, or included in an email, notification or link preview, unless that user opted in for that audience; each user must be able to see what admins can see about them. | ASVS 5.0 14.2.3, 14.2.6, 8.2.3; A01:2025; CWE-359 | R1 | Integration tests for every route that returns activity, called as another user, before and after opt-in. Component test of the "what your admin can see" page. |
-| SEC-HIS-061 | Project services may hold only the minimum routing data the per-server name service needs (random label and public key, plus a relay or edge endpoint ID from R2), with no accounts, user data or link to an owner identity, kept only while it is renewed (SEC-NET-010 to SEC-NET-012, SEC-NET-070); gunmetal.tv must serve only static content. | ADR 0001 decision 7; ASVS 5.0 14.1.1; CWE-359 | R1 | Manual review of the name-service schema at each release; deep-equality test of the registration request (SEC-NET-010); any other project-run service needs a new architecture record |
+| SEC-HIS-061 | Project services may hold only the minimum routing data the per-server name service needs (random label and public key, plus a relay or edge endpoint ID from R2), with no accounts, user data or link to an owner identity, kept only while it is renewed (SEC-NET-010 to SEC-NET-012, SEC-NET-070); bytestream.sh must serve only static content. | ADR 0001 decision 7; ASVS 5.0 14.1.1; CWE-359 | R1 | Manual review of the name-service schema at each release; deep-equality test of the registration request (SEC-NET-010); any other project-run service needs a new architecture record |
 | SEC-HIS-062 | **Withdrawn 2026-10-02: merged into SEC-OPS-020.** One audit log. | ASVS 5.0 16.3.1, 16.3.2, 16.3.3, 16.4.1, 16.4.2, 16.2.5; A09:2025; CWE-778, CWE-117, CWE-532 | Withdrawn | Proved by the tests of SEC-OPS-020 |
 | SEC-HIS-063 | The server must notify a user when a device, app password or API key is added to their account or a credential is reset, and notify every admin when an admin is created or a role is raised. | ASVS 5.0 6.3.5, 6.3.7; NIST SP 800-63B-4 §4.2.3; CWE-778 | R1 | Integration tests for each trigger. |
 | SEC-HIS-064 | Every security fix must include a regression test that reproduces the exploit, and its advisory must record a class review: a search of the server, core, clients and adapters for the same root cause before publication. | NIST SP 800-218 RV.3.1, RV.3.3, RV.3.4 | R1 | Pull-request template and a CI check that security-labelled changes add a test. Manual review of the class-review note in each advisory. |
 | SEC-HIS-065 | Every vulnerability fixed in a released version must be published as a GitHub security advisory with a CVE ID, affected and fixed versions, and credit, and the advisory feed (SEC-OPS-047) must be generated from those advisories. | NIST SP 800-218 RV.1.3, RV.2.2; A09:2025 | R1 | Release checklist reviewed manually. Unit test that the feed generator rejects advisories without version ranges. |
-| SEC-HIS-066 | A "rival exploit replay" test suite must contain at least one test per incident in this file that applies to Gunmetal's features, named after the incident and citing its SEC-HIS requirement, and CI must fail if a SEC-HIS ID in this file has no test. | NIST SP 800-218 RV.3.3, PW.8.2 | R1 | CI check that maps each SEC-HIS ID to at least one test. The replay suite runs in the normal gate. |
+| SEC-HIS-066 | A "rival exploit replay" test suite must contain at least one test per incident in this file that applies to Bytestream's features, named after the incident and citing its SEC-HIS requirement, and CI must fail if a SEC-HIS ID in this file has no test. | NIST SP 800-218 RV.3.3, PW.8.2 | R1 | CI check that maps each SEC-HIS ID to at least one test. The replay suite runs in the normal gate. |
 
 **Bound by requirements in [standards-coverage.md](standards-coverage.md).** SEC-STD-004 (each regression test carries its requirement ID) and SEC-STD-035 (review of security-sensitive source and agent-written code).
 The 2026-10-02 challenge review merged duplicated controls into one owner each; withdrawn rows above say where their content went, and [threat-model.md](threat-model.md#control-ownership) lists every owner.
@@ -339,7 +339,7 @@ It describes structures that make the requirements hold by construction.
   browser.
 - Recovery: an admin issues a reset code to a user, and the user chooses
   their own new credential (ASVS 6.4.6). The last admin is recovered with a
-  host command such as `gunmetal admin reset`, which needs filesystem
+  host command such as `bytestream admin reset`, which needs filesystem
   access to the data directory. No email flow exists (SEC-HIS-049).
 
 ### Sign-in that stays usable on TVs and for families
@@ -396,7 +396,7 @@ It describes structures that make the requirements hold by construction.
 
 ### External programs (R1 if any process runs; the sandbox lands in R2)
 
-- `gunmetal-core` holds a pure function `fn ffmpeg_args(job: &TranscodeJob)
+- `bytestream-core` holds a pure function `fn ffmpeg_args(job: &TranscodeJob)
   -> Vec<OsString>`, where every field of `TranscodeJob` is an enum or a
   bounded number. It is unit-, property- and mutation-tested like any
   parser (SEC-HIS-020).
@@ -447,7 +447,7 @@ It describes structures that make the requirements hold by construction.
 - mDNS only, following RFC 6762 §5.5 and §11 (SEC-HIS-053). DLNA and SSDP
   have no authentication by design and are left for a later architecture
   record.
-- The advisory feed is a static JSON file on gunmetal.tv, signed with an
+- The advisory feed is a static JSON file on bytestream.sh, signed with an
   offline Ed25519 key. The server downloads it daily without sending its
   version or any identifier, compares versions locally, and shows a banner
   (SEC-HIS-054). There is no command channel in the other direction.

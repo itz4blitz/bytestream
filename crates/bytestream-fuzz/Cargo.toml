@@ -1,0 +1,19 @@
+[package]
+name = "bytestream-fuzz"
+description = "Fuzz harnesses for Bytestream's parsers, shared by cargo-fuzz and stable corpus replay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+bytestream-core = { path = "../bytestream-core", version = "0.0.0" }
+
+[dev-dependencies]
+bytestream-testkit.workspace = true
+
+[lints]
+workspace = true

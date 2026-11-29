@@ -11,8 +11,8 @@ function lint(code: string): unknown {
         {
           files: ['**/*.tsx'],
           languageOptions: { parser: tseslint.parser },
-          plugins: { gunmetal: { rules: { 'jsx-no-script-url': jsxNoScriptUrl() } } },
-          rules: { 'gunmetal/jsx-no-script-url': 'error' },
+          plugins: { bytestream: { rules: { 'jsx-no-script-url': jsxNoScriptUrl() } } },
+          rules: { 'bytestream/jsx-no-script-url': 'error' },
         },
       ],
       'screen.tsx',
@@ -21,7 +21,7 @@ function lint(code: string): unknown {
 }
 const refused = [
   {
-    ruleId: 'gunmetal/jsx-no-script-url',
+    ruleId: 'bytestream/jsx-no-script-url',
     message: 'A javascript: URL runs its text as code; it is never an attribute value (SEC-API-045).',
     line: 1,
     column: 24,

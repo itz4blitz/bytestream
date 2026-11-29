@@ -11,7 +11,7 @@ tracked there.
 
 [Record 24](0024-official-extensions-repository.md) named a review home for
 extension records. The owner, on 2026-10-08, moved that home to the public
-GitHub repository `https://github.com/itz4blitz/gunmetal-extensions`.
+GitHub repository `https://github.com/itz4blitz/bytestream-extensions`.
 Record 22 still forbids the client from fetching or running a plugin.
 SEC-EXT-018 still
 forbids loading or executing plugin code. A pointer is not a downloader.
@@ -22,12 +22,12 @@ would be code. An app would be a separate program. This is neither.
 ## Decisions
 
 1. **The review home is**
-   `https://github.com/PremierStudio/gunmetal-extensions`.
+   `https://github.com/itz4blitz/bytestream-extensions`.
    `officialExtensionsRepository()` is that closed identity: forge
-   `https://github.com`, owner `PremierStudio`, name `gunmetal-extensions`.
+   `https://github.com`, owner `PremierStudio`, name `bytestream-extensions`.
    This build still does not fetch or run it.
 2. **A merged pull request there does not install itself.** The repository
-   is where a record is reviewed. Gunmetal does not treat a merge as an
+   is where a record is reviewed. Bytestream does not treat a merge as an
    install, and the store page has no action that fetches a package.
 3. **The store page is how a person opens the catalogue.** `/store` shows
    the records already in this build. Opening a card opens the existing

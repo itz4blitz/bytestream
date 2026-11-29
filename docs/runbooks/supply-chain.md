@@ -50,7 +50,7 @@ when it is made.
 Re-check before each release that the project's names stay reserved
 (SEC-SUP-052):
 
-- crates.io: `gunmetal`, `gunmetal-core`
-- npm: `gunmetal`, `@gunmetal/web`
-- GHCR: `ghcr.io/premierstudio/gunmetal`
-- Docker Hub: `premierstudio/gunmetal`
+- crates.io: `bytestream`, `bytestream-core`
+- npm: `bytestream`, `@bytestream/web`
+- GHCR: `ghcr.io/premierstudio/bytestream`
+- Docker Hub: `premierstudio/bytestream`

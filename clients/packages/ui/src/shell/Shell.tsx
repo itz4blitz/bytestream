@@ -68,7 +68,7 @@ export type ShellProps = {
   settingsStore?: SettingsStore | undefined;
   /**
    * Where sidebar pins are kept. Same read/write pair as the settings store.
-   * When omitted, pins live in localStorage under `gunmetal.pins`.
+   * When omitted, pins live in localStorage under `bytestream.pins`.
    */
   pinsStore?: SettingsStore | undefined;
   /**
@@ -128,7 +128,7 @@ function scrollContentToTop(): void {
 }
 
 /** Pins are navigation only. The key is not a layout or theme document. */
-const PINS_STORAGE_KEY = 'gunmetal.pins';
+const PINS_STORAGE_KEY = 'bytestream.pins';
 
 /**
  * The settings-store shape, backed by localStorage when the composition root

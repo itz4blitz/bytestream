@@ -53,7 +53,7 @@ Jellyfin and Navidrome instead. Kodi, Infuse, TMM and Kometa appear in the
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Library types | Separate libraries for movies, TV, music and other content, each with rules suited to it | Movies, TV, music, photos, other videos (unverified) | Movies, shows, music, music videos, books, photos and a mixed type (mixed type confirmed in a GitHub discussion; full list unverified) | Movies, TV, music and an "unset" type for mixed content (Emby library setup docs) | Jellyfin, for the widest set of types | Gunmetal v1 needs movies, TV and music per record 2. |
+| Library types | Separate libraries for movies, TV, music and other content, each with rules suited to it | Movies, TV, music, photos, other videos (unverified) | Movies, shows, music, music videos, books, photos and a mixed type (mixed type confirmed in a GitHub discussion; full list unverified) | Movies, TV, music and an "unset" type for mixed content (Emby library setup docs) | Jellyfin, for the widest set of types | Bytestream v1 needs movies, TV and music per record 2. |
 | Several folders per library | One library spanning several disks or shares | Yes (unverified) | Yes (unverified) | Yes; several physical paths shown as one library (Emby docs) | Tie | Common for JBOD and mergerfs setups. |
 | Mixed-content library | One folder holding movies, shows and home video | No dedicated mixed type (unverified) | Mixed type exists | Unset type exists (Emby docs) | Emby and Jellyfin | Matching quality drops in mixed libraries; a Jellyfin request asks for a switch to turn fetching off entirely there (#3733, 2 votes). |
 | Exclusion rules | Tell the scanner to skip folders or files | `.plexignore` files (mentioned in Plex forum workarounds) | Not found in sources | Not found in sources | Navidrome `.ndignore` and Plex `.plexignore`; Infuse also documents excluding files and folders | A gitignore-style file is the expected shape. |
@@ -62,7 +62,7 @@ Jellyfin and Navidrome instead. Kodi, Infuse, TMM and Kometa appear in the
 | Keep the original title | Show "Le Samouraï", not a translated title | Per-movie original-title option with the Plex Movie agent (via search summary) | Request #32 "Keep Original Title" has 315 votes and is open | Not found in sources | Plex | |
 | Folder view | Browse the library as the disk tree, useful for home video and stragglers | Not found in sources | Request #224 has 438 votes and 134 comments, open | Folder views exist alongside metadata views (Emby movie naming docs) | Emby | |
 | Network storage | Library on a NAS over SMB or NFS | Works; change detection does not (see scanning) | Works; real-time monitoring is not supported over NFS or rclone (Jellyfin troubleshooting docs) | Real-time monitoring needs a supported filesystem (Emby docs) | Nobody solves change detection here | |
-| Media stays read-only | The server never writes into media folders unless asked | Metadata lives in Plex's own data directory (unverified) | Writes only if NFO or image saving is enabled (unverified as default) | Same as Jellyfin (unverified) | Plex-style default | Matters for Gunmetal's security goals: media can be mounted read-only. |
+| Media stays read-only | The server never writes into media folders unless asked | Metadata lives in Plex's own data directory (unverified) | Writes only if NFO or image saving is enabled (unverified as default) | Same as Jellyfin (unverified) | Plex-style default | Matters for Bytestream's security goals: media can be mounted read-only. |
 
 ### Scanning and change detection
 
@@ -73,15 +73,15 @@ Jellyfin and Navidrome instead. Kodi, Infuse, TMM and Kometa appear in the
 | Real-time file watching | New files appear within seconds of landing on disk | "Run a partial scan when changes are detected" (setting named in Plex forum thread 854832); relies on inotify, so local disks only | Real-time monitoring; Linux users often must raise `max_user_watches` to 524288, on the host for Docker (Jellyfin docs) | Real-time monitoring; requires a supported filesystem and a server restart after enabling (Emby docs) | Plex, because it rescans only the changed folder | |
 | Partial scan of the changed folder | Adding one episode does not rescan the whole library | Yes | Worked in 10.10.7; in 10.11.x the monitor triggers a full rescan (issue #16729, opened April 2026, open) | Not found in sources | Plex | |
 | Change detection on network shares | Files copied to a NAS show up without a manual scan | Not possible by notification: SMB and NFS have no server-to-client change events, and inotify only sees local changes (Plex forum threads 642609 and 930098) | NFS and rclone unsupported; mergerfs suggested as a workaround (docs) | Not found in sources | Nobody | Needs polling with cheap directory checks. |
-| Cost of a no-change scan | Rescanning an unchanged library does nothing and tells clients nothing | Generally regarded as quick (unverified) | Issue #18274 (10.11.11, opened 2026-10-02): an unchanged 52,140-item library re-saves about 3,980 items with 4,770 database updates, and Kodi clients then show 1,500+ pending updates | Not found in sources | Nobody publishes numbers | This is the property Gunmetal's scan benchmark should prove. |
+| Cost of a no-change scan | Rescanning an unchanged library does nothing and tells clients nothing | Generally regarded as quick (unverified) | Issue #18274 (10.11.11, opened 2026-10-02): an unchanged 52,140-item library re-saves about 3,980 items with 4,770 database updates, and Kodi clients then show 1,500+ pending updates | Not found in sources | Nobody publishes numbers | This is the property Bytestream's scan benchmark should prove. |
 | Move and rename detection | Moving or renaming a file keeps its watch history, edits and playlists | Users fall back on the "Plex Dance" (remove, scan, empty trash, re-add) to unstick items; forum threads from 2019 to 2025 | Not found in sources (moved files are generally re-added as new items, unverified) | Not found in sources | Navidrome: persistent IDs match moved files, and a CLI command remaps history when matching fails | |
 | Missing and offline media | An unplugged drive does not wipe the library | Missing items go to a trash that can be emptied automatically after scans (unverified) | Not found in sources | Not found in sources | Navidrome: missing files are kept by default, purge policy is never, always or after full scans, and the list exports to CSV | |
 | Scan progress and activity | See what the scanner and fetchers are doing | Activity view (unverified) | Scheduled-task progress; request #3843 asks for more visible activity (1 vote) | Not found in sources | Not clear | |
 | Cancel or reprioritise a refresh | Stop a long refresh; new files jump the queue | Not found in sources | Request #3771 (2 votes) | Not found in sources | Nobody | |
-| Stream analysis at scan | Codec, resolution, HDR, channels and duration known before anyone presses play | Media analysis on add (unverified) | ffprobe at scan (unverified) | ffprobe at scan (unverified) | Tie | Gunmetal does this with its own parsers and also stores the segment map (record 1). |
-| Upgrade-driven rescans | Upgrading the server does not force hours of rescanning | Not found in sources | 10.11 told users to run a full scan and a missing-metadata scan for music; migration could take several hours (release notes) | Not found in sources | Not clear | A rebuildable cache makes this a design question for Gunmetal too. |
+| Stream analysis at scan | Codec, resolution, HDR, channels and duration known before anyone presses play | Media analysis on add (unverified) | ffprobe at scan (unverified) | ffprobe at scan (unverified) | Tie | Bytestream does this with its own parsers and also stores the segment map (record 1). |
+| Upgrade-driven rescans | Upgrading the server does not force hours of rescanning | Not found in sources | 10.11 told users to run a full scan and a missing-metadata scan for music; migration could take several hours (release notes) | Not found in sources | Not clear | A rebuildable cache makes this a design question for Bytestream too. |
 | Replacing a file with a better copy | History stays; derived data (chapters, thumbnails, subtitles) is regenerated | Not found in sources | 10.11 prunes chapters, trickplay files and extracted subtitles on replacement and regenerates them (release notes) | Not found in sources | Jellyfin 10.11 | |
-| Chapter images and preview thumbnails | Scrubbing and chapter menus with pictures | Chapter and preview thumbnails (unverified) | Chapter images; trickplay with roughly 100x faster keyframe-only extraction since 10.10 (release notes) | Option to extract chapter images during scans (Emby docs) | Jellyfin, for the speed-up | Needs decoding; in Gunmetal it would run in the sandbox as background work. |
+| Chapter images and preview thumbnails | Scrubbing and chapter menus with pictures | Chapter and preview thumbnails (unverified) | Chapter images; trickplay with roughly 100x faster keyframe-only extraction since 10.10 (release notes) | Option to extract chapter images during scans (Emby docs) | Jellyfin, for the speed-up | Needs decoding; in Bytestream it would run in the sandbox as background work. |
 
 ### Naming conventions and parsing
 
@@ -95,11 +95,11 @@ Jellyfin and Navidrome instead. Kodi, Infuse, TMM and Kometa appear in the
 | Multi-episode files | One file containing two episodes | Implemented (Plex forum request 187347, 255 votes) | Supported, though splitting is recommended (docs) | `S01E02-E03`; must stay within one season (docs) | Tie | The Plex NFO agent needs one NFO per episode for these. |
 | Absolute numbering (anime) | Episode 1037 maps to the right season | Through third-party legacy agents such as HAMA (unverified), which lose support when legacy agents are removed | AniDB plugin (docs) | Not found in sources | Not clear | |
 | Multi-part movies | `cd1`/`cd2` files play as one movie | Yes (unverified) | `cd`, `dvd`, `part`, `pt`, `disc`, `disk` with flexible separators (docs) | Same words, numbered 1 to 9 or A to D, alone in the folder (docs) | Tie | The Plex NFO agent did not support multi-part files at first. |
-| Disc structures | `VIDEO_TS`, `BDMV` and ISO images | Not found in sources | ISO unsupported; disc folders cannot have versions or external subtitles (docs) | Not found in sources | Kodi, which improved disc playback in v21 | Likely out of scope for Gunmetal v1. |
+| Disc structures | `VIDEO_TS`, `BDMV` and ISO images | Not found in sources | ISO unsupported; disc folders cannot have versions or external subtitles (docs) | Not found in sources | Kodi, which improved disc playback in v21 | Likely out of scope for Bytestream v1. |
 | 3D tags | 3D files recognised as such | Not found in sources | `3D` plus `hsbs`, `fsbs`, `htab`, `ftab`, `mvc` (docs) | `.hsbs` and others (docs) | Jellyfin | |
 | Flattened shows | Shows without season folders, or single-season shows shown flat | Not found in sources | Requests #3357 (172 votes) and #8 (160 votes) | Not found in sources | Nobody | |
-| Naming diagnostics | The server explains why a file did not match and how to rename it | No | No | No | Nobody; TMM's renamer is the nearest thing | A gap Gunmetal can fill cheaply. |
-| Renamer | Rename and move files into a convention | No | No | No (unverified) | TMM renamer (docs) | Gunmetal should not move media by default; a dry-run rename plan is safer. |
+| Naming diagnostics | The server explains why a file did not match and how to rename it | No | No | No | Nobody; TMM's renamer is the nearest thing | A gap Bytestream can fill cheaply. |
+| Renamer | Rename and move files into a convention | No | No | No (unverified) | TMM renamer (docs) | Bytestream should not move media by default; a dry-run rename plan is safer. |
 
 ### Matching and identification
 
@@ -126,9 +126,9 @@ Jellyfin and Navidrome instead. Kodi, Infuse, TMM and Kometa appear in the
 | Per-field source choice | Plot from one source, ratings from another | Not found in sources | Requests #970 (5 votes) and #4116 (1 vote) | Not found in sources | Nobody | |
 | Provenance | See which source each field came from | No | Request #968 (44 votes) and #1426 (5 votes) | Not found in sources | Nobody | Gap. |
 | External ratings | IMDb and Rotten Tomatoes scores | IMDb ratings added to the TV agent (request 726420, 319 votes, implemented) | Request #463 (196 votes) | Not found in sources | Plex | Infuse lists IMDb and Rotten Tomatoes ratings as in progress for 8.5.7; its request has 321 likes. |
-| Reviews | Critic and user reviews on detail pages | Shown; request to turn them off has 185 votes | Not found in sources | Not found in sources | Not applicable | Gunmetal should not show reviews by default. |
+| Reviews | Critic and user reviews on detail pages | Shown; request to turn them off has 185 votes | Not found in sources | Not found in sources | Not applicable | Bytestream should not show reviews by default. |
 | Online catalogue mixed into your library | Your own media only, unless you opt in | Discover and streaming results mixed in; request to turn them off has 1,000 votes | Not applicable | Not applicable | Jellyfin and Emby, by not doing it | |
-| Local-only operation | A usable library with no internet lookups | Local Media Assets and NFO providers can lead an agent (Plex NFO article, via search summary) | NFO plus fetchers turned off (TMM docs) | Not found in sources | Jellyfin | Record 2 makes this Gunmetal's default. |
+| Local-only operation | A usable library with no internet lookups | Local Media Assets and NFO providers can lead an agent (Plex NFO article, via search summary) | NFO plus fetchers turned off (TMM docs) | Not found in sources | Jellyfin | Record 2 makes this Bytestream's default. |
 | Refresh modes | "Find missing" versus "replace everything" | Refresh and match options (unverified) | "Replace all metadata and images" exists (GitHub discussion 16326); other modes unverified | Not found in sources | Tie | |
 | Regional availability | Providers reachable from the user's country | Not found in sources | TMDB and TheTVDB are unreachable from mainland China (docs) | Not found in sources | Not clear | Regional providers are a natural plugin category. |
 
@@ -160,7 +160,7 @@ Jellyfin and Navidrome instead. Kodi, Infuse, TMM and Kometa appear in the
 | NFO limits | | Episode-spanning files need one NFO per episode; cast matched by name only | Only the first `thumb` per artwork type is used; user data import is single-user; NFO reading cannot be turned off globally (docs) | Not found in sources | Not applicable | |
 | Embedded video titles | Use the title stored inside an MKV or MP4 | MP4 and M4V only, not MKV, per a Plex moderator (request 467992) | Not found in sources | Option to prefer embedded titles over file names (docs) | Emby | Infuse users ask for MKV titles over file names (9 likes). |
 | Prefer embedded over online | Your tags beat the database | Not found in sources | Request #3349 (5 votes); #2720 marked completed | Not found in sources | Not clear | |
-| Write tags into media files | The server edits the files themselves | No | Request #1685 (8 votes) | No (unverified) | Dedicated taggers (MusicBrainz Picard, beets) (unverified) | Gunmetal should keep media read-only. |
+| Write tags into media files | The server edits the files themselves | No | Request #1685 (8 votes) | No (unverified) | Dedicated taggers (MusicBrainz Picard, beets) (unverified) | Bytestream should keep media read-only. |
 | NFO in a separate folder | Sidecars without cluttering media folders | Not applicable | Request #3827 (6 votes) | Not found in sources | Nobody | |
 | Third-party player overrides | Override metadata without a server | Not applicable | Not applicable | Not applicable | Infuse reads NFO or XML next to movies; grouping TV episodes via local metadata is not yet supported and is listed for 8.6.x | |
 
@@ -199,7 +199,7 @@ Jellyfin and Navidrome.
 | Named editions for movies | Director's Cut and Theatrical are distinct entries with their own art and history | `{edition-…}` in the file name; setting or editing editions needs Plex Pass (support article via search summary; "multiple cuts" listed on the Plex Pass page) | Not supported; request #2542 (102 votes) | Versions only, meant mainly for quality differences (docs) | Plex; Infuse also reads `{edition-…}` and recognises Director's Cut, Extended and IMAX on its own | The original Plex request "Multiple Cuts Of Movie" has 1,459 votes. Infuse cannot show Plex editions when browsing a Plex server (request 38976, 43 likes). |
 | Editions for TV | Remastered or dubbed versions of a show | Show-level `{edition-…}` on the series folder; Plex Web 4.160 and mobile 2026.13.0; editions cover whole shows only; watch-state sync does not yet work for them (Plex support article) | Episode versions by naming (unverified) | Episode versions, at most 8 (docs) | Emby for per-episode versions; Plex for named show editions | Plex request for TV editions has 124 votes and is still open. |
 | Version picker detail | See codec, HDR, audio and size before choosing | Request 312496 "More info in Play Version" (266 votes) | Not found in sources | Not found in sources | Not clear | Infuse users ask for wider version boxes (8 likes). |
-| Automatic version choice | The best playable version is chosen per device | Not found in sources | Highest resolution sorts first (docs) | Not found in sources | Not clear | Gunmetal's playback engine can choose the version that direct-plays. |
+| Automatic version choice | The best playable version is chosen per device | Not found in sources | Highest resolution sorts first (docs) | Not found in sources | Not clear | Bytestream's playback engine can choose the version that direct-plays. |
 | Separate history per edition | Watching the Extended cut does not mark the Theatrical cut | Separate for TV editions (support article) | Not found in sources | Not found in sources | Plex | |
 | Manual merge and split | Group or ungroup versions by hand | Merge and "split apart" (unverified) | "Group versions" (unverified) | Not found in sources | Not clear | |
 | 4K marker | See which titles exist in 4K | Not found in sources | Request #1738 (146 votes) | Not found in sources | Kometa overlays (Plex only) | |
@@ -240,7 +240,7 @@ Jellyfin and Navidrome.
 | Lock a whole library | Freeze a curated library | Not found in sources | Request #2998 (14 votes) | Not found in sources | Nobody | |
 | Bulk edit | Change one field on many items at once | Multi-select editing (unverified) | Request #144 (186 votes); request #852 to edit as a text file (23 votes) | Metadata manager (unverified) | Plex (unverified) | |
 | Undo and edit history | Revert a bad edit or a bad match | No (unverified) | No | No (unverified) | Nobody | Gap. |
-| Edits survive a rebuild | Reinstalling or rebuilding the database keeps your fixes | Fixes live in Plex's database (unverified) | Only if NFO saving is enabled | Only if NFO saving is enabled (unverified) | Jellyfin and Emby, through NFO | Central for Gunmetal, whose database is a rebuildable cache. |
+| Edits survive a rebuild | Reinstalling or rebuilding the database keeps your fixes | Fixes live in Plex's database (unverified) | Only if NFO saving is enabled | Only if NFO saving is enabled (unverified) | Jellyfin and Emby, through NFO | Central for Bytestream, whose database is a rebuildable cache. |
 | Delegated editing | Trusted non-admin users fix art or metadata | Not found in sources | Request #3496 (7 votes) | Not found in sources | Nobody | |
 | Backup and restore | Snapshot metadata and settings | Not found in sources | Built in since 10.11 (release notes) | "Backup and Restore", Emby Premiere | Jellyfin, because it is free | |
 
@@ -261,10 +261,10 @@ Jellyfin and Navidrome.
 | Hide empty shows | Shows with no files on disk stay hidden | Not found in sources | Request #41 (190 votes, planned) | Not found in sources | Not clear | A side effect of placeholder items. |
 | Duplicate finder | A page listing duplicates with codec and size, to choose what to delete | Duplicates filter (unverified) | Request #31 (135 votes) | Not found in sources | Not clear | |
 | Unmatched items | A list of everything that failed to identify | Unmatched filter (unverified) | Request #665 (101 votes) | Not found in sources | Not clear | |
-| Bad or unplayable files | A report of truncated, corrupt or unparseable files with the reason | No (unverified) | No | No (unverified) | Nobody | Gunmetal's parsers return typed errors with a location, which makes this nearly free. |
+| Bad or unplayable files | A report of truncated, corrupt or unparseable files with the reason | No (unverified) | No | No (unverified) | Nobody | Bytestream's parsers return typed errors with a location, which makes this nearly free. |
 | Missing artwork or metadata | Filter for items without posters, plots or IDs | Not found in sources | Not found in sources | Not found in sources | TMM filters (unverified) | |
 | Missing files list | See files that vanished, when, and from where | Trash view (unverified) | Not found in sources | Not found in sources | Navidrome: admin-only placeholders with path and time, CSV export (docs) | |
-| Technical quality report | Which titles are SD, which lack HDR, which have lossy audio | Not found in sources | Not found in sources | Not found in sources | External tools (unverified) | Gunmetal already parses this at scan. |
+| Technical quality report | Which titles are SD, which lack HDR, which have lossy audio | Not found in sources | Not found in sources | Not found in sources | External tools (unverified) | Bytestream already parses this at scan. |
 | Orphaned sidecars | Subtitles, NFO or art left behind after a video was deleted | No | No | No | Nobody | Gap. |
 | Naming report | Files whose names will mismatch or match poorly | No | No | No | Nobody | Gap. |
 
@@ -409,7 +409,7 @@ Vote counts are as shown on the source on 2026-10-02.
     has 196 votes; Infuse's equivalent has 321 likes and is now in progress.
     <https://community.firecore.com/c/suggestions/19.json?order=votes>
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain point it answers and what would have to be true.
 
@@ -470,7 +470,7 @@ Each idea names the pain point it answers and what would have to be true.
    cache that refreshes within six months, attribution, and the TheTVDB
    subscriber PIN when a user-supported key is used. Because Plex's new
    providers are plain HTTP services, an adapter that can call a Plex-style
-   provider URL might let Gunmetal reuse community providers (open question:
+   provider URL might let Bytestream reuse community providers (open question:
    the provider API's terms and stability).
 
 6. **A real music identity model.** (Pain point 3.) Record 2 calls for
@@ -499,7 +499,7 @@ Each idea names the pain point it answers and what would have to be true.
 
 8. **Health tools built into the server.** (Pain points 2 and 14.) Because
    the core parsers return typed errors that say what was wrong and where,
-   Gunmetal can list truncated, corrupt and unparseable files with the
+   Bytestream can list truncated, corrupt and unparseable files with the
    reason, which no rival does. The same scan data powers duplicate,
    unmatched, missing-artwork, technical-quality, orphaned-sidecar and
    missing-file reports (with Navidrome-style retention and CSV export).
@@ -508,7 +508,7 @@ Each idea names the pain point it answers and what would have to be true.
    placeholder items never leak into normal browsing (answers Jellyfin #41).
 
 9. **Badges as data, not burned-in images.** (Pain point 13.) Kometa and
-   Emby draw 4K, HDR and audio badges onto posters. Gunmetal already knows
+   Emby draw 4K, HDR and audio badges onto posters. Bytestream already knows
    resolution, HDR format and audio layout from its parsers, so clients can
    render badges themselves from the synced library. Nothing is rewritten,
    nothing piles up, and users can switch badges off per device.
@@ -587,9 +587,9 @@ Each idea names the pain point it answers and what would have to be true.
 
 ## Open questions
 
-1. Does Gunmetal ship a project TMDB key (allowed for non-commercial use,
+1. Does Bytestream ship a project TMDB key (allowed for non-commercial use,
    but who is the licensee?) or ask every user to bring their own?
-2. Is TheTVDB worth a negotiated open-source licence, or should Gunmetal be
+2. Is TheTVDB worth a negotiated open-source licence, or should Bytestream be
    TMDB-first as Infuse chose in 2021, accepting weaker non-English and
    anime coverage?
 3. Should the server ever write into media folders (NFO, artwork, tags)? The
@@ -599,7 +599,7 @@ Each idea names the pain point it answers and what would have to be true.
 5. Should the curation log be a separate record from the watch-history log,
    or one log with typed entries? This needs a new architecture record.
 6. Is Plex's custom metadata provider API documented and licensed in a way
-   that would let Gunmetal call the same providers?
+   that would let Bytestream call the same providers?
 7. How much music identification belongs in v1: tags only (Navidrome's
    approach), or MusicBrainz lookups through a plugin from day one?
 8. Do editions keep fully separate watch history, as Plex TV editions do, or
@@ -615,7 +615,7 @@ Each idea names the pain point it answers and what would have to be true.
 
 ## Sources
 
-Gunmetal records:
+Bytestream records:
 
 - docs/adr/0001-architecture.md
 - docs/adr/0002-music-is-first-class.md

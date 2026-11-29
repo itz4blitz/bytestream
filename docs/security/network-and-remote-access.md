@@ -11,7 +11,7 @@ Top 10 2023, and "MASVS" means OWASP MASVS v2.1.
 
 ## Summary
 
-Gunmetal will sit in people's homes, will often be run by someone who is
+Bytestream will sit in people's homes, will often be run by someone who is
 not a network engineer, and will be used by housemates, children and
 friends who are not engineers at all. The network design therefore has to
 be secure when the owner does nothing, and still secure when the owner does
@@ -23,24 +23,24 @@ away, but it never grants access.** "On the LAN" is not an identity. Emby's
 (CVE-2025-32012) both came from treating "local" as "trusted", and both were
 reached by forging the headers that decide what "local" means.
 
-**Encryption everywhere, including the living room.** Gunmetal has two
+**Encryption everywhere, including the living room.** Bytestream has two
 doors, and both are encrypted end to end on the LAN and remotely:
 
 1. **iroh** for native clients (from R2), device pairing and remote access.
-   iroh gives Gunmetal, for free, QUIC with TLS 1.3 in which both ends are
+   iroh gives Bytestream, for free, QUIC with TLS 1.3 in which both ends are
    authenticated by Ed25519 keys (raw public keys, RFC 7250, the default
    since iroh 0.34), NAT traversal that connects directly in roughly nine
    cases out of ten, and an end-to-end encrypted relay fallback. iroh 1.0
    shipped on 2026-06-15 with a wire-stability promise; 1.3.0 is current.
    What iroh does not give is authorisation: deciding which keys may connect
-   is Gunmetal's job, and the server must refuse unknown keys before any
+   is Bytestream's job, and the server must refuse unknown keys before any
    application stream opens.
 2. **HTTPS with a publicly trusted certificate** for browsers and
    third-party apps. Browsers need a real certificate for a secure context,
    which passkeys require. The recommended answer is Plex's: each server
    gets its own wildcard certificate under a project-run name zone, whose
    names encode the LAN address, with the private key generated and kept on
-   the server. Gunmetal tightens Plex's design: names resolve only to local
+   the server. Bytestream tightens Plex's design: names resolve only to local
    addresses, labels are random and unlinkable, the zone goes on the Public
    Suffix List, and CAA records bind issuance to the server's own ACME
    account. Users with their own domain, Tailscale, or a browser on the
@@ -50,7 +50,7 @@ doors, and both are encrypted end to end on the LAN and remotely:
 **Remote access must be easier than port forwarding, or people will port
 forward.** In the selfh.st 2025 survey, 721 respondents forward ports and
 2,716 use reverse proxies (see `docs/research/pain-points-and-demand.md`).
-Gunmetal's answer is remote access over iroh that needs no router change,
+Bytestream's answer is remote access over iroh that needs no router change,
 switched on with one control, with relays the project or the user runs.
 Relays and any project edge see metadata (IP addresses, endpoint IDs,
 timing, and volume while relayed) but never content; the client tells users
@@ -99,7 +99,7 @@ destinations and keys that are enforced as tests. The file has 67 live requireme
 | T-NET-14 | The server falls back to plaintext when its certificate fails | Operational failure | Credentials exposed on the LAN | Medium | SEC-NET-005, 001 |
 | T-NET-15 | Resource exhaustion on modest hardware: slow connections, HTTP/2 reset and CONTINUATION floods, multi-range requests, expensive endpoints, unbounded pre-authentication state | Internet attacker, buggy client, abusive friend | Music stops for the household; crash | High | SEC-NET-048, 049, 050, 051, 052, 053, 054, 055 |
 | T-NET-16 | Unknown peers flood the iroh endpoint through relays | Anyone who learns the server's endpoint ID | CPU and memory exhaustion | Medium | SEC-NET-033, 035, 054 |
-| T-NET-17 | Gunmetal used as a reflector or amplifier (SSDP, mDNS), or UPnP callbacks abused (CallStranger) | Attacker targeting a third party | The server joins a DDoS; LAN data exfiltration | Low | SEC-NET-059, 063, 066, 031 |
+| T-NET-17 | Bytestream used as a reflector or amplifier (SSDP, mDNS), or UPnP callbacks abused (CallStranger) | Attacker targeting a third party | The server joins a DDoS; LAN data exfiltration | Low | SEC-NET-059, 063, 066, 031 |
 | T-NET-18 | LAN discovery leaks household details | Anyone on the same network: guests, dorms, hotels | Names of people and libraries; device fingerprinting | Medium | SEC-NET-063 |
 | T-NET-19 | The admin surface is reached from the internet, or an XSS in the media UI (fed by untrusted metadata) rides an admin session | Internet attacker; poisoned metadata | Server takeover | Medium | SEC-NET-044, 045, 026, 007 |
 | T-NET-20 | Operational endpoints and version strings help attackers find unpatched servers | Scanners | Targeted exploitation | Medium | SEC-NET-046, 047 |
@@ -113,7 +113,7 @@ destinations and keys that are enforced as tests. The file has 67 live requireme
 | T-NET-28 | The server's identity key or TLS key is stolen from the host or a backup | Malware, leaked backup | Impersonation of the server | Low | SEC-NET-006, 057, 062 |
 | T-NET-29 | Recorded traffic is decrypted later by a quantum-capable adversary | Long-term passive adversary | Retroactive exposure of history | Low | SEC-NET-065 |
 | T-NET-30 | IPv6-specific bypasses: rotating addresses within a /64, IPv4-mapped addresses slipping past checks | Internet attacker | Rate-limit and posture bypass | Medium | SEC-NET-052, 025 |
-| T-NET-31 | Every Gunmetal server is enumerated from Certificate Transparency logs | CT log watchers | Targeted scanning | High, if names are logged | SEC-NET-010, 011, 029, 043, 047 |
+| T-NET-31 | Every Bytestream server is enumerated from Certificate Transparency logs | CT log watchers | Targeted scanning | High, if names are logged | SEC-NET-010, 011, 029, 043, 047 |
 
 ## Requirements
 
@@ -141,7 +141,7 @@ and has a default.
 | SEC-NET-014 | The server must answer 421 Misdirected Request to any request whose Host or :authority is not in its configured name set (per-server names, configured public hostnames, localhost names and, on the plaintext redirect listener only, its own interface address literals). | RFC 9110 sections 7.4 and 15.5.20; CWE-346; CWE-350 | R1 | Property test of the host matcher (case, trailing dot, ports, punycode, IPv6 literals); integration test replaying a DNS-rebinding request carrying an attacker's hostname |
 | SEC-NET-015 | Every absolute URL the server emits (invites, share links, redirects, cast and stream URLs) must be built from the configured canonical origin for the path the request arrived on, never from Host, :authority or forwarding headers. | ASVS 3.7.2; CWE-601; CWE-346 | R1 | Unit tests of the URL builder with deep equality; integration test that sends forged Host and X-Forwarded-Host values and asserts the invite link is unchanged |
 | SEC-NET-016 | The server must ignore Forwarded, X-Forwarded-*, X-Real-IP, True-Client-IP, CF-Connecting-IP and similar headers for every purpose unless the immediate peer is in the owner-configured trusted-proxy list, which must be empty by default. Through a trusted proxy, the client address is the right-most address in the chain that is not itself a trusted proxy, and that single derived address is used for rate limiting, logging and every location rule. | ASVS 4.1.3, 15.3.4; RFC 7239 section 8; A01:2025; CWE-348; CWE-290; CVE-2023-33193 | R1 | Property tests of chain parsing in core (spoofed left-most entries, malformed entries, IPv6, obfuscated forms); integration test matrix (each header, trusted and untrusted peer) asserting the resolved client address, scheme and host |
-| SEC-NET-017 | When a peer that is not a trusted proxy sends any forwarding header, the server must ignore the headers, give the request internet posture, log a security event and offer the fix: the claim page (authorised by the claim code) or an admin page (authorised by a fresh-uv check) asks "A reverse proxy at <address> is in front of Gunmetal. Trust it?", and `gunmetal trust-proxy <address> --public` or `--overlay` does the same on the host. | ASVS 4.1.3, 16.3.3; Top 10 A02:2025; CWE-1188, CWE-348 | R1 | Integration tests of the claim-through-proxy flow behind the CI Caddy, nginx and Traefik containers (SEC-NET-022), of the header matrix, of the event record and of the prompt text |
+| SEC-NET-017 | When a peer that is not a trusted proxy sends any forwarding header, the server must ignore the headers, give the request internet posture, log a security event and offer the fix: the claim page (authorised by the claim code) or an admin page (authorised by a fresh-uv check) asks "A reverse proxy at <address> is in front of Bytestream. Trust it?", and `bytestream trust-proxy <address> --public` or `--overlay` does the same on the host. | ASVS 4.1.3, 16.3.3; Top 10 A02:2025; CWE-1188, CWE-348 | R1 | Integration tests of the claim-through-proxy flow behind the CI Caddy, nginx and Traefik containers (SEC-NET-022), of the header matrix, of the event record and of the prompt text |
 | SEC-NET-018 | For requests from trusted proxies, the client address must be the first address that is not a trusted proxy when the forwarding chain is read from the right; a malformed or over-long chain must be refused with 400. | ASVS 15.3.4, 4.2.5; RFC 7239; CWE-348 | R1 | Property test: for any attacker-chosen prefix followed by any sequence of trusted proxies, the resolved address is the first untrusted address from the right; fuzz target for the header parsers |
 | SEC-NET-019 | The owner must declare each trusted proxy as "private overlay" or "public" (the default), and every request through a public proxy gets internet posture. A private-overlay request must also carry an overlay-specific proof on every request or it gets internet posture: for Tailscale Serve, the presence of the Tailscale-User-Login header, which Tailscale omits on Funnel traffic (used only as a posture signal, never as identity, SEC-NET-023). A private overlay must reach the server on a dedicated listener (a Unix socket or a port used only by the overlay), and loopback on the main port is never accepted as a private proxy. | ASVS 4.1.3, 13.1.1; CWE-1188, CWE-290, CWE-348 | R1 | Unit test that an undeclared proxy parses as public; integration test that a Funnel-shaped request (no identity headers) from the declared proxy gets internet posture and setup and admin are refused; integration test that a loopback request with a forged X-Forwarded-For and no proof gets internet posture |
 | SEC-NET-020 | WebSocket upgrades must be refused unless Origin is one of the server's own origins, and no response may carry Access-Control-Allow-Origin with a wildcard, a reflected Origin or "null". | ASVS 4.4.1, 4.4.2, 3.4.2; CWE-1385; CWE-942 | R1 | Integration tests with foreign, null and missing Origin values on every WebSocket route and on preflights for every API route |
@@ -164,8 +164,8 @@ and has a default.
 | SEC-NET-037 | Servers and clients must use only relays from an explicit configured list (the project default from OD-3, or one the admin sets), reached over HTTPS with WebPKI validation, and the admin must be able to replace the list with a self-hosted relay in one setting. | ASVS 12.3.2, 13.2.5; CWE-295 | R2 | Integration test with a local iroh relay behind a test CA; unit tests of relay configuration parsing |
 | SEC-NET-038 | The server must not publish its direct IP addresses to any public address-lookup service (DNS, pkarr or the Mainline DHT); if address lookup is on, it must publish only its relay URL. | ASVS 14.2.3; CWE-359 | R2 | Integration test against a local iroh-dns-server asserting deep equality of the published record with a relay-only record |
 | SEC-NET-039 | Each client must show whether its connection is direct or relayed and who operates the relay or edge, and the privacy page must state what that operator can see: both public IP addresses, both endpoint IDs, connection times and, while relayed, traffic volume and timing. | ASVS 14.1.2; CWE-359 | R2 | Component test of the connection indicator; manual review of the privacy page against this list |
-| SEC-NET-040 | Turning remote access on must not require router changes, open ports or software other than Gunmetal, and the relay-only path must work with all direct UDP blocked. | NIST SP 800-218 PW.9; Top 10 A06:2025 | R2 | Integration test in relay-only mode that plays a track end to end through a local relay; manual review of the enablement flow on the release checklist |
-| SEC-NET-041 | Browser remote access must terminate TLS on the Gunmetal server itself; any project-run relay or edge must forward only ciphertext and must hold no key able to decrypt user traffic. | ASVS 12.2.1, 12.3.1; Top 10 A04:2025; CWE-300 | R2 | Integration test through the reference edge asserting the certificate the client sees is the server's and the edge holds no TLS key; manual review of the edge design |
+| SEC-NET-040 | Turning remote access on must not require router changes, open ports or software other than Bytestream, and the relay-only path must work with all direct UDP blocked. | NIST SP 800-218 PW.9; Top 10 A06:2025 | R2 | Integration test in relay-only mode that plays a track end to end through a local relay; manual review of the enablement flow on the release checklist |
+| SEC-NET-041 | Browser remote access must terminate TLS on the Bytestream server itself; any project-run relay or edge must forward only ciphertext and must hold no key able to decrypt user traffic. | ASVS 12.2.1, 12.3.1; Top 10 A04:2025; CWE-300 | R2 | Integration test through the reference edge asserting the certificate the client sees is the server's and the edge holds no TLS key; manual review of the edge design |
 | SEC-NET-042 | The server must accept a client address supplied by the edge only over an iroh connection authenticated as the configured edge endpoint ID, and must give every edge request the internet posture. | ASVS 4.1.3, 15.3.4; CWE-348; CWE-290 | R2 | Integration test: the same metadata sent from any other endpoint ID is rejected; internet-posture limits apply to edge requests |
 | SEC-NET-043 | Browser remote access must stay off until an admin turns it on after setup; turning it on must take one control in setup or settings, and turning it off must end new and existing edge sessions within 5 seconds. | NIST SP 800-218 PW.9; CWE-1188 | R2 | Integration test of both transitions; manual review of the setup flow |
 | SEC-NET-044 | **Withdrawn 2026-10-02: merged into SEC-IAM-041.** The separate admin session is now the elevation model of SEC-IAM-041. | ASVS 8.2.1, 8.4.2, 3.5.4; Top 10 A01:2025; CWE-306 | Withdrawn | Proved by the tests of SEC-IAM-041 |
@@ -182,7 +182,7 @@ and has a default.
 | SEC-NET-055 | On the reference low-end profile (initially 2 CPU cores and 1 GiB of memory, enforced with cgroups), an ongoing 2 Mbit/s audio stream must play without client buffer underrun while the server receives 2,000 idle slow connections and 200 failed sign-in attempts a second. | ASVS 15.2.2; API4:2023 | R1 | Nightly CI load test with the profile enforced by cgroups |
 | SEC-NET-056 | The server must log, as structured security events without secrets and with injection-safe encoding: TLS handshake failures (aggregated), Host rejections, untrusted forwarding headers, non-local access attempts, setup and pairing failures, rate-limit trips, relay or edge changes, and certificate renewal failures. | ASVS 16.3.1, 16.3.3, 16.3.4, 16.4.1, 16.2.5; Top 10 A09:2025; CWE-117; CWE-532 | R1 | Integration tests asserting deep equality of each event record |
 | SEC-NET-057 | The project must keep a cryptographic inventory listing every key, certificate and algorithm on the network paths (TLS keys, ACME account key, iroh identity key, name-service registration, edge and relay keys) with where it lives, its lifetime and how it is rotated. | ASVS 11.1.1, 11.1.2, 11.2.2 | R1 | CI check that every key wrapper type defined in the code base appears in the inventory file; manual review |
-| SEC-NET-058 | The web client used on the LAN must be served by the Gunmetal server from the same origin as its API, not from a project-hosted origin. | Top 10 A08:2025; CWE-829 | R1 | Integration test that the server serves the bundle and that its Content-Security-Policy names no project origin |
+| SEC-NET-058 | The web client used on the LAN must be served by the Bytestream server from the same origin as its API, not from a project-hosted origin. | Top 10 A08:2025; CWE-829 | R1 | Integration test that the server serves the bundle and that its Content-Security-Policy names no project origin |
 | SEC-NET-059 | The core server must not implement or open SSDP, UPnP eventing or DLNA services. | CISA alert TA14-017A; CVE-2020-12695; CWE-406; CWE-441 | R1 | Listening-socket inventory (SEC-NET-031); CI dependency check rejecting UPnP and SSDP crates in the server's dependency tree |
 | SEC-NET-060 | Native clients must pin the server endpoint ID received in the invite and must refuse a different key for that server unless it comes with a key-rotation statement signed by the pinned key. | MASVS-NETWORK-2; ASVS 12.3.2, 12.3.4; CWE-295 | R2 | Core unit and property tests of the pin store and statement verifier: any statement not signed by the pinned key is rejected with a typed error |
 | SEC-NET-061 | Native clients must reach the server only over iroh or over HTTPS to the server's own names with certificate validation, with no plaintext LAN path. | MASVS-NETWORK-1; ASVS 12.3.1; CWE-319 | R2 | Integration test with packet capture on a LAN path asserting only QUIC or TLS traffic to the server; review gate on the client's transport module |
@@ -273,7 +273,7 @@ service workers and `__Host-` cookies all need one. A LAN server at
 up by Filippo Valsorda in 2015) gives each server a wildcard certificate for
 `*.<hash>.plex.direct`, and the plex.direct DNS answers
 `1-2-3-4.<hash>.plex.direct` with 1.2.3.4. The private key stays on the
-server. Plex now gets these certificates from Let's Encrypt. Gunmetal's
+server. Plex now gets these certificates from Let's Encrypt. Bytestream's
 version:
 
 1. At first start, if the admin has not turned it off, the server generates
@@ -300,7 +300,7 @@ version:
 5. Put `<zone>` on the Public Suffix List. Three reasons: Let's Encrypt
    counts its limit of 50 new certificates per 7 days per *registered
    domain*, which it finds through the PSL, so without an entry every
-   Gunmetal server would share one limit; without an entry, all servers
+   Bytestream server would share one limit; without an entry, all servers
    under the zone are the same "site", so SameSite cookies would not stop
    one server owner's page from making requests to another's; and passkeys
    use `<label>.<zone>` as their relying-party ID, so each server gets its
@@ -348,19 +348,19 @@ from on-path observers; leave it for Later.
 
 **Endpoint configuration.** Set these explicitly in one place, and pin them
 with a unit test (SEC-NET-030, 033, 037, 038, 054), because several iroh
-defaults are not what Gunmetal wants:
+defaults are not what Bytestream wants:
 
-| iroh setting | iroh default (1.3.0) | Gunmetal setting | Why |
+| iroh setting | iroh default (1.3.0) | Bytestream setting | Why |
 |---|---|---|---|
 | Relay mode | n0's public relays | Explicit list: project relays (OD-3) or the admin's own | n0 describes its public relays as for development and hobby use only, with rate limits and no uptime promise |
-| Port mapper (UPnP, PCP, NAT-PMP) | Enabled | Disabled; admin can enable (OD-5) | Gunmetal does not change router configuration without being asked |
+| Port mapper (UPnP, PCP, NAT-PMP) | Enabled | Disabled; admin can enable (OD-5) | Bytestream does not change router configuration without being asked |
 | Address lookup | DNS/pkarr to `dns.iroh.link` | Relay URL only, to the service chosen in OD-4, or none | Never publish the home IP address |
 | mDNS address lookup | Off | Off in R1; R2 per SEC-NET-063 | |
 | Bind | `0.0.0.0` and `[::]` | Same | Unauthenticated peers are refused at the handshake |
-| Connection hooks | None | Allowlist of enrolled device keys per ALPN | Authorisation is Gunmetal's job |
+| Connection hooks | None | Allowlist of enrolled device keys per ALPN | Authorisation is Bytestream's job |
 
-**ALPNs.** Use one application protocol, `gunmetal/1`, for enrolled
-devices, and one pairing protocol, `gunmetal-pair/1`, for unknown keys
+**ALPNs.** Use one application protocol, `bytestream/1`, for enrolled
+devices, and one pairing protocol, `bytestream-pair/1`, for unknown keys
 (SEC-NET-033, 035). The connection hook looks up the client key before
 accepting any stream; the pairing handler reads one length-prefixed message
 of at most 4 KiB, answers, and closes. Invite tickets carry the server's
@@ -420,7 +420,7 @@ designs are possible:
 
 Music through a relay or edge is affordable; video is not. Plex's relay is
 capped at 2 Mbps for everyone (see `docs/research/users-sharing-and-security.md`),
-which is why its users forward ports. Gunmetal's edge should not cap music
+which is why its users forward ports. Bytestream's edge should not cap music
 below lossless rates, and the R2 native apps will mostly connect directly.
 
 When the user is at home but the app is open on the remote name, offer a
@@ -452,7 +452,7 @@ so they must work well, but only on purpose:
   writes it.
 - **Scheme and host** come from configuration, not from X-Forwarded-Proto
   or X-Forwarded-Host. The admin sets a canonical public URL per proxy, and
-  every generated link uses it (SEC-NET-015). A path prefix (`/gunmetal`) is
+  every generated link uses it (SEC-NET-015). A path prefix (`/bytestream`) is
   also configuration, never derived from X-Forwarded-Prefix.
 - **Host checking** accepts the configured public hostname for requests
   from that proxy and answers 421 for anything else (SEC-NET-014).
@@ -461,7 +461,7 @@ so they must work well, but only on purpose:
   first proxy; pass WebSocket upgrades; disable response buffering for media
   routes; pass Range and Content-Range unchanged; and use long read timeouts
   for streams. CI runs each one (SEC-NET-022).
-- **Authentication stays in Gunmetal.** Proxies that add identity headers
+- **Authentication stays in Bytestream.** Proxies that add identity headers
   (Authelia, authentik, Tailscale Serve) do not sign anyone in
   (SEC-NET-023). Proxy sign-in is a separate decision for the sign-in
   design, not for the network layer.
@@ -469,14 +469,14 @@ so they must work well, but only on purpose:
 ### Tailscale and similar overlays
 
 Tailscale is the most common way technical owners reach home services. The
-supported recipe is: bind Gunmetal's HTTPS listener to loopback, run
+supported recipe is: bind Bytestream's HTTPS listener to loopback, run
 `tailscale serve` in front of it, add `127.0.0.1` as a `private` trusted
 proxy, and set the `*.ts.net` name as the canonical URL. Points to document:
 
 - Tailscale Serve adds Tailscale-User-Login and related identity headers
   and strips them from incoming requests, but Tailscale's own guidance is
   that the backend must listen only on localhost, or anyone who can reach
-  it directly can supply their own values. Gunmetal does not use them for
+  it directly can supply their own values. Bytestream does not use them for
   sign-in at all.
 - Funnel publishes the service to the whole internet and carries no
   identity headers. Treat a Funnel proxy as `public`.
@@ -504,7 +504,7 @@ proxy, and set the `*.ts.net` name as the canonical URL. Points to document:
 - **mDNS from R2**, so native apps can find a server on first launch.
   Follow RFC 6762's source address check: drop queries that did not arrive
   with IP TTL 255, and unicast queries from off-link sources. Advertise a
-  generic instance name such as "Gunmetal 7F3A" plus the endpoint ID; the
+  generic instance name such as "Bytestream 7F3A" plus the endpoint ID; the
   endpoint ID is not secret, since only enrolled keys get past the
   handshake. Never advertise people's names, library names, the household
   name or the version unless the admin chooses to (SEC-NET-063). iroh's own
@@ -538,11 +538,11 @@ proxy, and set the `*.ts.net` name as the canonical URL. Points to document:
 
 ### What happens when someone exposes the server by mistake
 
-| What the owner did | What reaches Gunmetal | What Gunmetal does |
+| What the owner did | What reaches Bytestream | What Bytestream does |
 |---|---|---|
 | Forwarded a port on the router | Requests from public addresses | Help page, security event, admin alert explaining that remote access needs no open port (SEC-NET-024, 027) |
 | Has a global IPv6 address and a permissive router | Requests from public IPv6 addresses | The same; the admin also sees which listeners hold global addresses (SEC-NET-028) |
-| Put a reverse proxy or tunnel in front without telling Gunmetal | Requests with forwarding headers from an untrusted peer | Refused with the "configure your proxy" page and an admin notice (SEC-NET-017) |
+| Put a reverse proxy or tunnel in front without telling Bytestream | Requests with forwarding headers from an untrusted peer | Refused with the "configure your proxy" page and an admin notice (SEC-NET-017) |
 | Configured the proxy as trusted | Requests with a resolved client address | Internet posture: stricter limits, no setup, no admin unless remote administration is on (SEC-NET-019, 045) |
 | Used a proxy that adds no headers, on the same host | Requests that look like loopback | Cannot be detected; the docs say so, and the opt-in external check (OD-10) catches it |
 | Exposed a server before claiming it | Setup attempts from public addresses | Refused; setup needs a local address and the console code (SEC-NET-029) |
@@ -560,7 +560,7 @@ address, but the console code makes the timing irrelevant anyway.
 
 ### Denial of service on modest hardware
 
-Gunmetal's promise is that it runs on small machines, so its limits must be
+Bytestream's promise is that it runs on small machines, so its limits must be
 sized for them, and the most important thing to protect is the music that
 is already playing. Initial defaults (OD-11):
 
@@ -664,7 +664,7 @@ an admin. So:
   Access prompt pushed Plex's web app onto the remote path inside the
   house (November 2025).
 - **Opening router ports automatically for an HTTP API.** Plex uses UPnP
-  and NAT-PMP to forward its port; Gunmetal never does for HTTP, and keeps
+  and NAT-PMP to forward its port; Bytestream never does for HTTP, and keeps
   iroh's port mapper off unless asked.
 - **UPnP event callbacks to arbitrary addresses** (CallStranger,
   CVE-2020-12695) and **discovery responders that answer anyone** (SSDP and
@@ -692,7 +692,7 @@ an admin. So:
 - **A relay so slow that people port forward.** Plex's 2 Mbps relay cap is
   the example to avoid for music.
 - **Infrastructure that can switch servers off.** In 2023 Emby shipped an
-  update that stopped compromised servers from starting. Gunmetal's name
+  update that stopped compromised servers from starting. Bytestream's name
   service, relays and edge may refuse service, but must never be able to
   change or disable a server.
 
@@ -757,7 +757,7 @@ existing clients).
 **OD-5. iroh port mapping.** Recommendation: off by default, offered as a
 one-click option when the connection report shows mostly relayed sessions.
 Trade-off: more direct connections (lower relay cost and less metadata for
-the relay operator) against the principle that Gunmetal does not touch the
+the relay operator) against the principle that Bytestream does not touch the
 router unasked. The mapped port only reaches the iroh endpoint, which
 refuses unknown keys.
 

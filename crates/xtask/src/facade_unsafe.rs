@@ -14,7 +14,7 @@ use crate::native_code::uses_unsafe;
 use crate::tree::{Tree, is_rust};
 
 /// The facade directory relative to the repository root.
-pub const FACADE: &str = "crates/gunmetal-wasm";
+pub const FACADE: &str = "crates/bytestream-wasm";
 
 /// Something `facade-unsafe` found wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,19 +59,19 @@ mod tests {
     #[test]
     fn refuses_hand_written_unsafe_in_each_facade_source_file() {
         let tree = Memory::default()
-            .with("crates/gunmetal-wasm/src/lib.rs", "pub fn safe() {}\n")
+            .with("crates/bytestream-wasm/src/lib.rs", "pub fn safe() {}\n")
             .with(
-                "crates/gunmetal-wasm/src/generated.rs",
+                "crates/bytestream-wasm/src/generated.rs",
                 "pub fn raw() { unsafe {} }\n",
             )
             .with(
-                "crates/gunmetal-wasm-extra/src/lib.rs",
+                "crates/bytestream-wasm-extra/src/lib.rs",
                 "pub fn outside() { unsafe {} }\n",
             );
         assert_eq!(
             check(&tree),
             [Finding::Unsafe {
-                path: "crates/gunmetal-wasm/src/generated.rs".to_owned(),
+                path: "crates/bytestream-wasm/src/generated.rs".to_owned(),
             }]
         );
     }
@@ -80,7 +80,7 @@ mod tests {
     #[test]
     fn allows_mentions_of_unsafe_outside_rust_code() {
         let tree = Memory::default().with(
-            "crates/gunmetal-wasm/src/lib.rs",
+            "crates/bytestream-wasm/src/lib.rs",
             "// unsafe is refused\nconst NOTE: &str = \"unsafe\";\nconst MARK: char = 'u';\n",
         );
         assert_eq!(check(&tree), []);
@@ -107,7 +107,7 @@ mod tests {
         assert_eq!(
             check(&Unreadable),
             [Finding::Unreadable {
-                path: "crates/gunmetal-wasm/src/lib.rs".to_owned(),
+                path: "crates/bytestream-wasm/src/lib.rs".to_owned(),
             }]
         );
     }

@@ -24,7 +24,7 @@ the RFCs named in each row.
 
 ## Summary
 
-Gunmetal's clients sit between two kinds of untrusted input. Everything the
+Bytestream's clients sit between two kinds of untrusted input. Everything the
 server sends them started life as an untrusted file: tags, lyrics, artwork,
 subtitles and embedded fonts written by whoever made the file, plus playlist
 names, profile names and device names typed by other people. And the server
@@ -160,7 +160,7 @@ test or a CI check in the gate unless it says manual review.
 | SEC-CLI-009 | On sign-out, account or profile switch, and on receiving a "session revoked" response, the web client must delete that account's data from IndexedDB, OPFS, Cache Storage, `localStorage`, `sessionStorage` and memory and unregister any service worker it registered, and the sign-out response must carry `Clear-Site-Data: "cache", "cookies", "storage"`. | ASVS 14.3.1, 7.4.1; MASWE-0024; CWE-226, CWE-613 | R1 | Playwright test: fill the library cache, sign out (and separately, revoke from a second session), then assert every store is empty, no service worker is registered and the back button shows no data; integration test of the header |
 | SEC-CLI-010 | At sign-in the web client must ask, as one plain question, whether the browser is personal or shared; in shared mode it must keep library data and artwork only in memory, use a cookie with no `Max-Age` or `Expires`, and end the session after 30 minutes of inactivity; in personal mode persistent storage is allowed subject to SEC-CLI-009. | NIST SP 800-63B-4 §2.1.3, §5.1; ASVS 7.3.1, 7.3.2, 14.3.3; CWE-524 | R1 | Playwright tests for both modes asserting storage contents and cookie attributes; integration test of the idle timeout with a controllable clock |
 | SEC-CLI-011 | The server must reject API calls from a web client bundle whose build identifier differs from its own with a typed "reload required" error, the client must reload on that error, and any service worker must never serve a bundle older than the running server's. | ASVS 15.2.1; MASVS-CODE-2; MASWE-0043; Top 10:2025 A08; CWE-1104 | R1 | Integration test with a mismatched build header; Playwright test that simulates a server upgrade under an open tab and asserts a reload to the new build |
-| SEC-CLI-012 | The web client's scripts, styles, fonts and WASM must ship inside the signed server release and be served only by that server, and the client must not load code or fonts from any other origin, including gunmetal.tv and CDNs. | ASVS 3.6.1, 15.2.4; Top 10:2025 A03, A08; CWE-829, CWE-830 | R1 | CSP golden test (SEC-API-044); Playwright harness that records every request across the whole UI suite and fails on any origin other than the server under test |
+| SEC-CLI-012 | The web client's scripts, styles, fonts and WASM must ship inside the signed server release and be served only by that server, and the client must not load code or fonts from any other origin, including bytestream.sh and CDNs. | ASVS 3.6.1, 15.2.4; Top 10:2025 A03, A08; CWE-829, CWE-830 | R1 | CSP golden test (SEC-API-044); Playwright harness that records every request across the whole UI suite and fails on any origin other than the server under test |
 | SEC-CLI-013 | Any secret carried by a link into a client (invite, pairing, one-time sign-in) must travel in the URL fragment, must be removed from the address bar and history (`history.replaceState`) before any network request, and must not be redeemed without a confirmation screen that names the server and says what will happen. | ASVS 14.2.1, 3.4.5; CWE-598, CWE-200 | R1 | Playwright test asserting `location.href` and the history entries hold no secret after load, the server access log holds no secret, and nothing is redeemed without the click |
 | SEC-CLI-014 | **Withdrawn 2026-10-02: merged into SEC-IAM-041.** Route tags and the fresh-uv list. | ASVS 7.5.1, 7.5.3, 8.4.2; NIST SP 800-63B-4 §2.2.3; Top 10:2025 A07; CWE-306 | Withdrawn | Proved by the tests of SEC-IAM-041 |
 | SEC-CLI-015 | Every restriction a client applies or displays (profile content limits, download permission, device-class limits, admin visibility) must also be enforced by the server on every request, so that removing the client-side check grants nothing. | ASVS 8.2.1, 8.2.2, 8.3.1; Top 10:2025 A01; API1:2023, API5:2023; CWE-602, CWE-862 | R1 | Integration tests that call each restricted route directly, without the client, as each profile and device class and assert refusal |
@@ -194,7 +194,7 @@ test or a CI check in the gate unless it says manual review.
 | SEC-CLI-043 | At enrolment a client must pin the server's identity public key received out of band, and on every connection, over iroh or HTTPS, the server must sign a fresh client nonce of at least 128 bits with that key; on mismatch the client must fail closed with no "continue anyway", and a key change is accepted only through a continuity statement signed by the pinned key (SEC-NET-060, SEC-NET-062). | MASVS-NETWORK-2; MASWE-0028; ASVS 6.7.2; CWE-295, CWE-322 | R2 | Property tests of the handshake in the core; integration test with an impostor server holding a valid TLS certificate but a different identity key; the rotation-follow test of SEC-NET-062 |
 | SEC-CLI-044 | A client enrolled with several servers must keep each server's credentials, library copy, caches and downloads in a separate partition, and must fetch any resource only from the server whose data referenced it, ignoring absolute URLs in server data. | MASVS-PRIVACY-1; ASVS 1.3.6; Top 10:2025 A01; CWE-918, CWE-668 | R2 | Integration test with two servers where one returns references to the other's resources and to arbitrary hosts, asserting no such request is made and no data crosses partitions |
 | SEC-CLI-045 | Native clients must execute only JavaScript, bytecode and native code shipped inside the signed release package, and must include no mechanism that downloads executable code or bundles at runtime (CodePush, `expo-updates` or similar). | MASWE-0049; Top 10:2025 A08; App Review Guideline 2.5.2; Google Play Device and Network Abuse policy; CWE-494 | R2 | CI dependency deny-list; release-build check for update URLs; Android Lint for dynamic class loading; manual review |
-| SEC-CLI-046 | Every client release must be signed with keys held in hardware or a key-management service rather than on CI disks or laptops (APK Signature Scheme v2 or later, with v3 key rotation available), and the release signing certificate fingerprints must be published in `SECURITY.md` and on gunmetal.tv. | SSDF PS.2, PS.3; Top 10:2025 A03, A08; Mobile Top 10 2024 M2; CWE-345 | R2 | CI check that `apksigner verify --print-certs` matches the published fingerprint; manual review of key custody at each release |
+| SEC-CLI-046 | Every client release must be signed with keys held in hardware or a key-management service rather than on CI disks or laptops (APK Signature Scheme v2 or later, with v3 key rotation available), and the release signing certificate fingerprints must be published in `SECURITY.md` and on bytestream.sh. | SSDF PS.2, PS.3; Top 10:2025 A03, A08; Mobile Top 10 2024 M2; CWE-345 | R2 | CI check that `apksigner verify --print-certs` matches the published fingerprint; manual review of key custody at each release |
 | SEC-CLI-047 | Native players must receive media only through an application stream callback (libmpv `stream_cb` or equivalent) for one opaque item, and libmpv must never be given a file path, a network URL or a playlist. | ASVS 15.2.5, 1.3.6; MASWE-0050; CWE-918, CWE-73, CWE-829 | R2 | Unit test that the player bridge rejects any target other than its own scheme; corpus test (HLS `concat`/`subfile` playlist, EDL, MOV reference, Matroska linked segment, HTML page with a `<video>` element) asserting no file open and no socket, observed by syscall tracing on Linux desktop and Android emulator |
 | SEC-CLI-048 | The bundled FFmpeg and libmpv must be built from a reviewed allow-list (only demuxers, parsers and decoders needed for supported formats; no network protocols; no `concat`, `subfile`, `data`, HLS or DASH; no Lua or JavaScript scripting, youtube-dl hook, archive or disc support, or IPC server), and the player must start with `config=no`, `load-scripts=no`, `ytdl=no`, `access-references=no`, `ordered-chapters=no`, `sub-auto=no`, `audio-file-auto=no`, `cover-art-auto=no` and no IPC server. | ASVS 15.1.5, 15.2.5; Top 10:2025 A02; CWE-1188, CWE-250 | R2 | CI check that compares the FFmpeg configure line and the built library's protocol and demuxer lists with a golden allow-list; unit test reading every listed mpv option back after initialisation |
 | SEC-CLI-049 | By default a native client must hand libmpv only containers that the server's core parser accepted at scan time; other containers must be played through the server's remux or sandboxed transcode path unless an admin allows direct play for that library. The admin problem list must show the affected files per library with their count and cost (for example "These 312 files will be converted when played") and offer the per-library choice there. | ASVS 15.2.5; Top 10:2025 A06; CWE-653 | R2 | Property tests of the core's playback decision engine (an unparsed container never yields direct play unless the library flag is set); integration test; component test of the notice |
@@ -448,7 +448,7 @@ they are holding. "Sign out everywhere except this device" is one button.
 ### 7. Pairing a TV, and the shared family TV
 
 **Pairing.** The TV shows a QR code and a 6-character code. Scanning the QR
-with the Gunmetal phone app opens the approval screen (SEC-CLI-038): device
+with the Bytestream phone app opens the approval screen (SEC-CLI-038): device
 name as given, platform, "on your home network" or "remote", time, and the
 same 6 characters the TV shows. The approver checks the characters match
 and confirms with Face ID, fingerprint or device PIN. The request lives for
@@ -499,7 +499,7 @@ restricted and PIN-protected cases.
   the WASM build (SEC-CLI-025). Routes are a closed enum: open item, open
   album, open playlist, join server (needs confirmation), approve device
   (needs confirmation and user verification), unknown. Nothing else.
-- **Invites.** An invite is a link to a static page on gunmetal.tv with the
+- **Invites.** An invite is a link to a static page on bytestream.sh with the
   secret, server address and server identity fingerprint in the fragment,
   so they never reach any server log. On a phone with the app installed,
   the verified link opens the app directly (App Links with `autoVerify` and
@@ -572,7 +572,7 @@ lose the device.
 | Layer | What it does | Where |
 |---|---|---|
 | 0. What reaches the client | Only containers the core's Rust parser accepted at scan time go to libmpv; others go through the server's remux or sandboxed transcode (SEC-CLI-049). The server, not the file, chooses which tracks and segments are sent. | All native clients |
-| 1. Bytes only | libmpv gets one opaque `gunmetal://` stream through `mpv_stream_cb_add_ro`; the read and seek callbacks serve ranges over the authenticated transport. libmpv never sees a path or URL, so references inside a file have nothing to resolve against (SEC-CLI-047). | All native clients |
+| 1. Bytes only | libmpv gets one opaque `bytestream://` stream through `mpv_stream_cb_add_ro`; the read and seek callbacks serve ranges over the authenticated transport. libmpv never sees a path or URL, so references inside a file have nothing to resolve against (SEC-CLI-047). | All native clients |
 | 2. Reduced build and safe options | FFmpeg configured from `--disable-everything` plus an allow-list; no network protocols; mpv built without Lua, JavaScript, libarchive, disc or youtube-dl support; runtime options as SEC-CLI-048. libmpv already skips config files and the terminal by default. `access-references=no` stops MOV references, ordered chapters and archive opening; `ytdl=no` closes the CVE-2018-6360 class; with no network protocols the CVE-2016-1897 class has nowhere to send data. | All native clients |
 | 3. Process isolation | Desktop: mpv in a child process with no network and no file access beyond fonts, receiving bytes over a pipe and drawing into a window handle. Android: a bound service with `android:isolatedProcess="true"`, which runs under its own UID with no permissions; the app passes a `Surface` and a pipe over Binder. Whether hardware decoding and GPU rendering work from an isolated process must be proven by a spike (unverified); if not, keep the player in-process on Android and rely on layers 0 to 2 and 4. iOS and tvOS allow no extra processes for this purpose, so they rely on layers 0 to 2 and 4, with hardware decoding through VideoToolbox preferred. | Desktop now; Android after the spike |
 | 4. Keep it patched and prove it | SBOM with exact versions; 14-day and 7-day patch windows (SEC-CLI-052); ASan and UBSan corpus job (SEC-CLI-051). | All native clients |
@@ -751,9 +751,9 @@ deep assertions, 100% coverage, zero surviving mutants.
    refuses credentials over cleartext, and passkeys need HTTPS on a domain.
    Options: a user-supplied domain and certificate; a server-generated
    private CA whose fingerprint is shown at setup (browser warnings until
-   installed); or per-server names issued through gunmetal.tv, as plex.direct
+   installed); or per-server names issued through bytestream.sh, as plex.direct
    does. Recommendation: support a user domain from R1 and design the
-   gunmetal.tv naming service as an optional, account-free service, decided
+   bytestream.sh naming service as an optional, account-free service, decided
    in its own ADR before R1. Trade-off: a naming service is a soft central
    dependency; without it, non-technical households struggle to get HTTPS.
    *Answered (D-07, 2026-10-02):* the name service, its naming client and
@@ -820,7 +820,7 @@ deep assertions, 100% coverage, zero surviving mutants.
     release; revisit only with SEC-CLI-068 and an ADR. Trade-off: urgent
     client fixes wait for store review (usually a day or two).
 14. **MASVS-RESILIENCE out of scope.** Recommendation: record in an ADR that
-    Gunmetal does no root, jailbreak, tamper or debugger detection and no
+    Bytestream does no root, jailbreak, tamper or debugger detection and no
     obfuscation for security, and that every control is server-enforced.
     Trade-off: none for security; some app-store reviewers and checklists
     expect these controls.

@@ -1,2 +1,2 @@
-gunmetal-core v0.0.0 (/src/gunmetal/crates/gunmetal-core)
-extra v0.1.0 (/src/gunmetal/crates/extra)
+bytestream-core v0.0.0 (/src/bytestream/crates/bytestream-core)
+extra v0.1.0 (/src/bytestream/crates/extra)

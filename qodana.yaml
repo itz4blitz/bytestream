@@ -48,19 +48,19 @@ exclude:
   - name: All
     paths:
       - fuzz
-      - crates/gunmetal-fuzz
+      - crates/bytestream-fuzz
       - target
       - .claude
       - .idea
-  # crates/gunmetal-core/tests/untrusted.rs defines fn Untrusted() so a public
+  # crates/bytestream-core/tests/untrusted.rs defines fn Untrusted() so a public
   # tuple constructor collides with the imported type (E0255). That collision
   # is the test. rustc accepts the name under expect(non_snake_case).
   - name: RsDuplicateDefinitionError
     paths:
-      - crates/gunmetal-core/tests/untrusted.rs
+      - crates/bytestream-core/tests/untrusted.rs
   - name: RsFunctionNaming
     paths:
-      - crates/gunmetal-core/tests/untrusted.rs
+      - crates/bytestream-core/tests/untrusted.rs
   # The inspections below arrived with the 2026.2 EAP image and report the
   # whole workspace, on every branch, including ones this project's own gate
   # passes. Each exclusion names the authority that wins over the
@@ -91,10 +91,10 @@ exclude:
   # A file the EAP model has not attached to its module is an editing
   # hint, not a finding about the code.
   - name: RsDetachedFile
-  # crates/gunmetal-wasm names serde-wasm-bindgen for its version pin, as
+  # crates/bytestream-wasm names serde-wasm-bindgen for its version pin, as
   # the manifest comment above the line says: only tsify calls it, and the
   # workspace's pin, not tsify's wider requirement, fixes the version that
   # is built.
   - name: CargoUnusedDependency
     paths:
-      - crates/gunmetal-wasm
+      - crates/bytestream-wasm

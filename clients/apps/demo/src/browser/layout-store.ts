@@ -1,6 +1,6 @@
 import type { LayoutStore } from '../../../../packages/ui/src/shell/pane-widths.ts';
 
-const KEY = 'gunmetal.layout.v1';
+const KEY = 'bytestream.layout.v1';
 
 // The one place the demo touches localStorage. It holds the pane widths and
 // nothing else: layout is not Activity, Identity or Secret data (SEC-PRV-019),

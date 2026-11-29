@@ -55,7 +55,7 @@ export type ShellMessages = {
 
 export function shellMessages(): ShellMessages {
   return {
-    wordmark: 'Gunmetal',
+    wordmark: 'Bytestream',
     skipToContent: 'Skip to content',
     skipToPlayer: 'Skip to player',
     navHome: 'Home',

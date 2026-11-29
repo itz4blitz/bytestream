@@ -205,7 +205,7 @@ mod tests {
     /// A lock file holding the workspace and `crates`, as (name, version).
     fn lock(crates: &[(&str, &str)]) -> String {
         let mut text = String::from(
-            "version = 4\n\n[[package]]\nname = \"gunmetal-core\"\nversion = \"0.0.0\"\n",
+            "version = 4\n\n[[package]]\nname = \"bytestream-core\"\nversion = \"0.0.0\"\n",
         );
         for (name, version) in crates {
             let _ = write!(

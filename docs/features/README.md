@@ -1,6 +1,6 @@
 # Feature map
 
-This folder maps every feature Gunmetal might build, area by area, so that
+This folder maps every feature Bytestream might build, area by area, so that
 the screens the UI needs and the server work behind them can be read off
 one place. It was written on 2026-10-02 from the research in
 `docs/research/` and stays inside the two accepted architecture records:
@@ -41,7 +41,7 @@ Every feature table in every area file has the same ten columns.
 | **Rivals today** | What Plex, Jellyfin, Emby, Navidrome and the specialist apps do, from the research. "(unverified)" marks a claim the research could not confirm. |
 | **Demand** | The evidence of demand, on the scale below. |
 | **Release** | One of the eight release values below. |
-| **How Gunmetal does it better** | The edge, or an honest "parity" or "behind" where a rival is already good. |
+| **How Bytestream does it better** | The edge, or an honest "parity" or "behind" where a rival is already good. |
 | **Server needs** | What the server (or the shared Rust core) must provide. "None beyond X" means the owning row X covers it. |
 | **UI surfaces** | The screens or controls the feature appears on, named so the UI plan can collect them. |
 | **Security** | The SEC requirement IDs the row's tests must verify (SEC-TM-001, SEC-STD-004). A row with none uses one of three fixed forms, which the docs lint accepts: `None (No)` for a No row, which is never built; `See X` for a reference row, whose tests are the owning row's; and a cell starting `None specific` for a row that adds no security control or trust boundary of its own, such as a client-side sleep timer. Every row also falls under its file's Security notes, which name the trust boundaries and threats the file's features cross. |
@@ -122,7 +122,7 @@ updated to match (open decision 2).
   in order.
 - **Every feature has one owning row.** When the same feature appeared in
   several maps, one row became the owner and the others became **reference
-  rows**: their "How Gunmetal does it better" cell begins "See X." and their
+  rows**: their "How Bytestream does it better" cell begins "See X." and their
   Server needs say "None beyond X". A reference row keeps any detail that
   is specific to its area (for example the music drop zones on a shared
   multi-select). A reference row carries the owner's release, except where
@@ -161,7 +161,7 @@ Counts are the real rows in each file's feature tables, counted
 mechanically on 2026-10-03, after the maps were realigned to the owner's
 answers to D-07 and D-10, and again after D-83 added MUS-236. Reference rows are counted in their own area and
 release, and the last column says how many of each area's rows are
-references (rows whose "How Gunmetal does it better" cell begins with the
+references (rows whose "How Bytestream does it better" cell begins with the
 word See followed by a feature ID or a quoted section name, such as
 `See "Deliberately not doing"`; cells that begin "Seeded", "Seeds",
 "Seerr" or "See episodes" are not references).
@@ -496,7 +496,7 @@ References that ship with their owning rows: ACC-078 (see ADM-110), ACC-127 (see
 - ADM-116: Admin alerts with free destinations
 - ADM-119: Structured logs with rotation
 - ADM-122: Sign-in failure lines for fail2ban
-- ADM-123: `gunmetal doctor`
+- ADM-123: `bytestream doctor`
 - ADM-128: Health endpoints for containers
 - ADM-129: Network activity page
 - ADM-142: Security summary on the admin home
@@ -628,7 +628,7 @@ good, the entry says so.
    (LIB-028, LIB-029, ADM-059; R1, with LIB-179 and ADM-141 in R1.3).
    Pain: the "Plex
    Dance"; Jellyfin 10.11 lost watched state on file replacement (#15001);
-   PlexDBRepair exists because databases hold irreplaceable data. Gunmetal
+   PlexDBRepair exists because databases hold irreplaceable data. Bytestream
    keys everything to content identity, keeps user data in the user log,
    and rebuilds its cache instead of repairing it. Depends on ADR 3.
 8. **Tiny daily backups and upgrades that can be undone** (ADM-065,
@@ -641,7 +641,7 @@ good, the entry says so.
    and MUS-010, in R1.1). Pain: Plex has refused multiple
    artists since 2015 (520 votes, plus 866 for robust tags), and Jellyfin
    regressed in 10.11. Navidrome is already good here, so this beats
-   Navidrome only together with Gunmetal's own player.
+   Navidrome only together with Bytestream's own player.
 10. **Smart playlists and home rows from one free rule language** (MUS-143,
     MUS-144, DIS-119 to DIS-121; R1.3). Pain: Jellyfin has no smart
     playlists (588 votes) and Navidrome makes people write JSON. Plexamp's
@@ -690,7 +690,7 @@ Every **No** row in the maps is listed here once, grouped by the reason.
   to watch" (DIS-176), streaming content mixed into the library or radio
   (LIB-124, MUS-178), bundled guides, channels or playlists (LIV-049,
   LIV-174), and suggestions inserted into a person's own playlists (DIS-182,
-  MUS-130). Gunmetal plays what the household owns.
+  MUS-130). Bytestream plays what the household owns.
 - **Writing into media folders.** Writing tags, NFO files or artwork
   (LIB-133, MUS-048), a renamer (LIB-085), downloading trailers into media
   folders (LIB-162), baking overlays into posters (LIB-147, INT-143),
@@ -924,7 +924,7 @@ owner decisions, applied as the baseline recommends.
     other media types. Do not start R3 until the remuxer and sandbox are
     stable. Bringing audiobooks forward would need an ADR.
 24. **An interim answer for podcasts** (later media 16). *Recommendation:*
-    document running Audiobookshelf beside Gunmetal until the podcast plugin
+    document running Audiobookshelf beside Bytestream until the podcast plugin
     exists; OpenSubsonic podcast endpoints come later.
 25. **Release signing keys** (admin 12). *Recommendation:* an offline root
     key held by at least two maintainers, short-lived online signing keys,

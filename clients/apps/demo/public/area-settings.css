@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Gunmetal — Settings (SUR-073) area styles.
+   Bytestream — Settings (SUR-073) area styles.
    Loads after shell.css and refines its settings chrome; every rule here is
    prefixed with #token-shell so it outranks the legacy rules it replaces.
    Tokens only (--gm-*); no external assets of any kind — SEC-API-044.

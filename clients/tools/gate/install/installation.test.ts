@@ -30,7 +30,7 @@ function refusal(rule: string, path: string, message: string): unknown {
 }
 // Runs `change` on a private copy of the workspace and returns what the check then reports.
 async function changed(change: (directory: string, root: string) => Promise<void>): Promise<unknown> {
-  const root = await mkdtemp(join(tmpdir(), 'gunmetal-install-policy-'));
+  const root = await mkdtemp(join(tmpdir(), 'bytestream-install-policy-'));
   try {
     const directory = await workspace(root);
     await change(directory, root);
@@ -79,7 +79,7 @@ test('actual workspace check observes pinned runtimes, live pnpm age and all man
 
 // Verifies: SEC-SUP-011, SEC-SUP-033. Only the verified native manager runs; PATH is never searched for one.
 test('a decoy pnpm first on PATH is never executed by a successful workspace check', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-decoy-pnpm-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-decoy-pnpm-'));
   try {
     const { env, script, marker } = await decoy(directory, 'pnpm');
     assert.deepEqual(check(client, env), passed);
@@ -93,10 +93,10 @@ test('a decoy pnpm first on PATH is never executed by a successful workspace che
 
 // Verifies: SEC-SUP-011. The manager refusal reaches the result as itself, and nothing falls back to PATH.
 test('without a native manager root the workspace check reports that refusal and never runs a pnpm from PATH', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-decoy-pnpm-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-decoy-pnpm-'));
   try {
     const { env, marker } = await decoy(directory, 'pnpm');
-    const { GUNMETAL_NATIVE_PNPM_ROOT: _root, ...withoutRoot } = env;
+    const { BYTESTREAM_NATIVE_PNPM_ROOT: _root, ...withoutRoot } = env;
     assert.deepEqual(check(client, withoutRoot), refusal('SEC-SUP-011', 'runtime.pnpm', 'native pnpm root is required'));
     await assert.rejects(stat(marker), { code: 'ENOENT' });
   } finally { await rm(directory, { recursive: true, force: true }); }

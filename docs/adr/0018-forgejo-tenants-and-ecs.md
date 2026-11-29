@@ -6,7 +6,7 @@ Status: accepted, through the owner's direction on 2026-10-06
 
 ## Context
 
-[Record 16](0016-forgejo-source-of-truth.md) put Gunmetal on the Premier
+[Record 16](0016-forgejo-source-of-truth.md) put Bytestream on the Premier
 Studio Forgejo at `https://git.taild1bbf.ts.net`. Until this record the
 forge had one organisation, `PremierStudio`, and the only planned AWS
 home for burst Actions runners was `palam-cicd` (account
@@ -21,7 +21,7 @@ personal repos into a client org.
 ## Decisions
 
 1. **Four tenants on the one Forgejo, never mixed.**
-   - `PremierStudio` — Premier Studio team repositories (Gunmetal lives
+   - `PremierStudio` — Premier Studio team repositories (Bytestream lives
      here).
    - `Palam` — Palam repositories only. Created 2026-10-06, limited
      visibility (signed-in users).
@@ -45,12 +45,12 @@ personal repos into a client org.
    `PremierStudio` and `Palam`; user-scoped for personal accounts if they
    need more than the Unraid floor).
 
-4. **Gunmetal's `runs-on` line does not change.** Every Gunmetal job
-   still uses `[self-hosted, gunmetal-mutants]`
+4. **Bytestream's `runs-on` line does not change.** Every Bytestream job
+   still uses `[self-hosted, bytestream-mutants]`
    ([record 17](0017-all-actions-on-own-runners.md)). The Unraid runner
    already carries that label. Premier ECS, when added, must advertise
    the same label. Palam and personal workflows choose their own labels
-   and must not pin `gunmetal-mutants` unless they intend to share that
+   and must not pin `bytestream-mutants` unless they intend to share that
    pool.
 
 ## Consequences
@@ -58,5 +58,5 @@ personal repos into a client org.
 A Palam repository is created under `https://git.taild1bbf.ts.net/Palam`,
 not under `PremierStudio`. A personal repository stays under the person's
 user. IaC for Premier runners does not land in `palam-cicd` and is not a
-new Gunmetal crate. This record does not stand the ECS services up; it
+new Bytestream crate. This record does not stand the ECS services up; it
 names where they are allowed to live.

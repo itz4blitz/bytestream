@@ -9,7 +9,7 @@ Record numbers 3 to 10 are reserved by the build plan for records its wave
 ## Context
 
 GPUI is the GPU-accelerated Rust UI framework behind the Zed editor. The
-owner asked whether Gunmetal should build its interface on it, or on a
+owner asked whether Bytestream should build its interface on it, or on a
 component library built for it (Ely-GPUI-Components).
 
 As of October 2026:
@@ -31,7 +31,7 @@ As of October 2026:
 
 ## Decision
 
-Gunmetal does not use GPUI or Ely-GPUI-Components for its apps. The shared
+Bytestream does not use GPUI or Ely-GPUI-Components for its apps. The shared
 React Native interface (record 1, decision 8) stays.
 
 ## When to revisit

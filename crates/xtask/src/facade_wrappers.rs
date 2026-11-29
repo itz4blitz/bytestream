@@ -14,7 +14,7 @@
 //! to those two rules, and this check keeps the exception from growing
 //! through the facade's own files. It reads text and parses nothing: the
 //! facade's manifest, [`MANIFEST`], and every `.rs` file beneath
-//! `crates/gunmetal-wasm`. It holds them to four rules.
+//! `crates/bytestream-wasm`. It holds them to four rules.
 //!
 //! **The macro is the reviewed one.** [`MACRO`] must be, to the character,
 //! the text of [`EXPORT`]. That macro writes one function behind the `wasm32`
@@ -81,10 +81,10 @@ use crate::native_code::uses_unsafe;
 use crate::tree::{Tree, is_rust};
 
 /// The facade source that holds the macro, from the repository root.
-pub const MACRO: &str = "crates/gunmetal-wasm/src/export.rs";
+pub const MACRO: &str = "crates/bytestream-wasm/src/export.rs";
 
 /// The facade's manifest, from the repository root.
-pub const MANIFEST: &str = "crates/gunmetal-wasm/Cargo.toml";
+pub const MANIFEST: &str = "crates/bytestream-wasm/Cargo.toml";
 
 /// The whole text of [`MACRO`].
 const EXPORT: &str = r#"//! The one piece of this crate that is compiled only for the browser: the
@@ -287,7 +287,7 @@ mod tests {
     use crate::tree::memory::Memory;
 
     /// A facade source that is not the macro's.
-    const LINKS: &str = "crates/gunmetal-wasm/src/links.rs";
+    const LINKS: &str = "crates/bytestream-wasm/src/links.rs";
 
     /// The gate, as the macro writes it.
     const GATE: &str = r#"#[cfg(target_arch = "wasm32")]"#;
@@ -402,20 +402,20 @@ mod tests {
     fn reads() {}
 }
 "#;
-        let manifest = "[package]\nname = \"gunmetal-wasm\"\n\n[lib]\n\
+        let manifest = "[package]\nname = \"bytestream-wasm\"\n\n[lib]\n\
                         crate-type = [\"cdylib\", \"rlib\"]\n\n[dependencies]\n\
-                        gunmetal-core = { path = \"../gunmetal-core\", version = \"0.0.0\" }\n\
+                        bytestream-core = { path = \"../bytestream-core\", version = \"0.0.0\" }\n\
                         wasm-bindgen.workspace = true\n";
         let tree = Memory::default()
             .with(MANIFEST, manifest)
             .with(MACRO, EXPORT)
             .with(LINKS, links)
             .with(
-                "crates/gunmetal-wasm/src/lib.rs",
+                "crates/bytestream-wasm/src/lib.rs",
                 "mod export;\npub mod links;\n",
             )
             .with(
-                "crates/gunmetal-wasm/tests/rules.rs",
+                "crates/bytestream-wasm/tests/rules.rs",
                 "const MANIFEST: &str = include_str!(\"../Cargo.toml\");\n\
                  #[test]\nfn rules() {}\n",
             );
@@ -538,22 +538,22 @@ macro_rules! browser {
         // `wasm-bindgen` in code.
         assert_eq!(found_in(EXPORT), [condition(45), named("wasm_bindgen")]);
         let elsewhere = Memory::default()
-            .with("crates/gunmetal-wasm/src/nested/export.rs", GATE)
-            .with("crates/gunmetal-wasm/tests/export.rs", GATE)
-            .with("crates/gunmetal-wasm/src/export.rs.rs", GATE);
+            .with("crates/bytestream-wasm/src/nested/export.rs", GATE)
+            .with("crates/bytestream-wasm/tests/export.rs", GATE)
+            .with("crates/bytestream-wasm/src/export.rs.rs", GATE);
         assert_eq!(
             check(&elsewhere),
             [
                 Finding::Condition {
-                    path: "crates/gunmetal-wasm/src/export.rs.rs".to_owned(),
+                    path: "crates/bytestream-wasm/src/export.rs.rs".to_owned(),
                     line: 1,
                 },
                 Finding::Condition {
-                    path: "crates/gunmetal-wasm/src/nested/export.rs".to_owned(),
+                    path: "crates/bytestream-wasm/src/nested/export.rs".to_owned(),
                     line: 1,
                 },
                 Finding::Condition {
-                    path: "crates/gunmetal-wasm/tests/export.rs".to_owned(),
+                    path: "crates/bytestream-wasm/tests/export.rs".to_owned(),
                     line: 1,
                 },
             ]
@@ -571,16 +571,16 @@ macro_rules! browser {
         let table = "[target.wasm32-unknown-unknown.dependencies]\ngated = \"1\"\n";
         let tree = Memory::default()
             .with(MANIFEST, table)
-            .with("crates/gunmetal-wasm/nested/Cargo.toml", table)
-            .with("crates/gunmetal-wasm-extra/Cargo.toml", table)
-            .with("crates/gunmetal-wasm/src/notes.md", hidden)
-            .with("crates/gunmetal-wasm/src/gated.inc", hidden)
-            .with("crates/gunmetal-wasm/types/links.d.ts", hidden)
-            .with("crates/gunmetal-wasm-extra/src/lib.rs", hidden)
-            .with("crates/gunmetal-wasm-extra/src/export.rs", hidden)
-            .with("crates/gunmetal-core/src/lib.rs", hidden)
-            .with("crates/gunmetal-wasm/src/nested/deep.rs", hidden)
-            .with("crates/gunmetal-wasm/tests/rules.rs", hidden);
+            .with("crates/bytestream-wasm/nested/Cargo.toml", table)
+            .with("crates/bytestream-wasm-extra/Cargo.toml", table)
+            .with("crates/bytestream-wasm/src/notes.md", hidden)
+            .with("crates/bytestream-wasm/src/gated.inc", hidden)
+            .with("crates/bytestream-wasm/types/links.d.ts", hidden)
+            .with("crates/bytestream-wasm-extra/src/lib.rs", hidden)
+            .with("crates/bytestream-wasm-extra/src/export.rs", hidden)
+            .with("crates/bytestream-core/src/lib.rs", hidden)
+            .with("crates/bytestream-wasm/src/nested/deep.rs", hidden)
+            .with("crates/bytestream-wasm/tests/rules.rs", hidden);
         let read = |path: &str| {
             [
                 Finding::Condition {
@@ -598,8 +598,8 @@ macro_rules! browser {
             ]
         };
         let mut expected = vec![target(1)];
-        expected.extend(read("crates/gunmetal-wasm/src/nested/deep.rs"));
-        expected.extend(read("crates/gunmetal-wasm/tests/rules.rs"));
+        expected.extend(read("crates/bytestream-wasm/src/nested/deep.rs"));
+        expected.extend(read("crates/bytestream-wasm/tests/rules.rs"));
         assert_eq!(check(&tree), expected);
     }
 
@@ -698,10 +698,10 @@ macro_rules! browser {
     fn a_manifest_line_that_holds_target_fails() {
         let manifest = [
             "[package]",
-            "name = \"gunmetal-wasm\"",
+            "name = \"bytestream-wasm\"",
             "",
             "[dependencies]",
-            "gunmetal-core = { path = \"../gunmetal-core\", version = \"0.0.0\" }",
+            "bytestream-core = { path = \"../bytestream-core\", version = \"0.0.0\" }",
             // Lines 6 to 11: a table for one target, written every way.
             "[target.'cfg(target_arch = \"wasm32\")'.dependencies]",
             "[target.wasm32-unknown-unknown.dependencies]",
@@ -729,7 +729,7 @@ macro_rules! browser {
         let tree = Memory::default()
             .with(
                 MANIFEST,
-                "[package]\nname = \"gunmetal-wasm\"\n\n[target.wasm32-unknown-unknown.dependencies]\n",
+                "[package]\nname = \"bytestream-wasm\"\n\n[target.wasm32-unknown-unknown.dependencies]\n",
             )
             .with(
                 LINKS,
@@ -742,10 +742,10 @@ macro_rules! browser {
         assert_eq!(
             printed,
             [
-                r#"Target { path: "crates/gunmetal-wasm/Cargo.toml", line: 4 }"#,
-                r#"Names { path: "crates/gunmetal-wasm/src/links.rs", name: "include" }"#,
-                r#"Names { path: "crates/gunmetal-wasm/src/links.rs", name: "path" }"#,
-                r#"Names { path: "crates/gunmetal-wasm/src/links.rs", name: "wasm_bindgen" }"#,
+                r#"Target { path: "crates/bytestream-wasm/Cargo.toml", line: 4 }"#,
+                r#"Names { path: "crates/bytestream-wasm/src/links.rs", name: "include" }"#,
+                r#"Names { path: "crates/bytestream-wasm/src/links.rs", name: "path" }"#,
+                r#"Names { path: "crates/bytestream-wasm/src/links.rs", name: "wasm_bindgen" }"#,
             ]
         );
     }

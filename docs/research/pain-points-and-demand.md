@@ -56,7 +56,7 @@ given in Notes). Vote counts are as of 2026-10-02.
 | Local accounts with no vendor account | Users sign in to your server, not to a company's cloud | No: every user needs a plex.tv account | Yes | Yes; Emby Connect is optional (unverified) | Jellyfin and Navidrome: fully local | Plex request for a built-in local auth server: 372 votes, open since 2015 |
 | Sign-in survives a vendor outage | Playback at home keeps working when the vendor's cloud is down | Partial: a LAN allow-list setting exists (unverified); plex.tv and watch.plex.tv were down for about two hours on 2026-07-14 | Yes | Yes (unverified) | Jellyfin | The outage thread notes the status page lagged reality |
 | Two-factor authentication | A second factor at login | Yes, for plex.tv accounts (1,653-vote request, implemented) | No: planned, 1,103 votes, filed 2019 | Requested: 459 replies; current state (unverified) | Plex | Jellyfin's sixth most-wanted item |
-| Passkeys (WebAuthn) | Phishing-resistant sign-in with no password | No (unverified); small request exists | No: request filed 2026-09-23, 5 votes | No (unverified) | None of the three | Low vote counts reflect low awareness rather than low value; ADR 0001 already commits Gunmetal to passkeys |
+| Passkeys (WebAuthn) | Phishing-resistant sign-in with no password | No (unverified); small request exists | No: request filed 2026-09-23, 5 votes | No (unverified) | None of the three | Low vote counts reflect low awareness rather than low value; ADR 0001 already commits Bytestream to passkeys |
 | OIDC / SSO with your own identity provider | Log in through Authelia, authentik, Pocket ID and similar | No | Plugin (third-party SSO plugin); planned natively, 1,191 votes. Native apps lag, per Hacker News users | Requested; topic title says development started (216 replies) (unverified) | Navidrome, partially, via a trusted reverse-proxy header | selfh.st 2025: Authelia 390, Pocket ID 310, authentik 268 respondents |
 | LDAP | Use an existing household or company directory | No | Plugin | Plugin (unverified) | Jellyfin (official plugin) | Navidrome's most +1'd issue is LDAP (122 +1, open) |
 | Pair a TV with a short code | Sign in on a TV without typing a password | Yes (plex.tv/link) | Yes (Quick Connect); QR code version planned, 225 votes | Yes (unverified) | Plex | |
@@ -64,7 +64,7 @@ given in Notes). Vote counts are as of 2026-10-02.
 | Every media and API endpoint authenticated | Nobody can pull your files or user list without logging in | Partial: CVE-2025-69414 and CVE-2025-69416 let tokens be escalated or harvested | Partial: issue #5415 listed unauthenticated streams, subtitles, images and WebSockets; #13991 (GetUser fully unauthenticated) still open | (unverified) | None demonstrably | Navidrome fixed a run of authorisation bugs (IDOR) in 2026 |
 | Scoped API keys | Give a script or tool only the access it needs | No (unverified) | No: issue #13992 open, 23 +1 | No (unverified) | None | Navidrome 0.64 scopes its new Jellyfin-API tokens, but they never expire |
 | Login rate limiting | Password guessing gets throttled | (unverified) | (unverified) | (unverified) | Navidrome, since 0.64.1 (2026-09-21) | Navidrome's Subsonic login was unthrottled until then (CVSS 7.4) |
-| Secrets kept out of URLs | Tokens do not leak into proxy and browser logs | Partial: tokens commonly travel as URL parameters (unverified) | Partial: `api_key` URL parameter flagged in #5415 | (unverified) | None | Gunmetal plans short-lived signed stream URLs instead |
+| Secrets kept out of URLs | Tokens do not leak into proxy and browser logs | Partial: tokens commonly travel as URL parameters (unverified) | Partial: `api_key` URL parameter flagged in #5415 | (unverified) | None | Bytestream plans short-lived signed stream URLs instead |
 | Clear security advisories | You know what to patch and why | Partial: forum posts; some CVEs surfaced through the press first (heise, Jan 2026) | Yes: GitHub advisories; 12.0 closed several path traversals | (unverified) | Navidrome: per-release advisory lists with CVSS scores | |
 | Sandboxed transcoder | A hostile file cannot take over the server through FFmpeg | No (unverified) | No: FFmpeg runs as the server user (unverified) | No (unverified) | None known | Core of ADR 0001 decision 3 |
 
@@ -98,8 +98,8 @@ given in Notes). Vote counts are as of 2026-10-02.
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Direct play of the original file | Full quality, near-zero server CPU | Yes, client-dependent; the new Apple TV app's player hangs on pause for some users (Sept 2026) | Yes, client-dependent; the mpv-based desktop app is strongest | Yes, client-dependent | mpv-based players (Plex HTPC, Jellyfin Desktop) (unverified as a ranking) | This is Gunmetal's core bet |
-| Remux when only the container is the problem | Lossless and cheap | Yes ("Direct Stream") | Yes | Yes | All three are comparable | Gunmetal plans to do this in-process in Rust, not by launching FFmpeg |
+| Direct play of the original file | Full quality, near-zero server CPU | Yes, client-dependent; the new Apple TV app's player hangs on pause for some users (Sept 2026) | Yes, client-dependent; the mpv-based desktop app is strongest | Yes, client-dependent | mpv-based players (Plex HTPC, Jellyfin Desktop) (unverified as a ranking) | This is Bytestream's core bet |
+| Remux when only the container is the problem | Lossless and cheap | Yes ("Direct Stream") | Yes | Yes | All three are comparable | Bytestream plans to do this in-process in Rust, not by launching FFmpeg |
 | HEVC as a transcode target | Smaller remote streams at equal quality | Experimental since 2025-01-21; 491-vote request | Yes (unverified) | Requested: 505 replies; state (unverified) | Jellyfin (unverified) | |
 | Pre-transcoded "optimised versions" | Ready-made phone or remote copies | Yes ("Optimize") | No: 979 votes; maintainers declined in Nov 2025 | Yes ("Content Conversion", Paid) | Plex | |
 | Turn transcoding off | Fail rather than burn CPU | Partial (unverified) | Yes: per-user permission | Requested: 165 replies | Jellyfin | Plex "Disable 4K transcoding": 249 votes |
@@ -112,7 +112,7 @@ given in Notes). Vote counts are as of 2026-10-02.
 | Custom skip-back and skip-forward lengths | | Partial: 453-vote request | Yes in the web client (unverified) | (unverified) | Jellyfin (unverified) | |
 | "Ends at" clock | Know when the film finishes | Partial: 192-vote request | Yes; an option to hide it was requested in 2026 | (unverified) | Jellyfin | |
 | "Are you still watching?" | Stops autoplay running all night | (unverified) | Requested: 111 votes (2025) | (unverified) | Streaming apps | |
-| Dialog boost and loudness levelling for films | Hear whispers without being deafened by explosions | Yes (Paid) since 2026-09-15, but it transcodes the audio | No: "volume above 100%" requested (124 votes) | (unverified) | Plex | Plex's own request had 170 votes; Gunmetal could do this on the client with no server work |
+| Dialog boost and loudness levelling for films | Hear whispers without being deafened by explosions | Yes (Paid) since 2026-09-15, but it transcodes the audio | No: "volume above 100%" requested (124 votes) | (unverified) | Plex | Plex's own request had 170 votes; Bytestream could do this on the client with no server work |
 | Correct audio format labels (Atmos, DTS:X) | Trust what the info panel says | Partial: 701-vote request | Partial | Requested: 219 replies | None clearly | |
 | "Stats for nerds" | See codec, bitrate and why it transcoded | Partial | Partial: Android TV request, 219 votes | (unverified) | None clearly | |
 
@@ -136,7 +136,7 @@ given in Notes). Vote counts are as of 2026-10-02.
 | Remove from Continue Watching | Clear abandoned shows without marking them watched | Yes | No: planned, 1,725 votes (second most wanted) | Requested: "Forget a series in Next Up" (166 replies); state (unverified) | Plex | |
 | Watchlist | Save things to watch later | Yes | No: planned, 1,294 votes | Requested: 79 replies (unverified current) | Plex | |
 | Watch history | See what you watched and when | Yes | No: planned, 830 votes | (unverified) | Plex, plus Tautulli for admins | |
-| Watch state survives file replace or rename | Upgrading a file does not reset progress | Yes (unverified) | Broke in 10.11.0 (#15001, 61 +1, closed) | (unverified) | Plex (unverified) | Gunmetal's append-only watch log targets this directly |
+| Watch state survives file replace or rename | Upgrading a file does not reset progress | Yes (unverified) | Broke in 10.11.0 (#15001, 61 +1, closed) | (unverified) | Plex (unverified) | Bytestream's append-only watch log targets this directly |
 | One combined Next Up / Continue Watching row | | Yes | Requested: 203 votes | (unverified) | Plex | |
 | "Recently Added" opens the series, not the latest episode | | Yes (unverified) | Requested: 126 votes (2026); web bug #8496 (2026) | (unverified) | Plex (unverified) | |
 | Spoiler protection | Blur thumbnails and synopses of unwatched episodes | Requested: 118 votes (sports) | Requested: 118 votes | (unverified) | None | |
@@ -199,7 +199,7 @@ given in Notes). Vote counts are as of 2026-10-02.
 | Offline video downloads | | Yes, reworked June 2026; Plex Pass needed (unverified) | Partial: Android downloads the full original only; 1,820 and 817 votes | Yes (Paid) | Plex | The single most-voted Jellyfin request |
 | Download a smaller transcoded copy | Fit a season on a phone | Yes (unverified whether Paid) | Planned: 518 votes | Yes (Paid) | Plex | |
 | Download a whole season or batch | | Yes | Started: 219 votes | (unverified) | Plex | |
-| Browse the library with no connection | Instant UI on a plane or in a dead zone | No (unverified) | No | No | Streaming apps; Plexamp 4.50 now caches library data, per a user report | README commits Gunmetal to a synced library |
+| Browse the library with no connection | Instant UI on a plane or in a dead zone | No (unverified) | No | No | Streaming apps; Plexamp 4.50 now caches library data, per a user report | README commits Bytestream to a synced library |
 
 ### Privacy and vendor dependence
 
@@ -539,7 +539,7 @@ lost when media was replaced or renamed (#15001, 61 +1)
 - Paywalls make this worse: hardware transcoding needs Plex Pass on Plex and
   Premiere on Emby.
 
-The data supports Gunmetal's thesis. Much transcoding is caused by client
+The data supports Bytestream's thesis. Much transcoding is caused by client
 defaults, subtitle burn-in and container mismatches, not by clients that
 cannot decode the video. How much is an open question (see below).
 
@@ -821,7 +821,7 @@ for. Nobody covers them all.
 | 2026-09 | Navidrome | Multiple security advisories, including CVSS 7.4 brute force | GitHub releases |
 | 2026-09 | Jellyfin | 12.0 released, well received | Jellyfin blog, HN |
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea is tied to a pain point above and to the architecture records. "What
 must be true" says what has to hold technically for the claim to stand.
@@ -943,7 +943,7 @@ must be true" says what has to hold technically for the claim to stand.
     see nothing else. This is after v1, but the capability model should allow
     it from the start.
 
-12. **Honest benchmarks.** Answers theme 7 and Gunmetal's own credibility.
+12. **Honest benchmarks.** Answers theme 7 and Bytestream's own credibility.
     The README already commits to publishing scan-time numbers against
     Jellyfin either way. Add time to first frame, idle memory, library-browse
     latency at 100,000 tracks, and remote connection success.
@@ -973,26 +973,26 @@ must be true" says what has to hold technically for the claim to stand.
   recoverable passwords (unverified detail; OpenSubsonic has added
   alternatives, unverified). The Jellyfin API's design is the subject of
   #5415. Shipping either adapter risks inheriting the security problems
-  Gunmetal is meant to fix.
+  Bytestream is meant to fix.
 - **Being "the secure one" draws attention.** Navidrome's 2026 advisories came
-  after researchers took a closer look. Gunmetal needs an advisory process,
+  after researchers took a closer look. Bytestream needs an advisory process,
   fuzzing of the parsers and response capacity before it markets security.
 - **"Rebuildable cache" can quietly become false.** If user edits, playlists
   or settings end up only in SQLite, the cache is no longer rebuildable and
   the migration story collapses.
 - **Third-party metadata is fragile.** A TMDB format change broke Jellyfin
   images in 2026; Lidarr's metadata server outage (reported, unverified
-  duration) stranded music users. Gunmetal must degrade gracefully when
+  duration) stranded music users. Bytestream must degrade gracefully when
   providers change or vanish.
 - **Key-person risk and velocity.** Jellyfin's leader burned out and
-  Plexamp's author left Plex. Gunmetal's strict test-first gate (100%
+  Plexamp's author left Plex. Bytestream's strict test-first gate (100%
   coverage, zero surviving mutants) protects quality but slows features
   against a demand list in the thousands of votes. The plan has to choose
   carefully.
 - **Perception and platform policy.** Self-hosted media is sometimes treated
   as piracy tooling (YouTube's 2025 takedown of a LibreELEC video; Google Safe
   Browsing flagging Jellyfin instances). App-store review and safe-browsing
-  flags could hit Gunmetal's clients and default domains (unverified as a
+  flags could hit Bytestream's clients and default domains (unverified as a
   current risk).
 - **Incumbents are moving.** Jellyfin 12.0 was well received and fixed much of
   10.11; Plex is shipping monthly and has walked back some redesign choices;

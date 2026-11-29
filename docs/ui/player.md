@@ -2,7 +2,7 @@
 
 Status: draft for review, written 2026-10-02.
 
-This document specifies the player, which is the part of Gunmetal people
+This document specifies the player, which is the part of Bytestream people
 touch most. For music it covers the persistent now-playing bar, the
 full-screen player, the queue, lyrics, the sound path as the listener sees
 it, handing playback to another device and controlling it from there, the
@@ -126,7 +126,7 @@ and the states right, because every later client inherits them.
 ## What we take from the best players, and what we do differently
 
 The rivals are good at a great deal. This table records what each does
-well according to the research, what Gunmetal adopts, and where it
+well according to the research, what Bytestream adopts, and where it
 deliberately departs.
 
 | Product | Where it is genuinely good | What we take | What we do differently |
@@ -668,7 +668,7 @@ The quality badge (MUS-099) says exactly what the decision engine decided:
 
 **R1 and R1.1: one queue, and continue on this device.** The queue and
 its position are in every device's synced copy (MUS-122), so opening
-Gunmetal on another browser shows the queue paused at the saved position,
+Bytestream on another browser shows the queue paused at the saved position,
 and pressing Play starts this device from there. From R1.1 the bar also
 offers to continue where the person left off (CLI-103). The last Play
 wins, as the bar section describes, so the first device pauses on its next
@@ -680,7 +680,7 @@ and the full player opens one sheet:
 | Section | Contents | IDs |
 |---|---|---|
 | This device | Its name, and on native clients (and the desktop shell, Later) the output picker (speakers, headphones, a DAC), kept per device | CLI-067, MUS-200 |
-| Your Gunmetal players | Every player signed in to this profile, with what it is playing, its volume and whether it is reachable; unreachable ones are greyed with "last seen" | CLI-101, CLI-102 |
+| Your Bytestream players | Every player signed in to this profile, with what it is playing, its volume and whether it is reachable; unreachable ones are greyed with "last seen" | CLI-101, CLI-102 |
 | Cast | Chromecast and Google TV receivers on the network | CLI-106, MUS-203 |
 | In use | Household devices this profile may use that another profile is using now, greyed, not selectable, and labelled only "In use": no profile name, no title. Other people's own players never appear; controlling another person's player needs their grant and is Later | ACC-047, SEC-PRV-022, SEC-API-068 |
 
@@ -751,7 +751,7 @@ picture-in-picture window (VID-134).
 | Browser media controls | R1 | The Media Session API supplies title, artist, album and artwork, and handles play, pause, stop, previous track, next track, seek to, seek backward and seek forward. Position comes from the audio clock and is pushed on every play, pause, seek, rate change and queue edit, so the lock screen does not drift as Navidrome's does. iPhone background limits are stated plainly in the installed web app (R1.1, CLI-003). The player runs only over HTTPS or on loopback (SEC-NET-001), so there is no plain-HTTP case; the earlier draft allowed for one. On sign-out or revocation the metadata is cleared with the rest of the account's data (SEC-CLI-009). | CLI-070, MUS-073, CLI-150, SEC-NET-001 |
 | Background audio and lock screen on phones | R2 | The native module's notification and lock-screen controls: previous, play or pause, next, and love as a custom action. Bluetooth displays get title and artist. When playback stops the notification goes; the system's media resumption card, which keeps the last item after playback ends, is published only if the profile opted in (SEC-CLI-061). | CLI-069, MUS-074, SEC-CLI-061 |
 | Interruptions | R2 | A call pauses and resumes after; a navigation prompt lowers the music; unplugging headphones pauses; resume fades in, reusing the fades that ship on the web in R1.1 (MUS-072). | CLI-071, MUS-075 |
-| Desktop media panels | Later | MPRIS on Linux, Windows media controls and macOS Now Playing, answering only while Gunmetal is the active player. Gunmetal never launches itself on a play key or a headphone connection unless the person asks for that. Later with the desktop shell (SEC-TM-074, SEC-CLI-069). | CLI-063, MUS-081, CLI-068 |
+| Desktop media panels | Later | MPRIS on Linux, Windows media controls and macOS Now Playing, answering only while Bytestream is the active player. Bytestream never launches itself on a play key or a headphone connection unless the person asks for that. Later with the desktop shell (SEC-TM-074, SEC-CLI-069). | CLI-063, MUS-081, CLI-068 |
 | Global hotkeys | Later | Optional system-wide shortcuts mapped to the same action list. Later with the desktop shell. | CLI-064 |
 | Watch | R2 | Pause and skip through the system's own now-playing app. | CLI-127 |
 | Android Auto | R2 | The platform draws media apps from a browse tree, not the app's own screens. The car's now-playing screen shows shuffle, repeat and the queue. The browse tree is returned only to callers on an allow-list verified by package signature (system UI, Android Auto, named wearables); any other app gets an empty root (SEC-CLI-055). | CLI-116, CLI-122, MUS-219, SEC-CLI-055 |
@@ -1027,7 +1027,7 @@ from the picture is Later (VID-113).
   time before the end when there is no marker (VID-123). It shows the next
   episode's artwork and title, unless spoiler-free play is on (VID-128),
   with "Play now" focused and "Keep watching" beside it. "Keep watching"
-  matters for mid-credits and post-credits scenes, which Gunmetal cannot
+  matters for mid-credits and post-credits scenes, which Bytestream cannot
   detect until VID-113 (Later).
 - The next file's first segments are fetched during the credits, so there
   is no spinner between episodes (VID-124).
