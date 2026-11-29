@@ -375,7 +375,7 @@ fn refused() -> TestResponse {
         401,
         &[
             ("cache-control", "no-store"),
-            ("content-length", "136"),
+            ("content-length", "138"),
             (
                 "content-security-policy",
                 "default-src 'none'; frame-ancestors 'none'; sandbox",
@@ -396,7 +396,7 @@ fn internal() -> TestResponse {
         500,
         &[
             ("cache-control", "no-store"),
-            ("content-length", "167"),
+            ("content-length", "169"),
             (
                 "content-security-policy",
                 "default-src 'none'; frame-ancestors 'none'; sandbox",
@@ -416,7 +416,7 @@ fn not_found() -> TestResponse {
         404,
         &[
             ("cache-control", "no-store"),
-            ("content-length", "192"),
+            ("content-length", "194"),
             (
                 "content-security-policy",
                 "default-src 'none'; frame-ancestors 'none'; sandbox",

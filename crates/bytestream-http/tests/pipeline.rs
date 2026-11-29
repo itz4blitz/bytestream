@@ -941,7 +941,7 @@ fn turns_a_panic_into_the_generic_500_and_rolls_back() {
     let internal = |request: u8| {
         TestResponse {
         status: 500,
-        headers: headers(167, &[("content-type", "application/problem+json")]),
+        headers: headers(169, &[("content-type", "application/problem+json")]),
         body: format!(
             r#"{{"type":"urn:bytestream:problem:internal_error","title":"Something went wrong on the server. Try again later.","status":500,"request":"0000000000000000000000000000000{request}"}}"#
         )
@@ -954,7 +954,7 @@ fn turns_a_panic_into_the_generic_500_and_rolls_back() {
             status: 500,
             headers: vec![
                 ("cache-control".to_owned(), "no-store".to_owned()),
-                ("content-length".to_owned(), "167".to_owned()),
+                ("content-length".to_owned(), "169".to_owned()),
                 (
                     "content-security-policy".to_owned(),
                     "default-src 'none'; frame-ancestors 'none'; sandbox".to_owned()
@@ -1204,15 +1204,15 @@ fn sends_the_golden_headers_and_no_cors_or_server_header() {
         [
             (200, golden("28", &[("content-type", "application/json")])),
             (204, golden("0", &[])),
-            (405, golden("152", &[problem_type, ("allow", "GET")])),
-            (400, golden("156", &[problem_type])),
-            (404, golden("192", &[problem_type])),
-            (400, golden("208", &[problem_type])),
-            (421, golden("153", &[problem_type])),
-            (415, golden("173", &[problem_type])),
-            (413, golden("141", &[problem_type])),
-            (500, golden("167", &[problem_type])),
-            (503, golden("187", &[problem_type])),
+            (405, golden("154", &[problem_type, ("allow", "GET")])),
+            (400, golden("158", &[problem_type])),
+            (404, golden("194", &[problem_type])),
+            (400, golden("210", &[problem_type])),
+            (421, golden("155", &[problem_type])),
+            (415, golden("175", &[problem_type])),
+            (413, golden("143", &[problem_type])),
+            (500, golden("169", &[problem_type])),
+            (503, golden("189", &[problem_type])),
         ]
     );
 }
