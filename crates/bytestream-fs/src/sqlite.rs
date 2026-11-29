@@ -478,8 +478,9 @@ pub fn open_db(root: &DataRoot, db: &DbFile, pragmas: Pragmas) -> Result<Db, DbE
     // existing file is left as it is; any other failure to create it makes
     // the open below fail, since SQLite is not allowed to create the file.
     let _ = root.create_new(db.path());
-    let db = connect(root, db, READ_WRITE)?;
-    db.execute_batch(COMMON)
+    let mut db = connect(root, db, READ_WRITE)?;
+    let ready = db
+        .execute_batch(COMMON)
         .and_then(|()| db.execute_batch(pragmas.synchronous.statement()))
         .and_then(|()| db.execute_batch(query_only_statement(pragmas.query_only)))
         .and_then(|()| {
@@ -488,8 +489,9 @@ pub fn open_db(root: &DataRoot, db: &DbFile, pragmas: Pragmas) -> Result<Db, DbE
                 .map_err(driver_error)
         })
         .and_then(|()| db.query(&READ_BACK))
-        .and_then(|found| check(pragmas.expected(), found))
-        .and_then(|()| lock_down(&db.conn).map_err(driver_error))
+        .and_then(|found| check(pragmas.expected(), found));
+    ready
+        .and_then(|()| lock_down(&mut db.conn).map_err(driver_error))
         .map(|()| db)
 }
 
@@ -521,8 +523,8 @@ const fn query_only_statement(on: bool) -> &'static str {
 /// Returns a [`DbError`] when SQLite cannot open the file, a setting did
 /// not take, or the file fails the quick check.
 pub fn open_untrusted(root: &DataRoot, db: &DbFile) -> Result<Db, DbError> {
-    let db = connect(root, db, READ_ONLY)?;
-    UNTRUSTED_CONFIG
+    let mut db = connect(root, db, READ_ONLY)?;
+    let ready = UNTRUSTED_CONFIG
         .iter()
         .map(|&(config, on)| {
             db.conn
@@ -541,8 +543,9 @@ pub fn open_untrusted(root: &DataRoot, db: &DbFile) -> Result<Db, DbError> {
                 })
             })
         })
-        .and_then(|found| check(untrusted_expected(), found))
-        .and_then(|()| lock_down(&db.conn).map_err(driver_error))
+        .and_then(|found| check(untrusted_expected(), found));
+    let locked = ready.and_then(|()| lock_down(&mut db.conn).map_err(driver_error));
+    locked
         .and_then(|()| db.query(&QUICK_CHECK))
         .and_then(|report| passes_quick_check(&report))
         .map(|()| db)
@@ -624,7 +627,7 @@ fn authorize(context: AuthContext<'_>) -> Authorization {
 /// then on it refuses to prepare a statement [`authorize`] denies, which
 /// fails with `SQLITE_AUTH`, and it can attach no database at all, which
 /// also stops `VACUUM`, since SQLite runs that through an attached copy.
-fn lock_down(conn: &Connection) -> rusqlite::Result<()> {
+fn lock_down(conn: &mut Connection) -> rusqlite::Result<()> {
     conn.set_limit(Limit::SQLITE_LIMIT_ATTACHED, 0)
         .and_then(|_| conn.authorizer(Some(authorize)))
 }
@@ -780,8 +783,8 @@ mod tests {
     /// Verifies: SEC-MED-033
     #[test]
     fn allows_no_attached_database_even_without_the_authorizer() {
-        let conn = Connection::open_in_memory().expect("open");
-        lock_down(&conn).expect("lock down");
+        let mut conn = Connection::open_in_memory().expect("open");
+        lock_down(&mut conn).expect("lock down");
         assert_eq!(conn.limit(Limit::SQLITE_LIMIT_ATTACHED), Ok(0));
         // Take the authorizer away to show the limit holds on its own.
         conn.authorizer(None::<fn(AuthContext<'_>) -> Authorization>)
