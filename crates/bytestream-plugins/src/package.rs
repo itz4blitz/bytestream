@@ -285,20 +285,20 @@ mod tests {
     use proptest::prelude::*;
 
     /// Hand-built component: magic, component version `0d 00 01 00`, one
-    /// custom section. `bytestream-manifest` is 17 bytes, so the name length
-    /// is `0x11` and the payload (length, name, `id=1`) is 22 bytes.
+    /// custom section. `bytestream-manifest` is 19 bytes, so the name length
+    /// is `0x13` and the payload (length, name, `id=1`) is 24 bytes.
     const MINIMAL: &[u8] = &[
-        0x00, 0x61, 0x73, 0x6d, 0x0d, 0x00, 0x01, 0x00, 0x00, 0x16, 0x11, b'g', b'u', b'n', b'm',
-        b'e', b't', b'a', b'l', b'-', b'm', b'a', b'n', b'i', b'f', b'e', b's', b't', b'i', b'd',
-        b'=', b'1',
+        0x00, 0x61, 0x73, 0x6d, 0x0d, 0x00, 0x01, 0x00, 0x00, 0x18, 0x13, b'b', b'y', b't', b'e',
+        b's', b't', b'r', b'e', b'a', b'm', b'-', b'm', b'a', b'n', b'i', b'f', b'e', b's', b't',
+        b'i', b'd', b'=', b'1',
     ];
 
     /// SHA-256 of [`MINIMAL`], from `hashlib.sha256` before this assertion
     /// was written. Not computed by the code under test.
     const MINIMAL_SHA256: [u8; 32] = [
-        0x0e, 0xcb, 0x7d, 0xc9, 0x1b, 0x86, 0xb3, 0xd1, 0xc0, 0x27, 0x2f, 0x8c, 0xcc, 0xf1, 0x6d,
-        0x8e, 0xb2, 0x0f, 0xf3, 0x7f, 0x88, 0xb1, 0xf8, 0x66, 0x85, 0x27, 0x15, 0xba, 0xb2, 0x0b,
-        0x44, 0xb6,
+        0xc9, 0xcd, 0xef, 0x6b, 0x8a, 0x06, 0xae, 0x20, 0xaf, 0x06, 0x9c, 0xc7, 0x07, 0xe1, 0xdf,
+        0x01, 0x48, 0x13, 0xd4, 0xb5, 0x7c, 0xda, 0xb1, 0x96, 0x0e, 0x7a, 0x56, 0xac, 0x5a, 0xf5,
+        0x09, 0xd3,
     ];
 
     /// SHA-256 of `b"plugin"`, from `hashlib.sha256`.
@@ -344,7 +344,7 @@ mod tests {
 
     fn manifest_payload(manifest: &[u8]) -> Vec<u8> {
         let mut payload = Vec::new();
-        push_leb(&mut payload, 17);
+        push_leb(&mut payload, 19);
         payload.extend_from_slice(b"bytestream-manifest");
         payload.extend_from_slice(manifest);
         payload
@@ -401,11 +401,11 @@ mod tests {
     /// Verifies: SEC-EXT-034
     #[test]
     fn a_hand_built_component_yields_its_manifest() {
-        assert_eq!(MINIMAL.len(), 32);
-        assert_eq!(MINIMAL[9], 22);
-        assert_eq!(MINIMAL[10], 17);
-        assert_eq!(&MINIMAL[11..28], b"bytestream-manifest");
-        assert_eq!(&MINIMAL[28..], b"id=1");
+        assert_eq!(MINIMAL.len(), 34);
+        assert_eq!(MINIMAL[9], 24);
+        assert_eq!(MINIMAL[10], 19);
+        assert_eq!(&MINIMAL[11..30], b"bytestream-manifest");
+        assert_eq!(&MINIMAL[30..], b"id=1");
         assert_eq!(open(MINIMAL), Ok(Component { manifest: "id=1" }));
         assert_eq!(
             open(&component(b"id=1\n")),

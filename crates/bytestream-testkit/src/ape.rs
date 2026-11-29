@@ -184,24 +184,24 @@ mod tests {
     fn writes_the_layout_the_specification_gives() {
         let tag = Ape::new().text("Title", "Bytestream").build();
         let expected = [
-            // Header: preamble, version 2000, size 54, one item, flags
+            // Header: preamble, version 2000, size 56, one item, flags
             // "has a header" and "is the header", reserved.
             &b"APETAGEX"[..],
             &[0xD0, 0x07, 0x00, 0x00],
-            &[0x36, 0x00, 0x00, 0x00],
+            &[0x38, 0x00, 0x00, 0x00],
             &[0x01, 0x00, 0x00, 0x00],
             &[0x00, 0x00, 0x00, 0xA0],
             &[0; 8],
-            // Item: value length 8, flags 0 (UTF-8 text), key, terminator,
+            // Item: value length 10, flags 0 (UTF-8 text), key, terminator,
             // value.
-            &[0x08, 0x00, 0x00, 0x00],
+            &[0x0A, 0x00, 0x00, 0x00],
             &[0x00, 0x00, 0x00, 0x00],
             b"Title\0",
             b"Bytestream",
             // Footer: as the header, flagged only "has a header".
             b"APETAGEX",
             &[0xD0, 0x07, 0x00, 0x00],
-            &[0x36, 0x00, 0x00, 0x00],
+            &[0x38, 0x00, 0x00, 0x00],
             &[0x01, 0x00, 0x00, 0x00],
             &[0x00, 0x00, 0x00, 0x80],
             &[0; 8],

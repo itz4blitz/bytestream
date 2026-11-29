@@ -20,7 +20,7 @@ use bytestream_secrets::root::{Root, SecretsError};
 use bytestream_testkit::tempdir::TempDir;
 
 /// The canary root secret: 32 bytes no real secret will ever equal.
-const CANARY: [u8; 32] = *b"bytestream-canary-root-secret-0001";
+const CANARY: [u8; 32] = *b"bytestream-canary-root-secret-01";
 
 /// RFC 4648's base32 alphabet.
 const RFC4648: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";

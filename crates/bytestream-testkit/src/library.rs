@@ -902,10 +902,10 @@ mod tests {
     }
 
     /// The comment block of [`sample`]: the vendor string, ten comments,
-    /// each behind its little-endian length. 180 octets.
+    /// each behind its little-endian length. 182 octets.
     fn sample_comments() -> Vec<u8> {
         cat(&[
-            b"\x10\x00\x00\x00bytestream-testkit",
+            b"\x12\x00\x00\x00bytestream-testkit",
             b"\x0A\x00\x00\x00",
             b"\x09\x00\x00\x00TITLE=One",
             b"\x0A\x00\x00\x00ARTIST=Two",
@@ -1158,8 +1158,8 @@ mod tests {
             sample(Format::Flac).encode(),
             cat(&[
                 &stream_info(),
-                // The last block: a Vorbis comment of 180 octets.
-                b"\x84\x00\x00\xB4",
+                // The last block: a Vorbis comment of 182 octets.
+                b"\x84\x00\x00\xB6",
                 &sample_comments(),
                 FLAC_FRAME,
             ])
@@ -1188,7 +1188,7 @@ mod tests {
                 // no gain, mapping family 0.
                 b"OpusHead\x01\x02\x38\x01\x80\xBB\x00\x00\x00\x00\x00",
                 b"OggS\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
-                b"\x01\x00\x00\x00\x01\x00\x00\x00\xF8\x96\x3D\xE1\x01\xBC",
+                b"\x01\x00\x00\x00\x01\x00\x00\x00\xA0\x85\x7B\x6B\x01\xBE",
                 b"OpusTags",
                 &sample_comments(),
                 // The stream ends at 312 + 960 = 1,272 samples.
@@ -1210,9 +1210,9 @@ mod tests {
                 // bits per second, blocks of 2^8 and 2^11, the framing bit.
                 b"\x01vorbis\x00\x00\x00\x00\x02\x44\xAC\x00\x00",
                 b"\x00\x00\x00\x00\x80\xB5\x01\x00\x00\x00\x00\x00\xB8\x01",
-                // Two packets: the comments (188 octets) and the setup (7).
+                // Two packets: the comments (190 octets) and the setup (7).
                 b"OggS\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00",
-                b"\x01\x00\x00\x00\x01\x00\x00\x00\xB1\x6A\x65\x20\x02\xBC\x07",
+                b"\x01\x00\x00\x00\x01\x00\x00\x00\x58\x1B\x60\xA0\x02\xBE\x07",
                 b"\x03vorbis",
                 &sample_comments(),
                 b"\x01",
@@ -1327,7 +1327,7 @@ mod tests {
             ..sample(Format::Flac)
         };
         let comments = track.comments();
-        assert_eq!(&comments[163..], b"\x0D\x00\x00\x00COMPILATION=0");
+        assert_eq!(&comments[165..], b"\x0D\x00\x00\x00COMPILATION=0");
         let id3 = track.id3();
         assert_eq!(&id3[112..], b"TCMP\x00\x00\x00\x02\x00\x00\x030");
         let items = track.items();
@@ -1620,8 +1620,8 @@ mod tests {
             files["Hollow Echo 1/001 Cobalt Daybreak 1/101 Brass Garden.flac"],
             cat(&[
                 &stream_info(),
-                b"\x84\x00\x00\xDC",
-                b"\x10\x00\x00\x00bytestream-testkit",
+                b"\x84\x00\x00\xDE",
+                b"\x12\x00\x00\x00bytestream-testkit",
                 b"\x0A\x00\x00\x00",
                 b"\x12\x00\x00\x00TITLE=Brass Garden",
                 b"\x14\x00\x00\x00ARTIST=Hollow Echo 1",
@@ -1689,8 +1689,8 @@ mod tests {
             files["Odd Tags/Oddities/102 Slashed.flac"],
             cat(&[
                 &stream_info(),
-                b"\x84\x00\x00\x98",
-                b"\x10\x00\x00\x00bytestream-testkit",
+                b"\x84\x00\x00\x9A",
+                b"\x12\x00\x00\x00bytestream-testkit",
                 b"\x07\x00\x00\x00",
                 b"\x0D\x00\x00\x00title=Slashed",
                 b"\x0F\x00\x00\x00artist=Odd Tags",
