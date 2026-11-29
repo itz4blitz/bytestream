@@ -26,7 +26,7 @@ concurrency:
 jobs:
   # Every step of scripts/gate.sh except mutation testing.
   checks:
-    runs-on: [self-hosted, gunmetal-mutants]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
@@ -66,7 +66,7 @@ jobs:
   # SEC-MED-004: the core's tests, property tests included, on a target where
   # usize is 32 bits wide, so a length that only fits in 64 bits is caught.
   core-32-bit:
-    runs-on: [self-hosted, gunmetal-mutants]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
@@ -91,12 +91,12 @@ jobs:
             apt-get update
             apt-get install --yes --no-install-recommends gcc-multilib
           fi
-      - run: cargo test --locked -p gunmetal-core --target i686-unknown-linux-gnu
+      - run: cargo test --locked -p bytestream-core --target i686-unknown-linux-gnu
 
   # SEC-SUP-020: proves the gate refuses a manifest that Cargo.lock does not
   # match, by adding a crate without updating the lock file.
   locked-self-test:
-    runs-on: [self-hosted, gunmetal-mutants]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
@@ -130,7 +130,7 @@ jobs:
   # The gate's switches refuse a value they cannot read and any combination,
   # before anything runs, so no mistyped job passes by testing nothing.
   gate-switches-self-test:
-    runs-on: [self-hosted, gunmetal-mutants]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -169,7 +169,7 @@ jobs:
   gate:
     if: ${{ always() }}
     needs: [checks, core-32-bit, locked-self-test, gate-switches-self-test]
-    runs-on: [self-hosted, gunmetal-mutants]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
     steps:

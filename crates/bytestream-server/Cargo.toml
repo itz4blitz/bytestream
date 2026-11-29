@@ -1,0 +1,32 @@
+[package]
+name = "bytestream-server"
+description = "The Bytestream server: the bytestream binary, its command line, configuration, logger and application state"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[[bin]]
+name = "bytestream"
+path = "src/main.rs"
+
+[dependencies]
+axum.workspace = true
+bytestream-core = { path = "../bytestream-core", version = "0.0.0" }
+bytestream-durable = { path = "../bytestream-durable", version = "0.0.0" }
+bytestream-fs = { path = "../bytestream-fs", version = "0.0.0" }
+bytestream-http = { path = "../bytestream-http", version = "0.0.0" }
+bytestream-secrets = { path = "../bytestream-secrets", version = "0.0.0" }
+rustix = { workspace = true, features = ["process", "std", "thread"] }
+toml = { workspace = true, features = ["parse"] }
+
+[dev-dependencies]
+axum.workspace = true
+bytestream-secrets = { path = "../bytestream-secrets", version = "0.0.0" }
+bytestream-testkit.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

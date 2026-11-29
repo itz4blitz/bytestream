@@ -27,7 +27,7 @@ transcoding, metadata, library modelling, live TV guides, sign-in design and
 remote-access transport. They appear below only where they change what a
 client can do.
 
-Gunmetal's constraints come from the README and the two architecture records:
+Bytestream's constraints come from the README and the two architecture records:
 one React Native UI codebase with native player modules (libmpv) per platform,
 a Rust core shared by server and clients, the library synced to the device,
 an append-only watch log, no central account, remote access over iroh,
@@ -48,9 +48,9 @@ from a source. Vote counts are from the source on the date above.
 | iPhone and iPad app | Browse and play on iOS and iPadOS | Yes, same rewrite as Android | Official "Jellyfin for iOS" (web-UI based, unverified for the current build) plus Swiftfin (native SwiftUI, 1.6.1 in Aug 2026), Streamyfin, Finamp, Jellify | Yes. Premiere or unlock for full playback | Infuse for video playback quality (paid Pro for some formats); Swiftfin as the free native option | |
 | Android TV and Google TV | Ten-foot app on Android-based TVs and boxes | Yes. Redesign in beta; top navigation rolled back to a left menu in Aug 2026 | Official app 0.19.x (0.19.10 in Aug 2026); third-party Wholphin, Moonfin, Streamyfin (sideloaded) | Yes. Free-tier limits apply (detail unverified) | No single winner; Jellyfin users have the most choice | |
 | Fire TV on Fire OS | Ten-foot app on Android-based Fire TV | Yes. Redesign shipped 1 Apr 2026 with music but without photos | Android TV app through the Amazon Appstore | Yes | Plex for polish (contested by users) | |
-| Fire TV on Vega OS | Amazon's newer non-Android Fire TV OS | (unverified) | Prototype client (May 2026) | (unverified) | None yet | Vega apps are built with a React Native variant, which matches Gunmetal's client stack |
+| Fire TV on Vega OS | Amazon's newer non-Android Fire TV OS | (unverified) | Prototype client (May 2026) | (unverified) | None yet | Vega apps are built with a React Native variant, which matches Bytestream's client stack |
 | Apple TV | Ten-foot app on tvOS | Yes. Redesign in TestFlight preview; accessibility regression reported in Sept 2026 | Swiftfin for tvOS reached the App Store on 16 Jul 2026 (request #612, 463 votes); Streamyfin tvOS since Jun 2026; Moonfin; Neptune in TestFlight | Yes. Full playback free | Infuse: mature, broad format support, works with Plex, Emby and Jellyfin | Infuse puts Dolby Vision and Atmos passthrough behind Pro |
-| Roku | Ten-foot app on Roku | Yes. Redesign in preview | Official app 3.1.9 (speed control, subtitle styling) | Yes. Full playback free | Plex (longest-standing, unverified as best) | Gunmetal plans to reach Roku through its Jellyfin adapter |
+| Roku | Ten-foot app on Roku | Yes. Redesign in preview | Official app 3.1.9 (speed control, subtitle styling) | Yes. Full playback free | Plex (longest-standing, unverified as best) | Bytestream plans to reach Roku through its Jellyfin adapter |
 | Samsung Tizen TVs | Native TV app | Yes | Official app in the Samsung store for Tizen 6 and newer since May 2026, model-dependent; Tizen 5 must sideload | Yes | Plex and Emby (longer store presence) | Jellyfin request #335 (253 votes) took years |
 | LG webOS TVs | Native TV app | Yes | Official app in the LG store (#42, 229 votes, completed); better Dolby Vision in MKV on webOS 25+ in 12.0 | Yes | Tie | |
 | Hisense VIDAA TVs | Native TV app | Listed on Plex's devices page | None (#1615, 453 votes, open) | (unverified) | Plex | |
@@ -76,12 +76,12 @@ from a source. Vote counts are from the source on the date above.
 | Stable primary navigation | The menu stays where muscle memory expects it | Moved the menu to the top in the TV redesign, then restored the left menu in Aug 2026 after months of complaints | Left-side navigation on Android TV (unverified) | (unverified) | None stands out; Plex's episode shows the cost of moving it | |
 | Pinned favourite libraries | Jump straight to a library from home | Yes, added to the redesign in Aug 2026 | Home sections are configurable (unverified detail); "New or Improved Home Screen Sections" #1986 has 169 votes | (unverified) | Plex | |
 | Predictable D-pad focus | Focus lands where expected, never gets lost | Plex's Aug 2026 update lists fixes for "focus issues" | (unverified) | (unverified) | Infuse on Apple TV (unverified, reputation only) | Focus bugs are the most common ten-foot complaint across apps (unverified as a measured claim) |
-| TV sign-in without typing a password | Pair the TV from a phone | Code-based linking (unverified detail) | Quick Connect code; QR version #2642 (225 votes, planned); Android TV issue #5745 proposed QR, persistent Quick Connect and passkeys (closed Aug 2026, outcome unverified) | (unverified) | Jellyfin Quick Connect works without a vendor account | Gunmetal's passkey and device-key plan fits this well |
+| TV sign-in without typing a password | Pair the TV from a phone | Code-based linking (unverified detail) | Quick Connect code; QR version #2642 (225 votes, planned); Android TV issue #5745 proposed QR, persistent Quick Connect and passkeys (closed Aug 2026, outcome unverified) | (unverified) | Jellyfin Quick Connect works without a vendor account | Bytestream's passkey and device-key plan fits this well |
 | Voice search on TV | Search by speaking into the remote | (unverified) | Native voice search in Android TV 0.19 that does not depend on the keyboard's microphone | (unverified) | Jellyfin Android TV | |
 | "Are you still watching?" | Stops autoplay marking a whole series watched overnight | (unverified) | Android TV 0.19 (by time or episode count) and web 12.0; Streamyfin also | (unverified) | Jellyfin | |
 | Skip intro and credits | One press to skip | Yes (Plex Pass requirement unverified) | Media Segments API used by Android TV, Findroid, Streamyfin, Kodi | Premiere feature | Jellyfin (free, many clients) | |
 | Refresh-rate and resolution matching | Film plays at its native frame rate, no judder | Plex HTPC switches refresh rate; other Plex TV apps (unverified) | Android TV app has it, with a known side effect forcing PCM audio (#4067, 13 reactions); Wholphin switches rate and resolution | (unverified) | Plex HTPC and Wholphin by documentation; Apple TV relies on the OS "match content" setting (unverified) | |
-| Accurate HDR and Dolby Vision detection | Direct play instead of a needless transcode | (unverified) | Improved in Android TV 0.19; HDR issue #49 open since 2019 with 127 comments; #5316 incomplete capabilities prevent direct play (11 reactions) | (unverified) | Infuse (Dolby Vision profiles 5 and 8 with Pro) | Capability reporting is where Gunmetal's own player helps most |
+| Accurate HDR and Dolby Vision detection | Direct play instead of a needless transcode | (unverified) | Improved in Android TV 0.19; HDR issue #49 open since 2019 with 127 comments; #5316 incomplete capabilities prevent direct play (11 reactions) | (unverified) | Infuse (Dolby Vision profiles 5 and 8 with Pro) | Capability reporting is where Bytestream's own player helps most |
 | Lossless audio passthrough | TrueHD, DTS-HD and Atmos reach the receiver untouched | (unverified) | Shield passthrough issue #281 open since 2020 with 50 comments | (unverified) | Infuse (Atmos via E-AC3 passthrough with Pro); Moonfin claims passthrough on Android TV | |
 | Remote rewind and fast-forward buttons | Dedicated remote keys work | (unverified) | Added in 12.0 | (unverified) | Jellyfin | |
 | Game controller navigation | Use a gamepad as a remote | Plex HTPC advertises controller support | Improved in 12.0 | (unverified) | Plex HTPC | |
@@ -139,7 +139,7 @@ from a source. Vote counts are from the source on the date above.
 | DLNA server | Old TVs and receivers browse the library | (unverified) | Moved out of core into a separate DLNA plugin (version unverified) | (unverified) | (unverified) | An unauthenticated LAN protocol; a security trade-off |
 | Control UPnP and Sonos renderers | Use the phone as a remote for speakers | Sonos integration listed | No official | (unverified) | Symfonium: Chromecast with transcoding, UPnP with gapless, Sonos groups, Kodi, Plex players | |
 | Remote-control another client | Drive the TV app from the phone | Cast to Plex players (unverified in new apps) | Web remote control of sessions; Swiftfin 1.5 added session commands | (unverified) | Jellyfin (any session can be controlled) | |
-| Queue handoff between devices | Move what is playing from phone to speaker or TV | (unverified) | No (unverified) | (unverified) | None confirmed | An explicit Gunmetal goal in record 2 |
+| Queue handoff between devices | Move what is playing from phone to speaker or TV | (unverified) | No (unverified) | (unverified) | None confirmed | An explicit Bytestream goal in record 2 |
 | Watch together | Synchronised viewing with friends | Watch Together removed in 2025 | SyncPlay; invite link requested (#971, 267 votes); watch with multiple accounts (#389, 164 votes) | (unverified) | Jellyfin SyncPlay; Plezy adds Watch Together for Plex | |
 | LAN-direct casting URLs | Cast devices fetch from the server over the LAN, not the internet | (unverified) | Requested (#993, 5 votes) | (unverified) | Symfonium (proxy mode when renderers cannot reach the server) | |
 | Cast controls in the notification | Stop casting from the shade | (unverified) | Disconnect button requested (#258, 10 votes) | (unverified) | (unverified) | |
@@ -158,7 +158,7 @@ from a source. Vote counts are from the source on the date above.
 | Pre-transcoded versions | Ready-made mobile versions on the server | Optimised versions (unverified current status) | Pre-transcoding (#570, 979 votes, open) | Folder Sync creates alternate versions | Emby | |
 | Downloads grouped by show | Find downloaded episodes easily | New app shows one long ungrouped list (Dec 2025 complaint) | (unverified) | Offline view drills down by category and title | Emby | |
 | Offline browsing | The app is usable with no server | Downloads view (unverified detail) | Partial on Android | Separate Downloads view when offline; users call it inconsistent with the online UI | Infuse Library Mode caches metadata locally for offline browsing | |
-| Offline watch-state sync | Progress made offline reaches the server later | (unverified) | Streamyfin syncs downloads with the server (0.30.2) | (unverified) | Streamyfin | Gunmetal's append-only watch log fits this |
+| Offline watch-state sync | Progress made offline reaches the server later | (unverified) | Streamyfin syncs downloads with the server (0.30.2) | (unverified) | Streamyfin | Bytestream's append-only watch log fits this |
 | Background downloads | Downloads continue with the app closed | (unverified) | Streamyfin background download module (0.28, rebuilt 0.47.1); Jellyfin Android 2.7.x | Background sync required (per Emby's docs) | Infuse: background downloads on iOS 26+ and a Live Activity for progress | |
 | Skip segments and trickplay in downloads | Offline playback keeps skip-intro and previews | (unverified) | Streamyfin (0.30.2); Findroid stores images locally | (unverified) | Streamyfin | |
 | Bulk download management | Multi-select delete, progress percentages | No bulk delete (forum complaint) | Android 2.7.0 multi-select delete; iOS requests for percentage (#3955) and multi-select (#3957) | (unverified) | Jellyfin Android | |
@@ -407,7 +407,7 @@ The relevant rivals here are the three best-known native Jellyfin video clients.
     Jellyfin 12 removed legacy endpoints so very old clients stop working.
     https://jellyfin.org/posts/jellyfin-release-12.0/
 
-Where rivals are already good, and Gunmetal should not pretend otherwise:
+Where rivals are already good, and Bytestream should not pretend otherwise:
 Infuse is the reference video player on Apple devices (format coverage,
 VoiceOver, background downloads, Live Activities). Plexamp is an excellent
 music player with free CarPlay and Android Auto and, since September 2026, a
@@ -418,7 +418,7 @@ sync). Jellyfin's breadth of platforms, free downloads and open feature board
 are real strengths, and its official Android 2.7.0 release in August 2026
 narrowed several gaps.
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain point it answers and what would have to be true
 technically. All are consistent with records 1 and 2.
@@ -478,10 +478,10 @@ technically. All are consistent with records 1 and 2.
    phone. Technically: react-native-tvos supports Apple TV and Android TV with
    focus guides and remote-event hooks; the focus tests need a harness that
    can run on both. Refresh-rate and resolution matching and accurate HDR
-   capability reporting come from Gunmetal owning the player (libmpv plus OS
+   capability reporting come from Bytestream owning the player (libmpv plus OS
    display-mode APIs), which is exactly where Jellyfin Android TV struggles.
 8. **One casting story with handoff as the default.** (Pain points 2, 10.)
-   Gunmetal-to-Gunmetal handoff of the queue (record 2) is the primary path;
+   Bytestream-to-Bytestream handoff of the queue (record 2) is the primary path;
    Chromecast and AirPlay are secondary targets. Technically: a cast receiver
    app that accepts the remuxed fMP4 or HLS output, signed URLs that the
    receiver can refresh, LAN-direct URLs when sender and receiver share a
@@ -501,7 +501,7 @@ technically. All are consistent with records 1 and 2.
     not target watches). The server's cheap Opus or AAC transcodes suit small
     storage; Apple's guidance starts watch streams at 64 kbps. Until then,
     the OpenSubsonic adapter (record 2) lets Symfonium's Wear OS app work
-    against Gunmetal, which is a cheap early answer.
+    against Bytestream, which is a cheap early answer.
 11. **Accessibility as a gate, not a backlog.** (Pain point 15.) Treat an
     inaccessible control as a failing test, as a Jellyfin maintainer argued
     when moving the screen-reader request to a bug. Technically: every
@@ -528,7 +528,7 @@ technically. All are consistent with records 1 and 2.
     upstream changes such as Jellyfin 12's endpoint removals.
 14. **Several servers and settings sync built in.** (Pain points 18, 19.)
     Moonfin needs two server plugins to sync settings across devices.
-    Gunmetal can sync per-user client settings as ordinary library data, and
+    Bytestream can sync per-user client settings as ordinary library data, and
     let one client hold keys for several servers, since there is no central
     account to aggregate them.
 15. **Admin-visible downloads and remote revocation.** (Emby is best here.)
@@ -538,11 +538,11 @@ technically. All are consistent with records 1 and 2.
 
 ## Risks and hard parts
 
-- **App store distribution and the licence.** Gunmetal is AGPL-3.0 with no
+- **App store distribution and the licence.** Bytestream is AGPL-3.0 with no
   contributor licence agreement. The FSF has argued that Apple's App Store
   terms conflict with the GPL, and Apple removed a GPL app rather than change
   them (2010). Swiftfin is MPL-2.0 and Jellify is MIT, so they avoid this. If
-  Gunmetal wants iOS and tvOS store builds, an explicit additional permission
+  Bytestream wants iOS and tvOS store builds, an explicit additional permission
   for app-store distribution likely has to be added before outside
   contributions arrive, because without a CLA every contributor would have to
   agree later. This is a legal question and needs proper advice
@@ -568,7 +568,7 @@ technically. All are consistent with records 1 and 2.
   play without asking the server, so a stolen phone keeps its downloads until
   the grant expires. The expiry and revocation policy must be explicit.
 - **Transcoded downloads versus the low-hardware goal.** Video transcodes are
-  exactly the cost Gunmetal wants to avoid. They must stay optional, sandboxed,
+  exactly the cost Bytestream wants to avoid. They must stay optional, sandboxed,
   scheduled and cached, and the default should be original or remux.
 - **Casting with signed, short-lived URLs and iroh.** Cast receivers fetch
   URLs themselves and cannot join an iroh connection. Remote casting needs a
@@ -577,7 +577,7 @@ technically. All are consistent with records 1 and 2.
 - **Accessibility over a video surface.** libmpv draws into a native view
   with no accessibility tree, so every control must be a real UI element on
   top, including on TV where focus and screen readers interact.
-- **Adapter drift.** The Jellyfin and OpenSubsonic adapters are how Gunmetal
+- **Adapter drift.** The Jellyfin and OpenSubsonic adapters are how Bytestream
   reaches Roku, Wear OS (via Symfonium) and existing apps early. Jellyfin 12
   shows that upstream APIs change and break older clients.
 - **Scope.** The rivals each cover a subset: Plexamp and Symfonium do music,
@@ -597,10 +597,10 @@ technically. All are consistent with records 1 and 2.
 4. Does the first video release offer transcoded downloads at all, or only
    original and remux?
 5. Is DLNA ever offered, and if so as a plugin with what grant?
-6. Should Gunmetal write its own Chromecast receiver or rely on the default
+6. Should Bytestream write its own Chromecast receiver or rely on the default
    receiver with remuxed output?
 7. How is remote casting handled when the server is only reachable over iroh?
-8. Are watch apps a Gunmetal deliverable, or is the OpenSubsonic adapter plus
+8. Are watch apps a Bytestream deliverable, or is the OpenSubsonic adapter plus
    Symfonium enough for the first year?
 9. What accessibility standard is the gate: WCAG 2.2 AA for the web build,
    plus a written VoiceOver and TalkBack test script for native?

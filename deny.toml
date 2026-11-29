@@ -6,7 +6,7 @@
 
 [graph]
 # Check the graph as it is built, with default features, for every target
-# Gunmetal ships or tests: the R1 servers (Linux on x86-64 and ARM64,
+# Bytestream ships or tests: the R1 servers (Linux on x86-64 and ARM64,
 # decision D-09), the 32-bit job that runs the core's tests (SEC-MED-004) and
 # the web client's WebAssembly build (WP-088). Add a target here before
 # building for it.
@@ -193,7 +193,7 @@ deny = [
     { crate = "aws-lc-rs", reason = "cryptography outside the two crypto modules; only rustls may use it (SEC-STD-018, SEC-STD-019)" },
 
     # SEC-EXT-001, SEC-API-076: only the egress crate may construct an HTTP client. When
-    # that crate exists (for example `gunmetal-egress`), add it as the only
+    # that crate exists (for example `bytestream-egress`), add it as the only
     # wrapper of the one client it uses, so no other crate can pull one in.
     { crate = "reqwest", reason = "HTTP client outside the egress crate (SEC-EXT-001, SEC-API-076)" },
     { crate = "ureq", reason = "HTTP client outside the egress crate (SEC-EXT-001, SEC-API-076)" },
@@ -361,7 +361,7 @@ include-archives = true
 # sets cfg flags. wasm-bindgen asks rustversion for the compiler's version,
 # reads the target's architecture, system and features from cargo's
 # environment, and sets cfg flags (and one linker argument on Emscripten,
-# which is not a Gunmetal target). wasm-bindgen-shared hashes two of its own
+# which is not a Bytestream target). wasm-bindgen-shared hashes two of its own
 # source files into an environment variable and runs `git rev-parse HEAD`,
 # putting the revision in its version text when that succeeds. That is the
 # one script here that starts a program other than rustc. None of the three

@@ -34,7 +34,7 @@ owner's confirmation.
 
 ## Decisions
 
-1. **The core stays one crate.** `gunmetal-core` does no I/O, has no
+1. **The core stays one crate.** `bytestream-core` does no I/O, has no
    `unsafe` and never panics on any input. Formats live under
    `src/formats/`, tag mapping under `src/tags/`, the music model under
    `src/music/`, and every other subsystem in a module of its own. The
@@ -46,37 +46,37 @@ owner's confirmation.
 
    | Crate | Kind | Holds | Why separate |
    |---|---|---|---|
-   | `gunmetal-core` | library, pure | Parsers, tag mapping, the music model, the queue, rules, search, gain and loudness arithmetic, the decision engine, the player state, tokens, the authorisation policy, user-event merge rules, log framing, the wire codec, the audio packager (record 4), protocol types | Record 1: one core for the server, the web client (WASM) and, from R2, the native apps |
-   | `gunmetal-fuzz` | library, dev-only (exists) | One plain-function fuzz harness per parse entry point, replayed by stable `cargo test` over `fuzz/seeds/`; the nightly project in `fuzz/` calls the same functions | Harnesses callable from stable tests (SEC-MED-027, SEC-MED-028), kept out of the shipped crates |
-   | `gunmetal-testkit` | library, dev-only | Builders for synthetic media, independent checksums, temporary directories, a manual clock, the synthetic library generator | Shared test oracles; `publish = false`, used only as a dev-dependency, under the gate like any crate |
-   | `gunmetal-store` | library, I/O | The rebuildable SQLite cache: the single writer, schema registration, the change log, the catalogue tables | One writer in one place (ADM-080) |
-   | `gunmetal-durable` | library, I/O | The identity store, the user log segments, the audit log, the derived-data store | Durable state has its own rules (fsync, migrations, never discarded), set by record 3 |
-   | `gunmetal-secrets` | library, I/O | The root secret, key derivation and rotation, `Secret<T>`, the vault, the one CSPRNG function, public-ID minting, and the crypto module | `Secret::expose` and every cryptographic crate but SHA-256 stay inside it |
-   | `gunmetal-fs` | library, I/O | The data-root handle, library-root handles, the open rules, symlink policy, walking, fingerprints, watching, and the one SQLite connection opener | Path-based `std::fs` and `rusqlite::Connection` opens are banned everywhere else (SEC-MED-033, SEC-HIS-016) |
-   | `gunmetal-worker` | library, I/O | The sandbox launcher, the IPC framing, the Linux sandbox, the worker pools and quarantine, the jobs (probe, artwork, hashing, packaging, loudness, imports, playlist files) | The only place a process starts (SEC-MED-063); the image decoder and any audio decoder link only here |
-   | `gunmetal-http` | library | The route table type, the request pipeline, security headers, body limits, the problem renderer | The route table is the single source for the allow-list, role-matrix and header tests and the API reference |
-   | `gunmetal-egress` | library, I/O | The only outbound HTTP client, with its egress gate and its record of connections | Makes the ban on every other outbound client enforceable (SEC-EXT-001, SEC-API-076) |
-   | `gunmetal-names` | library and a service binary | The project's per-server name service: label codec, DNS answers, registration rules | A project service, not part of the shipped server. Not in R1: it waits for the name service (D-07) |
-   | `gunmetal-server` | library and the `gunmetal` binary | Application state, every route handler, the jobs, the command line | The composition root; each feature package owns one module directory in it |
-   | `gunmetal-wasm` | library, `cdylib` | A thin `wasm-bindgen` facade over the core for the web client | Keeps WASM bindings, and any `unsafe` they need, out of the core |
+   | `bytestream-core` | library, pure | Parsers, tag mapping, the music model, the queue, rules, search, gain and loudness arithmetic, the decision engine, the player state, tokens, the authorisation policy, user-event merge rules, log framing, the wire codec, the audio packager (record 4), protocol types | Record 1: one core for the server, the web client (WASM) and, from R2, the native apps |
+   | `bytestream-fuzz` | library, dev-only (exists) | One plain-function fuzz harness per parse entry point, replayed by stable `cargo test` over `fuzz/seeds/`; the nightly project in `fuzz/` calls the same functions | Harnesses callable from stable tests (SEC-MED-027, SEC-MED-028), kept out of the shipped crates |
+   | `bytestream-testkit` | library, dev-only | Builders for synthetic media, independent checksums, temporary directories, a manual clock, the synthetic library generator | Shared test oracles; `publish = false`, used only as a dev-dependency, under the gate like any crate |
+   | `bytestream-store` | library, I/O | The rebuildable SQLite cache: the single writer, schema registration, the change log, the catalogue tables | One writer in one place (ADM-080) |
+   | `bytestream-durable` | library, I/O | The identity store, the user log segments, the audit log, the derived-data store | Durable state has its own rules (fsync, migrations, never discarded), set by record 3 |
+   | `bytestream-secrets` | library, I/O | The root secret, key derivation and rotation, `Secret<T>`, the vault, the one CSPRNG function, public-ID minting, and the crypto module | `Secret::expose` and every cryptographic crate but SHA-256 stay inside it |
+   | `bytestream-fs` | library, I/O | The data-root handle, library-root handles, the open rules, symlink policy, walking, fingerprints, watching, and the one SQLite connection opener | Path-based `std::fs` and `rusqlite::Connection` opens are banned everywhere else (SEC-MED-033, SEC-HIS-016) |
+   | `bytestream-worker` | library, I/O | The sandbox launcher, the IPC framing, the Linux sandbox, the worker pools and quarantine, the jobs (probe, artwork, hashing, packaging, loudness, imports, playlist files) | The only place a process starts (SEC-MED-063); the image decoder and any audio decoder link only here |
+   | `bytestream-http` | library | The route table type, the request pipeline, security headers, body limits, the problem renderer | The route table is the single source for the allow-list, role-matrix and header tests and the API reference |
+   | `bytestream-egress` | library, I/O | The only outbound HTTP client, with its egress gate and its record of connections | Makes the ban on every other outbound client enforceable (SEC-EXT-001, SEC-API-076) |
+   | `bytestream-names` | library and a service binary | The project's per-server name service: label codec, DNS answers, registration rules | A project service, not part of the shipped server. Not in R1: it waits for the name service (D-07) |
+   | `bytestream-server` | library and the `bytestream` binary | Application state, every route handler, the jobs, the command line | The composition root; each feature package owns one module directory in it |
+   | `bytestream-wasm` | library, `cdylib` | A thin `wasm-bindgen` facade over the core for the web client | Keeps WASM bindings, and any `unsafe` they need, out of the core |
    | `xtask` | binary, dev-only | Repository checks: the harness registry, lockfile age, lint exceptions, the core allowlist, docs lints and traceability, repository settings and releases, the limits register, the benchmark runner | The baseline asks for these checks in Rust under the same gate |
 
-3. **One shipped binary.** The worker is the `gunmetal` binary started by
+3. **One shipped binary.** The worker is the `bytestream` binary started by
    the sandbox launcher with a hidden subcommand, so only one binary ships
    to households (media-and-parser-safety.md, section 4).
 4. **Dependency direction.** The core depends on nothing in the workspace.
    Every I/O crate depends on the core, and on the crate that owns a door
-   it passes through: every SQLite user on `gunmetal-fs`, the egress client
-   on `gunmetal-secrets` for its TLS configuration. `gunmetal-server`
-   depends on all of them. `gunmetal-wasm` depends only on the core.
-   `gunmetal-testkit` depends on nothing in the workspace, so it can never
-   borrow the code it checks. `gunmetal-fuzz` depends on the core and, for
-   one purpose only, on `gunmetal-worker`: SEC-MED-026 requires Gunmetal's
+   it passes through: every SQLite user on `bytestream-fs`, the egress client
+   on `bytestream-secrets` for its TLS configuration. `bytestream-server`
+   depends on all of them. `bytestream-wasm` depends only on the core.
+   `bytestream-testkit` depends on nothing in the workspace, so it can never
+   borrow the code it checks. `bytestream-fuzz` depends on the core and, for
+   one purpose only, on `bytestream-worker`: SEC-MED-026 requires Bytestream's
    wrappers around third-party decoders (the artwork job's image decoder,
    WP-079, and the audio decoder of record 5) to be fuzzed, and those
    wrappers live in the worker, which exports them for that purpose only
    (decision 11). `xtask` may depend on any workspace crate.
-   Nothing depends on `gunmetal-fuzz`, `gunmetal-testkit` or `xtask` except
+   Nothing depends on `bytestream-fuzz`, `bytestream-testkit` or `xtask` except
    as a dev-dependency, and there are no cycles.
 5. **External crates.** The table lists every crate the owner approved and
    where it is used. Where a crate may be used in one place only, the
@@ -104,7 +104,7 @@ owner's confirmation.
    | `axum` on `hyper` and `tower` | http, server | Composable middleware and an enumerable router; server-sent events for the R1 event channel |
    | `rusqlite` with `bundled` | fs opens connections; store and durable use them | SQLite with the amalgamation built in, so every platform runs the same version |
    | `cap-std` | fs | Opens beneath a root with `openat2` and `RESOLVE_BENEATH` (SEC-MED-033, SEC-HIS-016) |
-   | `rustix` | fs, worker | Safe wrappers for `pread`, `fstat`, descriptor passing, rlimits and `prctl`, with no `unsafe` in Gunmetal's code |
+   | `rustix` | fs, worker | Safe wrappers for `pread`, `fstat`, descriptor passing, rlimits and `prctl`, with no `unsafe` in Bytestream's code |
    | `landlock`, `seccompiler` | worker | Filesystem, network and system-call confinement of workers (SEC-MED-022) |
    | `notify` | fs | File-change notification for library roots |
    | `toml` | server | The configuration file is TOML |
@@ -131,7 +131,7 @@ owner's confirmation.
    decoding never enters the core. The allowlist itself is kept in
    `supply-chain/` and checked by an xtask (WP-001, WP-008).
 7. **Not used, on purpose.** This is a rule, not a proposal; changing it
-   takes a new record. It governs what Gunmetal's own crates depend on
+   takes a new record. It governs what Bytestream's own crates depend on
    directly. A crate that arrives underneath an approved one (`tempfile`
    under `proptest`, say) is judged in that crate's review instead.
    - No `chrono`, `time` or `jiff`: the server needs only Unix timestamps
@@ -157,43 +157,43 @@ owner's confirmation.
    this table, and of the plan, described a single testkit exception for
    path-based `std::fs`. The list now has eleven entries, the doors that
    already exist plus the modules that must name a ban to test or to
-   operate: `crates/gunmetal-core/src/crypto.rs`,
-   `crates/gunmetal-core/src/id.rs`,
-   `crates/gunmetal-core/src/parse/capacity.rs`,
-   `crates/gunmetal-fs/src/dataroot.rs`, `crates/gunmetal-fs/src/host.rs`,
-   `crates/gunmetal-fs/src/path.rs`, `crates/gunmetal-fs/src/sqlite.rs`,
-   `crates/gunmetal-fs/tests/`, `crates/gunmetal-fuzz/tests/`,
-   `crates/gunmetal-testkit/src/tempdir.rs` (owner decision 33) and
+   operate: `crates/bytestream-core/src/crypto.rs`,
+   `crates/bytestream-core/src/id.rs`,
+   `crates/bytestream-core/src/parse/capacity.rs`,
+   `crates/bytestream-fs/src/dataroot.rs`, `crates/bytestream-fs/src/host.rs`,
+   `crates/bytestream-fs/src/path.rs`, `crates/bytestream-fs/src/sqlite.rs`,
+   `crates/bytestream-fs/tests/`, `crates/bytestream-fuzz/tests/`,
+   `crates/bytestream-testkit/src/tempdir.rs` (owner decision 33) and
    `crates/xtask/src/tree.rs`. A change to that list is its own small
    package under the merge protocol. The doors themselves are:
 
    | Operation | Only in | Requirements |
    |---|---|---|
-   | Path-based `std::fs` | `gunmetal-fs` (the door); the listed exceptions are the testkit, the fuzz corpus replay, `crates/gunmetal-fs/tests/` and the xtask's tree module | SEC-MED-033, SEC-HIS-016 |
-   | Opening a `rusqlite::Connection` | The connection opener in `gunmetal-fs` (WP-126) | SEC-API-066, SEC-TM-039 |
-   | Starting a process | The sandbox launcher in `gunmetal-worker/src/sandbox/` | SEC-MED-063 |
-   | Outbound sockets and HTTP clients | `gunmetal-egress` | SEC-EXT-001, SEC-API-076 |
-   | Security randomness | The one CSPRNG function in `gunmetal-secrets` | SEC-STD-022 |
-   | Cryptographic crates | `gunmetal-core/src/crypto.rs` (SHA-256 only) and `gunmetal-secrets/src/crypto/` (everything else, including the rustls provider and configuration constructors) | SEC-STD-018, SEC-STD-019 |
-   | `Secret::expose` | `gunmetal-secrets` | SEC-OPS-013 |
-   | Building a `Minted` public-ID value | The minting function in `gunmetal-secrets` | SEC-HIS-012 |
-   | Reading a client address (`ConnectInfo`, `peer_addr`, forwarding headers) | `gunmetal-server/src/listener.rs` and the core's `http/forwarded.rs` | SEC-OPS-037, SEC-NET-016 |
+   | Path-based `std::fs` | `bytestream-fs` (the door); the listed exceptions are the testkit, the fuzz corpus replay, `crates/bytestream-fs/tests/` and the xtask's tree module | SEC-MED-033, SEC-HIS-016 |
+   | Opening a `rusqlite::Connection` | The connection opener in `bytestream-fs` (WP-126) | SEC-API-066, SEC-TM-039 |
+   | Starting a process | The sandbox launcher in `bytestream-worker/src/sandbox/` | SEC-MED-063 |
+   | Outbound sockets and HTTP clients | `bytestream-egress` | SEC-EXT-001, SEC-API-076 |
+   | Security randomness | The one CSPRNG function in `bytestream-secrets` | SEC-STD-022 |
+   | Cryptographic crates | `bytestream-core/src/crypto.rs` (SHA-256 only) and `bytestream-secrets/src/crypto/` (everything else, including the rustls provider and configuration constructors) | SEC-STD-018, SEC-STD-019 |
+   | `Secret::expose` | `bytestream-secrets` | SEC-OPS-013 |
+   | Building a `Minted` public-ID value | The minting function in `bytestream-secrets` | SEC-HIS-012 |
+   | Reading a client address (`ConnectInfo`, `peer_addr`, forwarding headers) | `bytestream-server/src/listener.rs` and the core's `http/forwarded.rs` | SEC-OPS-037, SEC-NET-016 |
    | Pre-sizing a buffer, in the core | The core's one bounded-capacity helper (WP-004) | SEC-MED-003 |
-   | Inflating compressed data with the inflate crate's decompression entry points | `gunmetal-core/src/inflate.rs` (WP-128), added when the crate lands | SEC-MED-009 |
-   | Decoding an image with `image`'s decode and reader entry points (its encoders stay usable, so tests can build images) | `gunmetal-worker/src/jobs/artwork.rs` (WP-079), added when the crate lands | SEC-MED-018, SEC-MED-026 |
-   | Calling an audio decoder crate | `gunmetal-worker/src/jobs/loudness.rs`, added when the crate lands (record 5) | SEC-MED-018, SEC-MED-026 |
+   | Inflating compressed data with the inflate crate's decompression entry points | `bytestream-core/src/inflate.rs` (WP-128), added when the crate lands | SEC-MED-009 |
+   | Decoding an image with `image`'s decode and reader entry points (its encoders stay usable, so tests can build images) | `bytestream-worker/src/jobs/artwork.rs` (WP-079), added when the crate lands | SEC-MED-018, SEC-MED-026 |
+   | Calling an audio decoder crate | `bytestream-worker/src/jobs/loudness.rs`, added when the crate lands (record 5) | SEC-MED-018, SEC-MED-026 |
 
    Some doors are not third-party APIs, and the code that owns them, the
    fuzz harnesses and their own tests still call them, so a check in the
    gate guards them in the server crate rather than banning them
    everywhere. This server-crate call check (WP-001's dependency check)
-   fails if any module of `gunmetal-server` names one of the following,
+   fails if any module of `bytestream-server` names one of the following,
    under any path, re-exports included:
 
-   - the core's audio packager (`gunmetal_core::package`), which
-     production code calls only from `gunmetal-worker/src/jobs/package.rs`
+   - the core's audio packager (`bytestream_core::package`), which
+     production code calls only from `bytestream-worker/src/jobs/package.rs`
      (record 4);
-   - every job entry point under `gunmetal_worker::jobs` and the host
+   - every job entry point under `bytestream_worker::jobs` and the host
      loop's dispatch, which decision 11 already keeps private to the
      worker crate;
    - the wrappers around third-party decoders that the worker exports for
@@ -207,7 +207,7 @@ owner's confirmation.
    A later package that needs one of these operations calls the module
    that owns it. It never adds an exception of its own.
 9. **`unsafe` is forbidden in every crate.** The workspace sets
-   `unsafe_code = "forbid"`. The one possible exception is `gunmetal-wasm`,
+   `unsafe_code = "forbid"`. The one possible exception is `bytestream-wasm`,
    and only if the glue `wasm-bindgen` generates trips the lint, which is
    unverified; it would be a crate-level override that states the reason.
    macOS and Windows worker sandboxes need FFI. Where that `unsafe` may
@@ -225,14 +225,14 @@ owner's confirmation.
 11. **Only a confined worker reaches a job.** The worker is the server's
     own binary (decision 3), so every job's code is linked into the
     server process too. Three locks keep it from running there:
-    - **Visibility.** `gunmetal-worker` declares its job modules
+    - **Visibility.** `bytestream-worker` declares its job modules
       `pub(crate)`, and each job's entry point is `pub(crate)`. Other
       crates reach the job side only through the pool, which sends a job
       to a worker process, and the hidden worker entry, which confines the
       process before it reads a job. Of the job code itself, the only
       items exported are the wrappers around third-party decoders that
       SEC-MED-026 requires to be fuzzed, for their harnesses in
-      `gunmetal-fuzz`. Those wrappers are pure functions: validated
+      `bytestream-fuzz`. Those wrappers are pure functions: validated
       parameters and bytes in, typed values or a typed error out, with no
       descriptor and no file.
     - **A proof of confinement.** The host loop's dispatch (WP-061,
@@ -256,7 +256,7 @@ owner's confirmation.
       a constructor, because Cargo can unify a feature that one crate
       turns on into the server's build.
     - **The server-crate call check** of decision 8 fails if
-      `gunmetal-server` names a job entry point, the dispatch, the
+      `bytestream-server` names a job entry point, the dispatch, the
       packager or an exported decoder wrapper.
 
 ## Security review record
@@ -274,7 +274,7 @@ Design for: SEC-MED-026
 
 - **SEC-MED-018.** Untrusted media is parsed by the core's sans-I/O code
   and by the reviewed decoders, and only inside a confined worker: every
-  decoding dependency belongs to `gunmetal-worker` alone (decisions 2, 5
+  decoding dependency belongs to `bytestream-worker` alone (decisions 2, 5
   and 8), each decoder crate's entry points are banned outside the one
   job that wraps them (decision 8), the job modules are private to the
   worker crate, and a job runs only through the host loop's dispatch with
@@ -283,7 +283,7 @@ Design for: SEC-MED-026
   server-crate call check fails if it names the packager, a job entry
   point, the dispatch or an exported decoder wrapper (decision 8).
 - **SEC-MED-024.** The sandbox launcher, the confinement and the tier
-  table live in one crate, `gunmetal-worker`, so there is one
+  table live in one crate, `bytestream-worker`, so there is one
   implementation of the tiers to test (decision 2). The `Confined` proof
   carries the tier into the dispatch, which refuses packaging and
   loudness below the whole Linux sandbox (decisions 10 and 11).
@@ -291,7 +291,7 @@ Design for: SEC-MED-026
   media, `image` and `symphonia`, are listed with that review as their
   condition, only in the worker, with their entry points confined to one
   wrapper each (decision 8), and their wrappers' fuzz harnesses have a
-  home in `gunmetal-fuzz` (decisions 4 and 5). This record reviews no
+  home in `bytestream-fuzz` (decisions 4 and 5). This record reviews no
   crate, so it names SEC-MED-026 under "Design for", which the
   traceability check (SEC-STD-004, WP-127) does not count as proof. The
   review records in the pull requests that add `image` (WP-079) and the

@@ -159,7 +159,7 @@ packages.
   engine and authorisation are proven in the core. Server packages test
   wiring, authorisation on every route, persistence and concurrency.
 - **Synthetic media only.** Every test builds the bytes it parses, in code,
-  through the builders in `gunmetal-testkit` or a reference encoder written
+  through the builders in `bytestream-testkit` or a reference encoder written
   for that test. No copyrighted audio, no recorded files, no large fixtures.
   A FLAC file in a test is a few hundred bytes: a STREAMINFO block, a
   comment block and one or two frames of constant samples. Fuzz corpora and
@@ -197,8 +197,8 @@ packages.
 - **Keys never leave the secrets crate.** Core functions that need a keyed
   MAC (capability URLs, token hashes, recovery-code hashes) take a
   `MacProvider` trait object (WP-031) instead of key bytes, and
-  `gunmetal-secrets` implements the keyed operation itself. No package
-  needs `Secret::expose` outside `gunmetal-secrets` to sign, verify or
+  `bytestream-secrets` implements the keyed operation itself. No package
+  needs `Secret::expose` outside `bytestream-secrets` to sign, verify or
   hash. Each server package that calls such a core function writes a
   short adapter from the secrets crate's `KeyRing::mac` to the core trait.
 - **Security tests are tests like any other.** They follow every rule
@@ -217,7 +217,7 @@ allocations bounded by bytes rather than declarations, checked arithmetic,
 no `as` casts from wide to narrow integers, iteration that always advances,
 typed errors that carry offsets, partial results for optional parts, lossy
 text decoding with controls stripped, and typed values. Every public parse
-entry point gets a fuzz harness in `crates/gunmetal-fuzz`, seeds in
+entry point gets a fuzz harness in `crates/bytestream-fuzz`, seeds in
 `fuzz/seeds/<harness>/` and a stable replay test, as the
 [secure-coding guide](../security/secure-coding.md) lays out (SEC-MED-027,
 SEC-MED-028), and a property test over arbitrary bytes that asserts it
@@ -273,7 +273,7 @@ the named packages before any package that needs it, and `clippy.toml` or
 | Command builder: the sandbox launcher, the only place a process starts | WP-045 (1) | SEC-HIS-020, SEC-MED-063, SEC-TM-046 |
 | Credential verifier: every authentication pathway, one inventory, one limiter | WP-064 (2) | SEC-HIS-046, SEC-TM-014 |
 | Secrets and keys: the root secret, purpose keys, `Secret<T>`, the vault, the CSPRNG and the only function that mints public IDs | WP-047 (1) | SEC-OPS-012, SEC-OPS-013, SEC-STD-022, SEC-HIS-012 |
-| Cryptography: SHA-256 for the core in `gunmetal-core/src/crypto.rs`; every other algorithm, keyed or keyless (HMAC, HKDF, XChaCha20-Poly1305, Argon2id, Ed25519, P-256, age) and the rustls provider and configuration constructors in `gunmetal-secrets/src/crypto/`; no cryptographic crate is used anywhere else (owner decision 38) | WP-122 (0), WP-047 (1); lint WP-001 (0) | SEC-STD-018, SEC-STD-019 |
+| Cryptography: SHA-256 for the core in `bytestream-core/src/crypto.rs`; every other algorithm, keyed or keyless (HMAC, HKDF, XChaCha20-Poly1305, Argon2id, Ed25519, P-256, age) and the rustls provider and configuration constructors in `bytestream-secrets/src/crypto/`; no cryptographic crate is used anywhere else (owner decision 38) | WP-122 (0), WP-047 (1); lint WP-001 (0) | SEC-STD-018, SEC-STD-019 |
 | Files: the data-root handle and the library-root handles | WP-126 (0), WP-060 (2) | SEC-HIS-016, SEC-MED-033, SEC-TM-043 |
 | Rate limits and concurrency gates, the server-wide counter, and the limits register | WP-032 (1), WP-130 (2) | SEC-API-057, SEC-NET-052, SEC-IAM-101, SEC-STD-030 |
 | The audit log: the typed security-event catalogue and sink trait, the store, and the one server-side sink that records every security event from the bus | WP-006 (0), WP-069 (2) | SEC-OPS-020, SEC-OPS-023, SEC-IAM-094 |
@@ -291,7 +291,7 @@ package under the merge protocol.
 ## Crate layout
 
 **Proposal.** Fourteen crates under `crates/`, each with a reason to exist.
-`gunmetal-fuzz` already exists; `gunmetal-names` was added for the
+`bytestream-fuzz` already exists; `bytestream-names` was added for the
 project's name service when the plan was aligned with the security
 baseline, and is created only in R2, because the owner moved the name
 service out of R1 (register D-07), so R1 builds thirteen.
@@ -305,33 +305,33 @@ request"), and because separate crates let parallel agents own whole
 
 | Crate | Kind | Holds | Why separate |
 |---|---|---|---|
-| `gunmetal-core` | library, pure | Parsers, tag mapping, the music model, identity and scan diff, queue, shuffle, rules, search, radio, home rows, gain and loudness arithmetic, the decision engine, the player state, tokens, authorisation policy, user-event merge rules, log framing, the wire codec, protocol types | ADR 1: one core compiled into the server, the WASM web client and (R2) the native apps. No I/O, no `unsafe`, no panics. |
-| `gunmetal-fuzz` | library, dev-only (exists) | One plain-function fuzz harness per parse entry point, replayed by stable `cargo test` over `fuzz/seeds/`; the nightly cargo-fuzz project in `fuzz/` calls the same functions | SEC-MED-027 and SEC-MED-028 ask for harnesses callable from stable tests; keeping them out of the core keeps fuzz-only code out of the shipped crate. |
-| `gunmetal-testkit` | library, dev-only | Builders for synthetic FLAC, ID3, MP3, MP4, Ogg, WAV and AIFF; checksums; temporary directories; a manual clock; a synthetic library generator | Shared oracles for core and server tests. `publish = false`, used only as a dev-dependency, still under the gate. |
-| `gunmetal-store` | library, I/O | The rebuildable SQLite cache: connections, the single writer, schema registration, the change log and the catalogue tables | ADM-080's one writer lives in one place; schema digest and rebuild logic are tested once. |
-| `gunmetal-durable` | library, I/O | The identity store (SQLite with migrations), the user log segment files, the audit log, the derived-data store | Durable state has different rules from the cache (fsync, migrations, never discarded). ADR 3 defines it. |
-| `gunmetal-secrets` | library, I/O | The root secret, key derivation and rotation, the `Secret<T>` wrapper, the vault for third-party secrets | `expose()` is reachable only here, enforced by a Clippy `disallowed-methods` entry (operations-and-incident-response.md, section 2). |
-| `gunmetal-fs` | library, I/O | The data-root handle every data-directory module uses (WP-126), library root handles, the open rules, symlink policy, walking, fingerprints, watching and polling | `std::fs` path functions are banned everywhere else (SEC-MED-033), and every file access goes through a directory handle beneath the library or data root (SEC-HIS-016). |
-| `gunmetal-worker` | library, I/O | The worker host loop, the IPC framing, the Linux sandbox, the worker pool and quarantine, the probe, artwork and loudness jobs | `std::process::Command` is allowed only here (SEC-MED-063); the image decoder and any audio decoder link only here. |
-| `gunmetal-http` | library | The route table type, the request pipeline, security headers, body limits and the problem renderer | The route table is the single source for the allow-list, role-matrix and header tests and for the API reference (web-and-api-security.md, "The route table"). |
-| `gunmetal-egress` | library, I/O | The only outbound HTTP client, with the egress gate and its record of connections | Makes the ban on other outbound clients enforceable (SEC-API-076). |
-| `gunmetal-names` (R2) | library plus a service binary | The per-server name service: the label codec, the pure DNS-answer function and the registration rules (WP-129, R2) | A project service, not part of the server binary; the server's naming client (WP-135, R2) reuses its label codec, so both sides agree by construction. Not built in R1. |
-| `gunmetal-server` | library plus the `gunmetal` binary | Application state, every route handler, jobs, the command line | The composition root. Each feature package owns one module directory in it. |
-| `gunmetal-wasm` | library, `cdylib` | A thin `wasm-bindgen` facade over the core for the web client | Keeps WASM bindings out of the core so the core stays dependency-light. |
+| `bytestream-core` | library, pure | Parsers, tag mapping, the music model, identity and scan diff, queue, shuffle, rules, search, radio, home rows, gain and loudness arithmetic, the decision engine, the player state, tokens, authorisation policy, user-event merge rules, log framing, the wire codec, protocol types | ADR 1: one core compiled into the server, the WASM web client and (R2) the native apps. No I/O, no `unsafe`, no panics. |
+| `bytestream-fuzz` | library, dev-only (exists) | One plain-function fuzz harness per parse entry point, replayed by stable `cargo test` over `fuzz/seeds/`; the nightly cargo-fuzz project in `fuzz/` calls the same functions | SEC-MED-027 and SEC-MED-028 ask for harnesses callable from stable tests; keeping them out of the core keeps fuzz-only code out of the shipped crate. |
+| `bytestream-testkit` | library, dev-only | Builders for synthetic FLAC, ID3, MP3, MP4, Ogg, WAV and AIFF; checksums; temporary directories; a manual clock; a synthetic library generator | Shared oracles for core and server tests. `publish = false`, used only as a dev-dependency, still under the gate. |
+| `bytestream-store` | library, I/O | The rebuildable SQLite cache: connections, the single writer, schema registration, the change log and the catalogue tables | ADM-080's one writer lives in one place; schema digest and rebuild logic are tested once. |
+| `bytestream-durable` | library, I/O | The identity store (SQLite with migrations), the user log segment files, the audit log, the derived-data store | Durable state has different rules from the cache (fsync, migrations, never discarded). ADR 3 defines it. |
+| `bytestream-secrets` | library, I/O | The root secret, key derivation and rotation, the `Secret<T>` wrapper, the vault for third-party secrets | `expose()` is reachable only here, enforced by a Clippy `disallowed-methods` entry (operations-and-incident-response.md, section 2). |
+| `bytestream-fs` | library, I/O | The data-root handle every data-directory module uses (WP-126), library root handles, the open rules, symlink policy, walking, fingerprints, watching and polling | `std::fs` path functions are banned everywhere else (SEC-MED-033), and every file access goes through a directory handle beneath the library or data root (SEC-HIS-016). |
+| `bytestream-worker` | library, I/O | The worker host loop, the IPC framing, the Linux sandbox, the worker pool and quarantine, the probe, artwork and loudness jobs | `std::process::Command` is allowed only here (SEC-MED-063); the image decoder and any audio decoder link only here. |
+| `bytestream-http` | library | The route table type, the request pipeline, security headers, body limits and the problem renderer | The route table is the single source for the allow-list, role-matrix and header tests and for the API reference (web-and-api-security.md, "The route table"). |
+| `bytestream-egress` | library, I/O | The only outbound HTTP client, with the egress gate and its record of connections | Makes the ban on other outbound clients enforceable (SEC-API-076). |
+| `bytestream-names` (R2) | library plus a service binary | The per-server name service: the label codec, the pure DNS-answer function and the registration rules (WP-129, R2) | A project service, not part of the server binary; the server's naming client (WP-135, R2) reuses its label codec, so both sides agree by construction. Not built in R1. |
+| `bytestream-server` | library plus the `bytestream` binary | Application state, every route handler, jobs, the command line | The composition root. Each feature package owns one module directory in it. |
+| `bytestream-wasm` | library, `cdylib` | A thin `wasm-bindgen` facade over the core for the web client | Keeps WASM bindings out of the core so the core stays dependency-light. |
 | `xtask` | binary, dev-only | Repository checks: the harness registry, the lockfile-age check, the docs lints and requirement traceability (WP-127), repository-settings and release checks (WP-124, WP-136), the limits register check (WP-130), the benchmark runner | The security baseline asks for these checks as Rust under the same gate (supply-chain-and-release.md). |
 
-The worker is not a separate binary. It is the `gunmetal` binary started
+The worker is not a separate binary. It is the `bytestream` binary started
 with a hidden subcommand, so one binary ships (media-and-parser-safety.md,
 section 4).
 
 **Dependency direction.** `core` depends on nothing in the workspace. The
-I/O crates depend on `core`. `gunmetal-server` depends on all of them.
-`gunmetal-wasm` depends only on `core`. `gunmetal-fuzz` depends on the
-core and, for one purpose only, on `gunmetal-worker`: SEC-MED-026 requires
-Gunmetal's wrappers around third-party decoders (the artwork job's image
+I/O crates depend on `core`. `bytestream-server` depends on all of them.
+`bytestream-wasm` depends only on `core`. `bytestream-fuzz` depends on the
+core and, for one purpose only, on `bytestream-worker`: SEC-MED-026 requires
+Bytestream's wrappers around third-party decoders (the artwork job's image
 decoder and the audio decoder of record 5) to be fuzzed, and those
 wrappers live in the worker, which exports them for that purpose only.
-`gunmetal-testkit` depends on nothing in the workspace, so it can never
+`bytestream-testkit` depends on nothing in the workspace, so it can never
 borrow the code it is meant to check.
 
 **Inside the core.** Formats live under `src/formats/`, tag mapping under
@@ -397,7 +397,7 @@ the secrets crate's minting function (WP-047) can produce the value a
   `foreign_keys=ON`, `secure_delete=ON` (SEC-PRV-050), and a busy timeout
   on readers only. Every database, the cache, the identity store and the
   derived-data store alike, is opened through the one connection opener in
-  `gunmetal-fs` (WP-126), which sets these pragmas and checks them on every
+  `bytestream-fs` (WP-126), which sets these pragmas and checks them on every
   pooled connection.
 - **Schema by parts.** Each package that needs cache tables owns a SQL file
   in its own module and registers it as a `SchemaPart { name, sql }`. The
@@ -469,7 +469,7 @@ pinned here; WP-001 pins them once the owner approves the list.
 | `axum` (on `hyper` and `tower`) | http, server | The security baseline names it as a fit: composable middleware and an enumerable router. Its server-sent events support covers the R1 event channel without a WebSocket dependency. | Hand-rolled `hyper` service, which is more code under the gate for no security gain. |
 | `rusqlite` with `bundled` | fs (the one connection opener, WP-126), store, durable | SQLite, with the amalgamation built in so every platform runs the same version. The supply-chain document already expects this bundled C code. | A pure-Rust SQLite reimplementation, which is not mature enough for the only durable store (unverified for every candidate). |
 | `cap-std` | fs | Opening files beneath a library root or the data root with `openat2` and `RESOLVE_BENEATH` (SEC-MED-033, SEC-HIS-016). | Hand-written `openat2` calls through `rustix`. |
-| `rustix` | fs, worker | Safe wrappers for `pread`, `fstat`, descriptor passing with `SCM_RIGHTS`, rlimits and `prctl`, with no `unsafe` in Gunmetal's code. | `nix`, which is broader. |
+| `rustix` | fs, worker | Safe wrappers for `pread`, `fstat`, descriptor passing with `SCM_RIGHTS`, rlimits and `prctl`, with no `unsafe` in Bytestream's code. | `nix`, which is broader. |
 | `landlock` | worker | Filesystem and network confinement of the worker (SEC-MED-022). Maintained under the Landlock project. | None. |
 | `seccompiler` | worker | Pure-Rust seccomp-bpf filters (SEC-MED-022). It does not support 32-bit ARM (media-and-parser-safety.md, section 4). | `libseccomp`, which is C. |
 | `argon2` (RustCrypto) | secrets (only in `crypto/`) | Argon2id (RFC 9106) at or above the second recommended parameter set, for any key or verifier derived from a human-chosen secret (SEC-STD-024). R1 has no such secret: there are no account passwords (SEC-IAM-025), backups need no passphrase (ADM-068), and the one human-chosen secret, the optional share-link password (SEC-STD-008), arrives with share links in R1.2 (WP-134). The helper and its parameter floor still land in R1 (WP-047), because SEC-STD-024 stays an R1 requirement and the floor must be in one place before any caller exists. | None. |
@@ -553,21 +553,21 @@ way described.
 | `supply-chain/` (cargo-vet `audits.toml`, `config.toml` and exemptions, `exceptions.toml`, the core dependency allowlist) | WP-001 in wave 0, then the integrator | Nothing. The cargo-vet audit or exemption for a new crate, and any change to the core allowlist, are part of the dependency request above: the integrator adds them in the same step as the root `Cargo.toml` line, so the eight or so wave 1 packages that add crates never edit these files in parallel (SEC-SUP-024, SEC-SUP-025). The one exception is `supply-chain/js-direct-deps.toml`, which WP-124 creates and which a package adding a direct JavaScript dependency extends by one sorted line with its reason (SEC-SUP-035). |
 | `.github/CODEOWNERS` | WP-124 | WP-124 lists every security-sensitive directory the plan creates before it exists (see WP-124). A package that creates a security-sensitive path the list does not cover adds one sorted line for it (SEC-STD-035). |
 | `REUSE.toml` | WP-124 | WP-124 writes it with a `fuzz/seeds/**` annotation from the start, so the parser packages' binary seeds are covered without an edit. A package that adds another binary file outside a covered glob adds a `.license` sidecar next to it, which it owns (SEC-SUP-030). |
-| `crates/gunmetal-core/src/audit_event.rs` | WP-006 | Add one security-event variant per line, sorted, with its OWASP Logging Vocabulary name. The audit log (WP-069) records every variant; route specs (WP-044) name them. |
-| `crates/gunmetal-server/openapi.json` | Generated; nobody edits it | WP-118 generates it from the route table and CI fails when the committed copy differs (SEC-API-091). On a conflict, regenerate it with the xtask command; never merge it by hand. |
-| `crates/gunmetal-server/tests/rivals/` | WP-131 owns the harness (`main.rs`) | A registry directory: a feature package adds one replay file per rival incident its feature touches, named after the incident and citing its SEC-HIS requirement, and lists SEC-HIS-066 in its own Security field. |
+| `crates/bytestream-core/src/audit_event.rs` | WP-006 | Add one security-event variant per line, sorted, with its OWASP Logging Vocabulary name. The audit log (WP-069) records every variant; route specs (WP-044) name them. |
+| `crates/bytestream-server/openapi.json` | Generated; nobody edits it | WP-118 generates it from the route table and CI fails when the committed copy differs (SEC-API-091). On a conflict, regenerate it with the xtask command; never merge it by hand. |
+| `crates/bytestream-server/tests/rivals/` | WP-131 owns the harness (`main.rs`) | A registry directory: a feature package adds one replay file per rival incident its feature touches, named after the incident and citing its SEC-HIS requirement, and lists SEC-HIS-066 in its own Security field. |
 | A crate's `Cargo.toml` | The package that creates the crate | Add one dependency line, in sorted position, using `workspace = true`. Never change another line. |
 | `lib.rs` and every `mod.rs` | Nobody; these are registries | They hold only `mod` and `pub mod` lines and re-exports, never code, so a module's types live in a named file beside it (for example `formats/flac/metadata.rs`, never `formats/flac/mod.rs`). Any package may create a missing one; two packages that both create it resolve the add/add conflict by keeping every line and re-sorting. This is what lets WP-012 and WP-013, or WP-017 and WP-018, share a directory in the same wave. |
-| `crates/gunmetal-fuzz/src/lib.rs`, `crates/gunmetal-fuzz/src/registry.rs` and `fuzz/Cargo.toml` | WP-008 | Add one `pub mod` line per harness module, one sorted name in `registry.rs`'s `harnesses!` list, and one `[[bin]]` block per cargo-fuzz target. Each parser package owns its own `crates/gunmetal-fuzz/src/<parser>.rs`, `crates/gunmetal-fuzz/tests/<parser>_corpus.rs`, `fuzz/fuzz_targets/<parser>.rs` and `fuzz/seeds/<parser>/`. |
+| `crates/bytestream-fuzz/src/lib.rs`, `crates/bytestream-fuzz/src/registry.rs` and `fuzz/Cargo.toml` | WP-008 | Add one `pub mod` line per harness module, one sorted name in `registry.rs`'s `harnesses!` list, and one `[[bin]]` block per cargo-fuzz target. Each parser package owns its own `crates/bytestream-fuzz/src/<parser>.rs`, `crates/bytestream-fuzz/tests/<parser>_corpus.rs`, `fuzz/fuzz_targets/<parser>.rs` and `fuzz/seeds/<parser>/`. |
 | `crates/xtask/src/main.rs` | WP-008 | Add one dispatch line per subcommand; each check lives in its own file owned by the package that adds it. |
-| `crates/gunmetal-server/security/public-routes.txt` | WP-118 (wave 2) | A route package that adds a public, credential-exchange or capability route adds its line, sorted, and runs WP-118's allow-list check and anonymous suite before merging. The file exists from wave 2, so no wave 3 route package depends on a same-wave peer to create it. It is under CODEOWNERS, so every change needs a maintainer's review (SEC-API-002). |
-| `crates/gunmetal-server/limits.toml` | Nobody; a registry | Any package may create it, as for `mod.rs`; WP-130's xtask check reads it. A package that enforces a business limit adds its entry, sorted, with the test that enforces it (SEC-STD-030). WP-064 and WP-130 both add entries in wave 2. |
-| `crates/gunmetal-worker/src/sandbox/programs.rs` | WP-045 | The closed list of programs the launcher may start. R1 has one, the worker itself; a package that needs another (R2's transcoder) adds one variant with its review. |
-| `crates/gunmetal-testkit/src/lib.rs` | WP-007 | Add one `pub mod` line per builder module. |
-| `crates/gunmetal-server/src/app.rs` | WP-043 | Add one line to register a module's state, schema parts or jobs. |
-| `crates/gunmetal-server/src/routes.rs` | WP-118 | Add one line to register a module's routes. |
-| `crates/gunmetal-server/src/cli.rs` | WP-043 | WP-043 parses every subcommand; later packages add one dispatch line that sends their subcommand to their own module (`doctor` to WP-116, `admin recover` to WP-106, `migrate`, `rebuild` and `snapshot restore` to WP-095, `restore` to WP-109, the hidden worker entry to WP-061, `service` to WP-121, `audit verify` to WP-069, `keys rotate` to WP-106). No subcommand accepts a secret as an argument (SEC-OPS-014). |
-| `crates/gunmetal-core/src/problem.rs` | WP-006 | Add one problem code per line, sorted. |
+| `crates/bytestream-server/security/public-routes.txt` | WP-118 (wave 2) | A route package that adds a public, credential-exchange or capability route adds its line, sorted, and runs WP-118's allow-list check and anonymous suite before merging. The file exists from wave 2, so no wave 3 route package depends on a same-wave peer to create it. It is under CODEOWNERS, so every change needs a maintainer's review (SEC-API-002). |
+| `crates/bytestream-server/limits.toml` | Nobody; a registry | Any package may create it, as for `mod.rs`; WP-130's xtask check reads it. A package that enforces a business limit adds its entry, sorted, with the test that enforces it (SEC-STD-030). WP-064 and WP-130 both add entries in wave 2. |
+| `crates/bytestream-worker/src/sandbox/programs.rs` | WP-045 | The closed list of programs the launcher may start. R1 has one, the worker itself; a package that needs another (R2's transcoder) adds one variant with its review. |
+| `crates/bytestream-testkit/src/lib.rs` | WP-007 | Add one `pub mod` line per builder module. |
+| `crates/bytestream-server/src/app.rs` | WP-043 | Add one line to register a module's state, schema parts or jobs. |
+| `crates/bytestream-server/src/routes.rs` | WP-118 | Add one line to register a module's routes. |
+| `crates/bytestream-server/src/cli.rs` | WP-043 | WP-043 parses every subcommand; later packages add one dispatch line that sends their subcommand to their own module (`doctor` to WP-116, `admin recover` to WP-106, `migrate`, `rebuild` and `snapshot restore` to WP-095, `restore` to WP-109, the hidden worker entry to WP-061, `service` to WP-121, `audit verify` to WP-069, `keys rotate` to WP-106). No subcommand accepts a secret as an argument (SEC-OPS-014). |
+| `crates/bytestream-core/src/problem.rs` | WP-006 | Add one problem code per line, sorted. |
 | `scripts/gate.sh`, `.github/workflows/ci.yml` | The integrator | Packages do not edit them. A package that needs a gate change (a cargo feature turned on, a new target) files a request and the integrator applies it between merges, as for the root `Cargo.toml`. A package that needs its own CI job adds its own workflow file instead (WP-008 owns `fuzz.yml`, WP-088 owns `wasm.yml`, WP-121 owns `release.yml` until WP-136 takes it over in wave 5, WP-124 owns the repository-security workflows, WP-127 owns `docs.yml`). Every workflow sets `permissions: {}` at the top, pins actions by commit SHA and passes zizmor (SEC-SUP-010 to SEC-SUP-014). |
 | `clippy.toml`, `deny.toml` | WP-001, then the integrator | A package that needs a sanctioned exception to a ban asks for it; the exception is a narrowly scoped `#[expect]` in the one owning module, and the xtask exception list (WP-008) names it. |
 | `Cargo.lock` | Nobody | On a conflict, take either side and run `cargo update --workspace`, which re-resolves only the workspace members. Never run a plain `cargo update`. |
@@ -672,8 +672,8 @@ is what catches a mismatch.
   the shared-file table),
   `.github/workflows/ci.yml`, `.github/workflows/supply-chain.yml`,
   `scripts/gate.sh`,
-  `crates/gunmetal-core/Cargo.toml`, `crates/gunmetal-core/src/lib.rs`,
-  `crates/gunmetal-core/src/ebml.rs`, and a new "Working in parallel"
+  `crates/bytestream-core/Cargo.toml`, `crates/bytestream-core/src/lib.rs`,
+  `crates/bytestream-core/src/ebml.rs`, and a new "Working in parallel"
   section of `CONTRIBUTING.md`. Several of these already exist (the
   pinned toolchain, cargo-deny, cargo-vet, the first `clippy.toml` bans
   and `overflow-checks`); this package extends them rather than starting
@@ -697,24 +697,24 @@ is what catches a mismatch.
   `get`, `split_at_checked` or an `#[expect]` naming its invariant, as
   media-and-parser-safety.md section 2 describes. Add `clippy.toml` entries
   that ban pre-sizing calls in the core, path-based `std::fs` outside
-  `gunmetal-fs`, `std::process::Command` outside the worker's sandbox
-  launcher, HTTP clients and outbound sockets outside `gunmetal-egress`,
+  `bytestream-fs`, `std::process::Command` outside the worker's sandbox
+  launcher, HTTP clients and outbound sockets outside `bytestream-egress`,
   rustls "dangerous" verifier APIs everywhere, non-cryptographic and
   seeded randomness outside the one CSPRNG function, SQL built from
   strings, `rusqlite::Connection` opens outside the one connection opener
-  in `gunmetal-fs` (WP-126), and `Secret::expose` outside
-  `gunmetal-secrets`. The cryptography door (SEC-STD-018): the types and
-  functions of `sha2` outside `gunmetal-core/src/crypto.rs` and
-  `gunmetal-secrets/src/crypto/`, and of `hmac`, `hkdf`,
+  in `bytestream-fs` (WP-126), and `Secret::expose` outside
+  `bytestream-secrets`. The cryptography door (SEC-STD-018): the types and
+  functions of `sha2` outside `bytestream-core/src/crypto.rs` and
+  `bytestream-secrets/src/crypto/`, and of `hmac`, `hkdf`,
   `chacha20poly1305`, `argon2`, `p256`, `ed25519-dalek` and `age`, and
   the rustls crypto-provider and configuration-builder constructors,
-  outside `gunmetal-secrets/src/crypto/`, as `disallowed-types` and
+  outside `bytestream-secrets/src/crypto/`, as `disallowed-types` and
   `disallowed-methods` entries, so every cryptographic call site is in
   one of two named files and the inventory (WP-125, WP-136) can be
   checked against them mechanically. The client-address door
   (SEC-OPS-037): `axum::extract::ConnectInfo`, `peer_addr` on every
   socket type and direct reads of forwarding headers outside
-  `crates/gunmetal-server/src/listener.rs` (WP-118) and the core's
+  `crates/bytestream-server/src/listener.rs` (WP-118) and the core's
   `http/forwarded.rs` (WP-023), so from wave 2 no module can take a
   client address except from the `ClientContext` the listener attaches.
   The public-ID door (SEC-HIS-012): the constructor of the `Minted` value
@@ -729,10 +729,10 @@ is what catches a mismatch.
   root (SEC-MED-033, SEC-HIS-016), so the data directory's own files (the
   cache and identity databases, log and audit segments, the root secret,
   the data-directory layout) are written through the data-root handle in
-  `gunmetal-fs` (WP-126), not through `std::fs`. SQLite's own open, which
+  `bytestream-fs` (WP-126), not through `std::fs`. SQLite's own open, which
   takes a path the data-root handle builds from constants, now happens
-  only inside `gunmetal-fs` (WP-126). The first draft said the written
-  exception list would hold one entry, the dev-only `gunmetal-testkit`
+  only inside `bytestream-fs` (WP-126). The first draft said the written
+  exception list would hold one entry, the dev-only `bytestream-testkit`
   (owner decision 33). The xtask list (`EXCEPTIONS` in
   `crates/xtask/src/lint_exceptions.rs`) now has eleven entries: the
   doors that exist, plus the testkit, the fuzz corpus replay, the
@@ -763,7 +763,7 @@ is what catches a mismatch.
 - **Not in scope.** Any new parser or module. The harness registry
   (WP-008).
 - **Interface sketch.** No code interface. The lint table in
-  `crates/gunmetal-core/Cargo.toml` and the bans in `clippy.toml` are the
+  `crates/bytestream-core/Cargo.toml` and the bans in `clippy.toml` are the
   contract every later package compiles against.
 - **Tests.** Every existing `ebml.rs` test passes unchanged; a refactor that
   needed a test change is wrong. The 32-bit job runs the existing property
@@ -855,8 +855,8 @@ is what catches a mismatch.
 ### WP-004 Core parse contract
 
 - **Wave** 0 · **Size** M · **Depends on** nothing.
-- **Owns** `crates/gunmetal-core/src/parse/` (`crates/gunmetal-core/src/parse/mod.rs`, `crates/gunmetal-core/src/parse/limits.rs`,
-  `crates/gunmetal-core/src/parse/budget.rs`, `crates/gunmetal-core/src/parse/cursor.rs`, `crates/gunmetal-core/src/parse/sansio.rs`, `crates/gunmetal-core/src/parse/capacity.rs`).
+- **Owns** `crates/bytestream-core/src/parse/` (`crates/bytestream-core/src/parse/mod.rs`, `crates/bytestream-core/src/parse/limits.rs`,
+  `crates/bytestream-core/src/parse/budget.rs`, `crates/bytestream-core/src/parse/cursor.rs`, `crates/bytestream-core/src/parse/sansio.rs`, `crates/bytestream-core/src/parse/capacity.rs`).
 - **Serves** LIB-019, LIB-020; the parse contract in
   media-and-parser-safety.md, section 2.
 - **Security.** Boundaries TB6, TB9; threats TM-T20, TM-T29. Verifies
@@ -913,9 +913,9 @@ is what catches a mismatch.
 
 - **Wave** 0 · **Size** L (was M; it gained the untrusted-input wrapper
   and the link validators) · **Depends on** nothing.
-- **Owns** `crates/gunmetal-core/src/text.rs`, `crates/gunmetal-core/src/values.rs`,
-  `crates/gunmetal-core/src/time.rs`, `crates/gunmetal-core/src/base64.rs`, `crates/gunmetal-core/src/net.rs`,
-  `crates/gunmetal-core/src/untrusted.rs`, `crates/gunmetal-core/src/link.rs`.
+- **Owns** `crates/bytestream-core/src/text.rs`, `crates/bytestream-core/src/values.rs`,
+  `crates/bytestream-core/src/time.rs`, `crates/bytestream-core/src/base64.rs`, `crates/bytestream-core/src/net.rs`,
+  `crates/bytestream-core/src/untrusted.rs`, `crates/bytestream-core/src/link.rs`.
 - **Serves** MUS-036, INT-009, MUS-013; CLI-150 and ACC-080's address
   warnings (the classifier).
 - **Security.** Boundaries TB4, TB6, TB9; threats TM-T07, TM-T27, TM-T05.
@@ -996,9 +996,9 @@ is what catches a mismatch.
 ### WP-006 Core identifiers and problem catalogue
 
 - **Wave** 0 · **Size** M · **Depends on** nothing.
-- **Owns** `crates/gunmetal-core/src/id.rs`, `crates/gunmetal-core/src/problem.rs`,
-  `crates/gunmetal-core/src/client_context.rs`,
-  `crates/gunmetal-core/src/audit_event.rs` (a registry file; see the
+- **Owns** `crates/bytestream-core/src/id.rs`, `crates/bytestream-core/src/problem.rs`,
+  `crates/bytestream-core/src/client_context.rs`,
+  `crates/bytestream-core/src/audit_event.rs` (a registry file; see the
   shared-file table).
 - **Serves** INT-008, ACC-121 (identifier format), the reasons admins can
   read, the problem-type catalogue in web-and-api-security.md.
@@ -1092,9 +1092,9 @@ is what catches a mismatch.
 ### WP-007 Testkit foundation
 
 - **Wave** 0 · **Size** M · **Depends on** nothing.
-- **Owns** `crates/gunmetal-testkit/` (creates the crate; `crates/gunmetal-testkit/Cargo.toml`,
-  `crates/gunmetal-testkit/src/lib.rs`, `crates/gunmetal-testkit/src/bytes.rs`, `crates/gunmetal-testkit/src/checksum.rs`, `crates/gunmetal-testkit/src/tempdir.rs`,
-  `crates/gunmetal-testkit/src/clock.rs`).
+- **Owns** `crates/bytestream-testkit/` (creates the crate; `crates/bytestream-testkit/Cargo.toml`,
+  `crates/bytestream-testkit/src/lib.rs`, `crates/bytestream-testkit/src/bytes.rs`, `crates/bytestream-testkit/src/checksum.rs`, `crates/bytestream-testkit/src/tempdir.rs`,
+  `crates/bytestream-testkit/src/clock.rs`).
 - **Serves** CONTRIBUTING.md rules 3 and 4; the synthetic-media rule of this
   plan.
 - **Security.** Boundaries TB6; threats TM-T20. Verifies no requirement of
@@ -1133,7 +1133,7 @@ is what catches a mismatch.
 ### WP-008 Fuzz harness registry, corpus replay and xtask
 
 - **Wave** 0 · **Size** M · **Depends on** nothing.
-- **Owns** `crates/gunmetal-fuzz/` (it exists, with the EBML harness in
+- **Owns** `crates/bytestream-fuzz/` (it exists, with the EBML harness in
   `src/lib.rs` and its replay test), `fuzz/` (outside the workspace, with
   `fuzz/seeds/`), `.github/workflows/fuzz.yml`, `crates/xtask/` (later
   packages add their own files under `crates/xtask/src/`; WP-115 adds
@@ -1144,7 +1144,7 @@ is what catches a mismatch.
   Verifies SEC-MED-027, SEC-MED-028, SEC-MED-029, SEC-MED-030, SEC-MED-031,
   SEC-TM-033, SEC-HIS-036, SEC-SUP-025, SEC-SUP-027.
 - **Scope.** The layout the secure-coding guide already describes: one
-  harness module per parser in `crates/gunmetal-fuzz/src/`, each a plain
+  harness module per parser in `crates/bytestream-fuzz/src/`, each a plain
   function from bytes that calls every entry point of one parser, asserts
   the invariants that must hold for any input and returns what the parser
   reported; seeds in `fuzz/seeds/<harness>/`; a stable `cargo test` per
@@ -1153,14 +1153,14 @@ is what catches a mismatch.
   EBML harness out of `lib.rs` into `ebml.rs`, so both registries exist:
   `lib.rs` holds `pub mod` lines, and `registry.rs` holds the
   `harnesses!` list. Fuzz each changed harness for at least 10
-  minutes on pull requests that touch `gunmetal-core`, and every harness
+  minutes on pull requests that touch `bytestream-core`, and every harness
   for at least one CPU-hour nightly, with a 5 s per-input timeout and a
   memory cap (SEC-MED-029). An `xtask check-harnesses` fails when a public
   parse function in a parser module has no registered harness; an
   `xtask lockfile-age` check enforces the seven-day rule; an
   `xtask lint-exceptions` check fails when a `disallowed_methods`
   exception appears outside the written list (WP-001); an
-  `xtask core-deps` check fails when `gunmetal-core`'s normal dependencies
+  `xtask core-deps` check fails when `bytestream-core`'s normal dependencies
   differ from the reviewed allowlist WP-001 keeps in `supply-chain/`
   (SEC-SUP-025).
 - **Not in scope.** Harnesses for later parsers (each format package
@@ -1194,8 +1194,8 @@ is what catches a mismatch.
 
 - **Wave** 0 · **Size** S · **Depends on** nothing (needs `sha2`, owner
   decision 4).
-- **Owns** `crates/gunmetal-core/src/schema.rs`,
-  `crates/gunmetal-core/src/crypto.rs`.
+- **Owns** `crates/bytestream-core/src/schema.rs`,
+  `crates/bytestream-core/src/crypto.rs`.
 - **Serves** ADM-077, ADM-058; the "schema by parts" rule in
   [The cache](#the-cache) and [The identity store](#the-identity-store).
 - **Security.** Boundaries TB10, TB12; threats TM-T57, TM-T59, TM-T60.
@@ -1203,7 +1203,7 @@ is what catches a mismatch.
   crypto door).
 - **Why it exists.** Both the cache (WP-042) and the identity store
   (WP-046) build their schema from named parts and compare a digest, and
-  both are wave 1. Defining `SchemaPart` in `gunmetal-store` would have
+  both are wave 1. Defining `SchemaPart` in `bytestream-store` would have
   made WP-046 depend on WP-042 in the same wave. The part type and the
   digest are pure, so they belong in the core.
 - **Scope.** `SchemaPart { name, sql, columns }`; validation (names
@@ -1285,9 +1285,9 @@ is what catches a mismatch.
 - **Wave** 0 · **Size** L (was M; it gained the one SQLite connection
   opener) · **Depends on** nothing (needs `cap-std` and `rusqlite`, owner
   decision 4).
-- **Owns** `crates/gunmetal-fs/` (creates the crate:
-  `crates/gunmetal-fs/Cargo.toml`, `crates/gunmetal-fs/src/lib.rs`,
-  `crates/gunmetal-fs/src/dataroot.rs`, `crates/gunmetal-fs/src/sqlite.rs`).
+- **Owns** `crates/bytestream-fs/` (creates the crate:
+  `crates/bytestream-fs/Cargo.toml`, `crates/bytestream-fs/src/lib.rs`,
+  `crates/bytestream-fs/src/dataroot.rs`, `crates/bytestream-fs/src/sqlite.rs`).
 - **Serves** ADM-007 (the data directory), ADM-079; the data-directory
   layout in operations-and-incident-response.md, section 2.
 - **Security.** Boundaries TB9, TB10; threats TM-T25, TM-T56, TM-T57,
@@ -1354,9 +1354,9 @@ is what catches a mismatch.
 ## Wave 1: core leaves and infrastructure crates
 
 Every format package in this wave follows the same pattern: a sans-I/O
-parser in `crates/gunmetal-core/src/formats/`, a builder for that format in
-`crates/gunmetal-testkit/src/`, a fuzz harness with its seeds and replay
-test in `crates/gunmetal-fuzz` and `fuzz/` (the files are named after the
+parser in `crates/bytestream-core/src/formats/`, a builder for that format in
+`crates/bytestream-testkit/src/`, a fuzz harness with its seeds and replay
+test in `crates/bytestream-fuzz` and `fuzz/` (the files are named after the
 parser and owned by the format package; only the registry lines are
 shared), a structure-aware generator for SEC-MED-031, and a property test
 that the parser returns for arbitrary bytes. The `Security` field of each
@@ -1372,8 +1372,8 @@ returns the whole expected value.
 ### WP-009 Format detection
 
 - **Wave** 1 · **Size** S · **Depends on** WP-004.
-- **Owns** `crates/gunmetal-core/src/formats/mod.rs`,
-  `crates/gunmetal-core/src/formats/detect.rs`.
+- **Owns** `crates/bytestream-core/src/formats/mod.rs`,
+  `crates/bytestream-core/src/formats/detect.rs`.
 - **Serves** MUS-032.
 - **Security.** Boundaries TB6, TB9; threats TM-T20, TM-T28. Verifies
   SEC-MED-001, SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008,
@@ -1400,8 +1400,8 @@ returns the whole expected value.
 ### WP-010 ID3v2 container and frames
 
 - **Wave** 1 · **Size** L · **Depends on** WP-004, WP-005, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/id3v2/`,
-  `crates/gunmetal-testkit/src/id3v2.rs`.
+- **Owns** `crates/bytestream-core/src/formats/id3v2/`,
+  `crates/bytestream-testkit/src/id3v2.rs`.
 - **Serves** MUS-032, MUS-034, MUS-039, LIB-059, LIB-134, MUS-154;
   API-CAT-01 to API-CAT-06, API-CAT-11.
 - **Security.** Boundaries TB6, TB9; threats TM-T20, TM-T29. Verifies
@@ -1441,8 +1441,8 @@ returns the whole expected value.
 ### WP-011 ID3v1 and APEv2
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-005, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/id3v1.rs`, `crates/gunmetal-core/src/formats/ape.rs`,
-  `crates/gunmetal-testkit/src/id3v1.rs`, `crates/gunmetal-testkit/src/ape.rs`.
+- **Owns** `crates/bytestream-core/src/formats/id3v1.rs`, `crates/bytestream-core/src/formats/ape.rs`,
+  `crates/bytestream-testkit/src/id3v1.rs`, `crates/bytestream-testkit/src/ape.rs`.
 - **Serves** MUS-034, LIB-028 (finding the regions the identity hash skips),
   MUS-084 (ReplayGain in APE tags).
 - **Security.** Boundaries TB6, TB9; threats TM-T20. Verifies SEC-MED-001,
@@ -1464,8 +1464,8 @@ returns the whole expected value.
 ### WP-012 FLAC metadata blocks
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-005, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/flac/metadata.rs`,
-  `crates/gunmetal-testkit/src/flac.rs`. (`formats/flac/mod.rs` is a
+- **Owns** `crates/bytestream-core/src/formats/flac/metadata.rs`,
+  `crates/bytestream-testkit/src/flac.rs`. (`formats/flac/mod.rs` is a
   registry file shared with WP-013 in the same wave.)
 - **Serves** MUS-032, MUS-021, LIB-028 (STREAMINFO MD5), MUS-039,
   MUS-154; API-CAT-04, API-CAT-05.
@@ -1491,8 +1491,8 @@ returns the whole expected value.
 ### WP-013 FLAC frame index
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/flac/frames.rs`,
-  `crates/gunmetal-testkit/src/flac_frames.rs`.
+- **Owns** `crates/bytestream-core/src/formats/flac/frames.rs`,
+  `crates/bytestream-testkit/src/flac_frames.rs`.
 - **Serves** MUS-071, MUS-230, MUS-067; API-CAT-05.
 - **Security.** Boundaries TB6, TB9; threats TM-T20. Verifies SEC-MED-001,
   SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008, SEC-TM-032,
@@ -1517,8 +1517,8 @@ returns the whole expected value.
 ### WP-014 Vorbis comments and embedded pictures
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-005, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/vorbis_comment.rs`,
-  `crates/gunmetal-testkit/src/vorbis_comment.rs`.
+- **Owns** `crates/bytestream-core/src/formats/vorbis_comment.rs`,
+  `crates/bytestream-testkit/src/vorbis_comment.rs`.
 - **Serves** MUS-034, MUS-039, MUS-154; LIB-059.
 - **Security.** Boundaries TB6, TB9; threats TM-T20, TM-T29. Verifies
   SEC-MED-001, SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008,
@@ -1538,8 +1538,8 @@ returns the whole expected value.
 ### WP-015 Ogg pages and packets
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/ogg.rs`,
-  `crates/gunmetal-testkit/src/ogg.rs`.
+- **Owns** `crates/bytestream-core/src/formats/ogg.rs`,
+  `crates/bytestream-testkit/src/ogg.rs`.
 - **Serves** MUS-032, MUS-069, MUS-071, MUS-230.
 - **Security.** Boundaries TB6, TB9; threats TM-T20. Verifies SEC-MED-001,
   SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008, SEC-TM-032,
@@ -1563,8 +1563,8 @@ returns the whole expected value.
 ### WP-016 Opus and Vorbis stream headers
 
 - **Wave** 1 · **Size** S · **Depends on** WP-004, WP-005, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/opus.rs`,
-  `crates/gunmetal-core/src/formats/vorbis.rs`, `crates/gunmetal-testkit/src/opus.rs`.
+- **Owns** `crates/bytestream-core/src/formats/opus.rs`,
+  `crates/bytestream-core/src/formats/vorbis.rs`, `crates/bytestream-testkit/src/opus.rs`.
 - **Serves** MUS-069 (pre-skip), MUS-085 (output gain), MUS-021.
 - **Security.** Boundaries TB6, TB9; threats TM-T20. Verifies SEC-MED-001,
   SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008, SEC-TM-032,
@@ -1584,9 +1584,9 @@ returns the whole expected value.
 ### WP-017 MP4 boxes, audio sample entries and item lists
 
 - **Wave** 1 · **Size** L · **Depends on** WP-004, WP-005, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/mp4/boxes.rs`,
-  `crates/gunmetal-core/src/formats/mp4/audio.rs`, `crates/gunmetal-core/src/formats/mp4/ilst.rs`,
-  `crates/gunmetal-core/src/formats/mp4/probe.rs`, `crates/gunmetal-testkit/src/mp4.rs`.
+- **Owns** `crates/bytestream-core/src/formats/mp4/boxes.rs`,
+  `crates/bytestream-core/src/formats/mp4/audio.rs`, `crates/bytestream-core/src/formats/mp4/ilst.rs`,
+  `crates/bytestream-core/src/formats/mp4/probe.rs`, `crates/bytestream-testkit/src/mp4.rs`.
   (`formats/mp4/mod.rs` is a registry file shared with WP-018 in the same
   wave; the `probe` entry point lives in `probe.rs`.)
 - **Serves** MUS-032 (AAC and ALAC in MP4), MUS-034, MUS-039, MUS-069
@@ -1617,8 +1617,8 @@ returns the whole expected value.
 ### WP-018 MP4 sample tables
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/mp4/sample_table.rs`,
-  `crates/gunmetal-testkit/src/mp4_samples.rs`.
+- **Owns** `crates/bytestream-core/src/formats/mp4/sample_table.rs`,
+  `crates/bytestream-testkit/src/mp4_samples.rs`.
 - **Serves** MUS-071, MUS-230.
 - **Security.** Boundaries TB6, TB9; threats TM-T20. Verifies SEC-MED-001,
   SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008, SEC-TM-032,
@@ -1638,8 +1638,8 @@ returns the whole expected value.
 ### WP-019 MPEG audio frames and encoder headers
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-005, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/mpa.rs`,
-  `crates/gunmetal-testkit/src/mpa.rs`.
+- **Owns** `crates/bytestream-core/src/formats/mpa.rs`,
+  `crates/bytestream-testkit/src/mpa.rs`.
 - **Serves** MUS-032, MUS-069 (LAME delay and padding), MUS-071, MUS-084
   (LAME ReplayGain), MUS-230.
 - **Security.** Boundaries TB6, TB9; threats TM-T20. Verifies SEC-MED-001,
@@ -1664,8 +1664,8 @@ returns the whole expected value.
 ### WP-020 RIFF WAV and AIFF
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-005, WP-007.
-- **Owns** `crates/gunmetal-core/src/formats/riff.rs`,
-  `crates/gunmetal-core/src/formats/aiff.rs`, `crates/gunmetal-testkit/src/riff.rs`.
+- **Owns** `crates/bytestream-core/src/formats/riff.rs`,
+  `crates/bytestream-core/src/formats/aiff.rs`, `crates/bytestream-testkit/src/riff.rs`.
 - **Serves** MUS-032 (PCM WAV, AIFF where the browser allows).
 - **Security.** Boundaries TB6, TB9; threats TM-T20. Verifies SEC-MED-001,
   SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008, SEC-TM-032,
@@ -1685,7 +1685,7 @@ returns the whole expected value.
 ### WP-021 Lyrics parser
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-005.
-- **Owns** `crates/gunmetal-core/src/lyrics.rs`.
+- **Owns** `crates/bytestream-core/src/lyrics.rs`.
 - **Serves** MUS-154, MUS-155; API-CAT-06. Word stamps are parsed
   because R1 libraries already contain Enhanced LRC files and the parser
   must handle them as untrusted input either way; showing lyrics word by
@@ -1721,8 +1721,8 @@ returns the whole expected value.
 ### WP-023 HTTP header parsers
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-005.
-- **Owns** `crates/gunmetal-core/src/http/` (`crates/gunmetal-core/src/http/mod.rs`, `crates/gunmetal-core/src/http/range.rs`,
-  `crates/gunmetal-core/src/http/forwarded.rs`).
+- **Owns** `crates/bytestream-core/src/http/` (`crates/bytestream-core/src/http/mod.rs`, `crates/bytestream-core/src/http/range.rs`,
+  `crates/bytestream-core/src/http/forwarded.rs`).
 - **Serves** ACC-097; API-STR-03, API-SET-01. (ACC-134, the path prefix,
   is R1.2, WP-151; it reuses these parsers unchanged.)
 - **Security.** Boundaries TB1, TB2; threats TM-T05, TM-T09. Verifies
@@ -1764,7 +1764,7 @@ returns the whole expected value.
 - **Wave** 1 · **Size** S (was M; the exclusion pattern language moved to
   WP-140 in R1.1, because exclusion rules, LIB-006, are R1.1) · **Depends
   on** WP-005.
-- **Owns** `crates/gunmetal-core/src/path.rs`.
+- **Owns** `crates/bytestream-core/src/path.rs`.
 - **Serves** ADM-025 (the root refusal behind the live checks), LIB-007,
   LIB-204 (containment for links); API-CAT-10, API-LIB-02. (LIB-006 is
   R1.1, WP-140; folder view, LIB-008, is R1.3 and reuses the display
@@ -1790,7 +1790,7 @@ returns the whole expected value.
 ### WP-025 Queue document and verbs
 
 - **Wave** 1 · **Size** L · **Depends on** WP-005, WP-006.
-- **Owns** `crates/gunmetal-core/src/queue/`.
+- **Owns** `crates/bytestream-core/src/queue/`.
 - **Serves** MUS-116 to MUS-119, MUS-122, MUS-123, MUS-077, LAT-009;
   API-QUE-01 to API-QUE-03. (Reordering while shuffled, MUS-120, is R1.1,
   WP-142; the suggestions that fill the Continue with lane, MUS-129, and
@@ -1844,7 +1844,7 @@ returns the whole expected value.
 
 - **Wave** 1 · **Size** S (was M; shuffle by album and reshuffle the rest
   moved to WP-142 in R1.1) · **Depends on** WP-005.
-- **Owns** `crates/gunmetal-core/src/shuffle.rs`.
+- **Owns** `crates/bytestream-core/src/shuffle.rs`.
 - **Serves** MUS-126 (random and spread out). (MUS-127, MUS-128 and
   MUS-120 are R1.1, WP-142.)
 - **Security.** Boundaries TB4; threats TM-T09. Verifies no requirement of
@@ -1873,7 +1873,7 @@ returns the whole expected value.
 ### WP-028 Gain decision
 
 - **Wave** 1 · **Size** S · **Depends on** WP-005.
-- **Owns** `crates/gunmetal-core/src/gain.rs`.
+- **Owns** `crates/bytestream-core/src/gain.rs`.
 - **Serves** MUS-084, MUS-085, MUS-087, MUS-088, MUS-089. (The decision
   already reports its source and clamp, so showing the gain applied,
   MUS-090, and mono and balance, CLI-151, both R1.1, need only the
@@ -1899,7 +1899,7 @@ returns the whole expected value.
 ### WP-030 Player state machine
 
 - **Wave** 1 · **Size** S · **Depends on** WP-001.
-- **Owns** `crates/gunmetal-core/src/player.rs`.
+- **Owns** `crates/bytestream-core/src/player.rs`.
 - **Serves** player.md "One playback model" (a proposal); MUS-079,
   ACC-069. The "stopped by the owner" transition is part of player.md's
   diagram and stays here; the admin action that triggers it (ADM-102) is
@@ -1918,7 +1918,7 @@ returns the whole expected value.
 ### WP-031 Token and secret formats
 
 - **Wave** 1 · **Size** M · **Depends on** WP-005, WP-006.
-- **Owns** `crates/gunmetal-core/src/token/`.
+- **Owns** `crates/bytestream-core/src/token/`.
 - **Serves** ACC-122, INT-023; API-STR-01.
 - **Security.** Boundaries TB4; threats TM-T16, TM-T67. Verifies
   SEC-API-026, SEC-API-027.
@@ -1936,7 +1936,7 @@ returns the whole expected value.
   decision 8 of the security baseline). The core never
   sees key bytes: it hands the message to a `MacProvider` and gets the tag
   back, so the server can sign and verify without calling
-  `Secret::expose` outside `gunmetal-secrets` (see the ground rules).
+  `Secret::expose` outside `bytestream-secrets` (see the ground rules).
 - **Not in scope.** Session lookup and visibility checks (WP-082).
 - **Interface sketch.** `pub trait MacProvider { fn current_kid(&self) -> u8; fn mac(&self, kid: u8, msg: &[u8]) -> Option<[u8; 32]>; }`;
   `pub fn sign(fields: &CapFields, mac: &dyn MacProvider) -> String`;
@@ -1962,7 +1962,7 @@ returns the whole expected value.
 ### WP-032 Rate-limit arithmetic
 
 - **Wave** 1 · **Size** S · **Depends on** WP-005.
-- **Owns** `crates/gunmetal-core/src/ratelimit.rs`.
+- **Owns** `crates/bytestream-core/src/ratelimit.rs`.
 - **Serves** ACC-063, INT-012; API-AUTH-07.
 - **Security.** Boundaries TB1, TB2; threats TM-T04, TM-T09. Verifies
   SEC-API-056, SEC-API-057, SEC-NET-051, SEC-NET-052, SEC-IAM-101 (the
@@ -1996,7 +1996,7 @@ returns the whole expected value.
 ### WP-033 Authorisation policy
 
 - **Wave** 1 · **Size** M · **Depends on** WP-006.
-- **Owns** `crates/gunmetal-core/src/authz/`.
+- **Owns** `crates/bytestream-core/src/authz/`.
 - **Serves** ACC-120, ACC-121, ACC-030, ACC-037; every route. (Roles are
   capability presets, so a second administrator, ACC-040, R1.2, WP-152,
   needs no change here; the key no-escalation rule, INT-022, is R2 with
@@ -2056,8 +2056,8 @@ returns the whole expected value.
 
 - **Wave** 1 · **Size** M · **Depends on** WP-002 (accepted), WP-005,
   WP-006.
-- **Owns** `crates/gunmetal-core/src/userdata/` (`crates/gunmetal-core/src/userdata/event.rs`, `crates/gunmetal-core/src/userdata/hlc.rs`,
-  `crates/gunmetal-core/src/userdata/merge.rs`).
+- **Owns** `crates/bytestream-core/src/userdata/` (`crates/bytestream-core/src/userdata/event.rs`, `crates/bytestream-core/src/userdata/hlc.rs`,
+  `crates/bytestream-core/src/userdata/merge.rs`).
 - **Serves** CLI-093, MUS-180, MUS-182 to MUS-184, LAT-006, LAT-007;
   API-LOG-01 to API-LOG-04; the conflict table in api-needs.md. (Ratings,
   MUS-181, and dismissals, DIS-022 and DIS-023, are R1.1, WP-141; the
@@ -2092,7 +2092,7 @@ returns the whole expected value.
 ### WP-035 Log segment framing
 
 - **Wave** 1 · **Size** M · **Depends on** WP-002 (accepted), WP-004.
-- **Owns** `crates/gunmetal-core/src/logframe.rs`.
+- **Owns** `crates/bytestream-core/src/logframe.rs`.
 - **Serves** ADM-078, ADM-058; LAT-007.
 - **Security.** Boundaries TB10; threats TM-T60. Verifies SEC-MED-001,
   SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008, SEC-TM-032,
@@ -2114,7 +2114,7 @@ returns the whole expected value.
 ### WP-036 Collation: folding and natural sort
 
 - **Wave** 1 · **Size** M · **Depends on** WP-005.
-- **Owns** `crates/gunmetal-core/src/collate.rs`.
+- **Owns** `crates/bytestream-core/src/collate.rs`.
 - **Serves** MUS-020, DIS-085. (The alphabet jump, DIS-101 and CLI-040, is
   R1.1, WP-147, which adds the jump letter on top of these sort keys.)
 - **Security.** Boundaries TB4; threats TM-T09. Verifies no requirement of
@@ -2134,7 +2134,7 @@ returns the whole expected value.
 ### WP-037 Artwork placeholder and palette
 
 - **Wave** 1 · **Size** M · **Depends on** WP-001.
-- **Owns** `crates/gunmetal-core/src/imagedata.rs`.
+- **Owns** `crates/bytestream-core/src/imagedata.rs`.
 - **Serves** LIB-142, MUS-110; API-SYNC-05, API-CAT-07.
 - **Security.** Boundaries TB6; threats TM-T28. Verifies no requirement of
   its own: it holds no security control, and the rules it relies on are
@@ -2162,7 +2162,7 @@ returns the whole expected value.
 ### WP-038 One-time codes
 
 - **Wave** 1 · **Size** S · **Depends on** WP-005, WP-006.
-- **Owns** `crates/gunmetal-core/src/otp.rs`.
+- **Owns** `crates/bytestream-core/src/otp.rs`.
 - **Serves** ACC-001, ACC-064; API-AUTH-01.
 - **Security.** Boundaries TB1, TB4; threats TM-T04, TM-T06, TM-T64.
   Verifies SEC-IAM-007, SEC-IAM-056.
@@ -2188,7 +2188,7 @@ returns the whole expected value.
 ### WP-039 Wire codec
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004, WP-006.
-- **Owns** `crates/gunmetal-core/src/wire.rs`.
+- **Owns** `crates/bytestream-core/src/wire.rs`.
 - **Serves** API-SYS-03, API-SYNC-01, API-SYNC-02. The version negotiation
   lets the server refuse a mismatched client with a clear answer in R1;
   keeping old native clients working across versions (CLI-032) is R2.
@@ -2212,7 +2212,7 @@ returns the whole expected value.
 ### WP-040 Catalogue types
 
 - **Wave** 1 · **Size** M · **Depends on** WP-005, WP-006.
-- **Owns** `crates/gunmetal-core/src/catalog/`.
+- **Owns** `crates/bytestream-core/src/catalog/`.
 - **Serves** API-CAT-01 to API-CAT-10 (the types); LAT-001; the synced
   fields behind MUS-051, MUS-054, MUS-060 and LIB-146 (artist and album
   aggregates, sort fields, the genre index and technical fields, which the
@@ -2247,8 +2247,8 @@ returns the whole expected value.
 ### WP-041 WebAuthn data parsing
 
 - **Wave** 1 · **Size** M · **Depends on** WP-004.
-- **Owns** `crates/gunmetal-core/src/webauthn/` (`crates/gunmetal-core/src/webauthn/cbor.rs`, `crates/gunmetal-core/src/webauthn/cose.rs`,
-  `crates/gunmetal-core/src/webauthn/authdata.rs`).
+- **Owns** `crates/bytestream-core/src/webauthn/` (`crates/bytestream-core/src/webauthn/cbor.rs`, `crates/bytestream-core/src/webauthn/cose.rs`,
+  `crates/bytestream-core/src/webauthn/authdata.rs`).
 - **Serves** ACC-050; API-AUTH-03, API-AUTH-04.
 - **Security.** Boundaries TB1, TB4; threats TM-T03, TM-T20. Verifies
   SEC-MED-001, SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008,
@@ -2268,13 +2268,13 @@ returns the whole expected value.
 ### WP-042 Store foundation
 
 - **Wave** 1 · **Size** M · **Depends on** WP-007, WP-122, WP-126.
-- **Owns** `crates/gunmetal-store/` (creates the crate: `crates/gunmetal-store/Cargo.toml`,
-  `crates/gunmetal-store/src/lib.rs`, `crates/gunmetal-store/src/writer.rs`, `crates/gunmetal-store/src/readers.rs`, `crates/gunmetal-store/src/schema.rs`).
+- **Owns** `crates/bytestream-store/` (creates the crate: `crates/bytestream-store/Cargo.toml`,
+  `crates/bytestream-store/src/lib.rs`, `crates/bytestream-store/src/writer.rs`, `crates/bytestream-store/src/readers.rs`, `crates/bytestream-store/src/schema.rs`).
 - **Serves** ADM-080, ADM-077, ADM-058.
 - **Security.** Boundaries TB10; threats TM-T58, TM-T60. Verifies
   SEC-API-066, SEC-TM-039, SEC-HIS-038, SEC-PRV-050, SEC-TM-050.
 - **Scope.** Open the cache through the one connection opener in
-  `gunmetal-fs` (WP-126) with the pragmas in this plan, `secure_delete=ON`
+  `bytestream-fs` (WP-126) with the pragmas in this plan, `secure_delete=ON`
   on every connection; the single writer thread; the reader pool; schema
   registration by parts and the digest; the data-class check of WP-122
   against the live schema at open; discard-and-rebuild when the digest or
@@ -2303,12 +2303,12 @@ returns the whole expected value.
 ### WP-043 Server skeleton, command line and configuration
 
 - **Wave** 1 · **Size** M · **Depends on** WP-005, WP-006, WP-007, WP-126.
-- **Owns** `crates/gunmetal-server/` (creates the crate: `crates/gunmetal-server/Cargo.toml`,
-  `crates/gunmetal-server/src/main.rs`, `crates/gunmetal-server/src/lib.rs`, `crates/gunmetal-server/src/cli.rs`, `crates/gunmetal-server/src/config.rs`,
-  `crates/gunmetal-server/src/datadir.rs`, `crates/gunmetal-server/src/app.rs`, `crates/gunmetal-server/src/bus.rs`,
-  `crates/gunmetal-server/src/clock.rs`, `crates/gunmetal-server/src/log.rs`).
+- **Owns** `crates/bytestream-server/` (creates the crate: `crates/bytestream-server/Cargo.toml`,
+  `crates/bytestream-server/src/main.rs`, `crates/bytestream-server/src/lib.rs`, `crates/bytestream-server/src/cli.rs`, `crates/bytestream-server/src/config.rs`,
+  `crates/bytestream-server/src/datadir.rs`, `crates/bytestream-server/src/app.rs`, `crates/bytestream-server/src/bus.rs`,
+  `crates/bytestream-server/src/clock.rs`, `crates/bytestream-server/src/log.rs`).
   The route registry and the HTTP listener moved to WP-118 in review: they
-  need `gunmetal-http` (WP-044), which is in this same wave.
+  need `bytestream-http` (WP-044), which is in this same wave.
 - **Serves** ADM-001, ADM-006, ADM-007, ADM-079, ADM-090, ADM-119 (the
   logger); API-SYS-07 (the hooks).
 - **Security.** Boundaries TB10, TB11; threats TM-T27, TM-T54, TM-T55,
@@ -2318,7 +2318,7 @@ returns the whole expected value.
   SEC-MED-062, SEC-TM-041, SEC-TM-046, SEC-TM-057, SEC-HIS-004 (the
   configuration schema; the sign-in pathways are WP-064's), SEC-HIS-021,
   SEC-PRV-042, SEC-PRV-043, SEC-PRV-044, SEC-STD-023.
-- **Scope.** The `gunmetal` binary and its subcommands (`serve`, `doctor`,
+- **Scope.** The `bytestream` binary and its subcommands (`serve`, `doctor`,
   `admin recover`, `migrate`, `rebuild`, `snapshot restore`, and the hidden
   worker entry), parsed by hand, with no subcommand or flag that takes a
   secret (SEC-OPS-014); the configuration file and environment, including
@@ -2364,13 +2364,13 @@ returns the whole expected value.
   level switching off after 24 hours on a manual clock, and switching it
   on emitting exactly one debug-level event into a recording sink,
   compared as a whole value. Integration:
-  `gunmetal serve` on an empty directory creates the layout with the right
+  `bytestream serve` on an empty directory creates the layout with the right
   modes and reads its own dumpable flag as 0.
 
 ### WP-044 HTTP foundation
 
 - **Wave** 1 · **Size** L · **Depends on** WP-006.
-- **Owns** `crates/gunmetal-http/` (creates the crate).
+- **Owns** `crates/bytestream-http/` (creates the crate).
 - **Serves** ACC-120, ACC-123, ACC-124 (cookie handling primitives),
   INT-001, INT-007, INT-023; the route table and request pipeline of
   web-and-api-security.md; API-SYS-09.
@@ -2404,7 +2404,7 @@ returns the whole expected value.
   extraction from the session cookie and the `Authorization` header only,
   refusing any credential-shaped query parameter or path segment and any
   request carrying two credentials (SEC-API-004, SEC-EXT-006,
-  SEC-HIS-041), the `Gunmetal-Request: 1` header on every
+  SEC-HIS-041), the `Bytestream-Request: 1` header on every
   cookie-authenticated request whatever its method, checked with 403
   before authentication (SEC-API-033), `Sec-Fetch-Site` and `Origin`
   checks for cookie credentials (SEC-API-034, SEC-IAM-040, SEC-CLI-007),
@@ -2452,7 +2452,7 @@ returns the whole expected value.
   golden table; bodies over the cap give 413 before decoding; a gzip body
   gives 415; a credential in a query string or path segment gives 400; a
   `Host` not on the allow-list gives 421; a cookie request without the
-  `Gunmetal-Request` header gives 403 on every method; a cross-site
+  `Bytestream-Request` header gives 403 on every method; a cross-site
   `Sec-Fetch-Site` gives 403; extra, duplicate and repeated fields give
   400; a forced panic in a test-only route gives the generic 500 body,
   compared whole.
@@ -2460,8 +2460,8 @@ returns the whole expected value.
 ### WP-045 Worker sandbox
 
 - **Wave** 1 · **Size** M · **Depends on** WP-006.
-- **Owns** `crates/gunmetal-worker/` (creates the crate: `crates/gunmetal-worker/Cargo.toml`,
-  `crates/gunmetal-worker/src/lib.rs`, `crates/gunmetal-worker/src/sandbox/`).
+- **Owns** `crates/bytestream-worker/` (creates the crate: `crates/bytestream-worker/Cargo.toml`,
+  `crates/bytestream-worker/src/lib.rs`, `crates/bytestream-worker/src/sandbox/`).
 - **Serves** the worker isolation the security baseline puts in R1
   (TB6).
 - **Security.** Boundaries TB6; threats TM-T21, TM-T23, TM-T52, TM-T53.
@@ -2512,9 +2512,9 @@ returns the whole expected value.
   the test-hook feature for these tests to run at all, which is a gate
   change request to the integrator, not an edit to `gate.sh`.
 - **Owns, in detail.** The syscall allowlist lives in its own file,
-  `crates/gunmetal-worker/src/sandbox/syscalls.rs`, so that its ownership
+  `crates/bytestream-worker/src/sandbox/syscalls.rs`, so that its ownership
   can pass to WP-079 in wave 3. The program list,
-  `crates/gunmetal-worker/src/sandbox/programs.rs`, is a registry file
+  `crates/bytestream-worker/src/sandbox/programs.rs`, is a registry file
   (see the shared-file table).
 - **Risks.** CI runners' kernels decide which Landlock ABI is testable
   (unverified for GitHub's runners). The seccomp allowlist is derived from
@@ -2528,8 +2528,8 @@ returns the whole expected value.
 
 - **Wave** 1 · **Size** M · **Depends on** WP-002 (accepted), WP-125
   (identity record accepted, SEC-STD-006), WP-005, WP-007, WP-122, WP-126.
-- **Owns** `crates/gunmetal-durable/` (creates the crate: `crates/gunmetal-durable/Cargo.toml`,
-  `crates/gunmetal-durable/src/lib.rs`, `crates/gunmetal-durable/src/identity/`).
+- **Owns** `crates/bytestream-durable/` (creates the crate: `crates/bytestream-durable/Cargo.toml`,
+  `crates/bytestream-durable/src/lib.rs`, `crates/bytestream-durable/src/identity/`).
 - **Serves** ACC-013, ADM-056, ADM-057, ADM-058; INT-008.
 - **Security.** Boundaries TB4, TB10; threats TM-T12, TM-T57, TM-T60.
   Verifies SEC-IAM-001, SEC-IAM-004, SEC-TM-050, SEC-TM-051, SEC-OPS-048,
@@ -2592,8 +2592,8 @@ returns the whole expected value.
 - **Wave** 1 · **Size** L (was M; it gained the CSPRNG door, the KDF
   floor, key revocation, the crypto module and the public-ID minting
   function) · **Depends on** WP-005, WP-006, WP-008, WP-122, WP-126.
-- **Owns** `crates/gunmetal-secrets/` (creates the crate; the crypto door
-  is `crates/gunmetal-secrets/src/crypto/`),
+- **Owns** `crates/bytestream-secrets/` (creates the crate; the crypto door
+  is `crates/bytestream-secrets/src/crypto/`),
   `crates/xtask/src/crypto_inventory.rs`.
 - **Serves** ACC-123, ACC-122 (key rotation).
 - **Security.** Boundaries TB10, TB12; threats TM-T57, TM-T10. Verifies SEC-OPS-011,
@@ -2674,7 +2674,7 @@ returns the whole expected value.
   configuration comes from the secrets crate's crypto module, WP-047,
   which is wave 1; no wave 2 package depends on it) · **Size** M ·
   **Depends on** WP-005, WP-006, WP-047.
-- **Owns** `crates/gunmetal-egress/` (creates the crate).
+- **Owns** `crates/bytestream-egress/` (creates the crate).
 - **Serves** ACC-113, LIB-108, ADM-129; API-SET-02.
 - **Security.** Boundaries TB8; threats TM-T30, TM-T32, TM-T33, TM-T36.
   Verifies SEC-EXT-001, SEC-EXT-002, SEC-EXT-003, SEC-EXT-004, SEC-EXT-005,
@@ -2795,10 +2795,10 @@ returns the whole expected value.
   `backup/`, `restore/`, `erasure/` and `tests/route_security/`; in the
   core, `authz/`, `token/`, `crypto.rs`, `audit_event.rs`,
   `client_context.rs`, `retention.rs`, `formats/`, `tags/`, `webauthn/`,
-  `http/`, `inflate.rs` and `provider/`; `gunmetal-secrets/`,
-  `gunmetal-egress/`, `gunmetal-durable/src/audit/`,
-  `gunmetal-fs/src/sqlite.rs`, `gunmetal-worker/src/sandbox/` and
-  `gunmetal-names/`. A package that creates a security-sensitive path not
+  `http/`, `inflate.rs` and `provider/`; `bytestream-secrets/`,
+  `bytestream-egress/`, `bytestream-durable/src/audit/`,
+  `bytestream-fs/src/sqlite.rs`, `bytestream-worker/src/sandbox/` and
+  `bytestream-names/`. A package that creates a security-sensitive path not
   on the list adds one sorted line. `supply-chain/js-direct-deps.toml`,
   empty until the web client adds a direct dependency, and an xtask
   check that fails when a `package.json` in the repository lists a
@@ -2898,8 +2898,8 @@ returns the whole expected value.
 - **Wave** 1 · **Size** S · **Depends on** WP-004; conditional on owner
   decision 4 admitting a pure-Rust inflate crate to the core's reviewed
   allowlist (SEC-SUP-025).
-- **Owns** `crates/gunmetal-core/src/inflate.rs`,
-  `crates/gunmetal-fuzz/src/inflate.rs`, `fuzz/fuzz_targets/inflate.rs`,
+- **Owns** `crates/bytestream-core/src/inflate.rs`,
+  `crates/bytestream-fuzz/src/inflate.rs`, `fuzz/fuzz_targets/inflate.rs`,
   `fuzz/seeds/inflate/`.
 - **Serves** LIB-142 (artwork from PNG), the parse contract.
 - **Security.** Boundaries TB6; threats TM-T29. Verifies SEC-MED-009,
@@ -2935,7 +2935,7 @@ returns the whole expected value.
   ACC-080's invitation landing on the project site.
 - **Security.** Boundaries TB1, TB12; threats TM-T70. Verifies
   SEC-SUP-008, SEC-STD-016, SEC-PRV-054, SEC-PRV-055, SEC-HIS-061 (in R1:
-  gunmetal.tv serves only static content, and no other project-run service
+  bytestream.sh serves only static content, and no other project-run service
   exists without a new architecture record; the name-service clauses
   apply from R2 with WP-129).
 - **Why it exists.** WP-129 held both the project's per-server name
@@ -2945,7 +2945,7 @@ returns the whole expected value.
   here and WP-129 keeps only the service, in R2.
 - **Scope.** `security.txt` with every required field (SEC-SUP-008); HSTS
   with preload on every domain the project operates, which in R1 is
-  gunmetal.tv only (SEC-STD-016); a privacy notice for every project
+  bytestream.sh only (SEC-STD-016); a privacy notice for every project
   service and no third-party analytics (SEC-PRV-054); invite landing pages
   that keep the secret in the fragment and run no script that reads it
   (SEC-PRV-055; the share landing pages join in R1.2 with WP-134); the
@@ -2962,7 +2962,7 @@ returns the whole expected value.
 ### WP-138 Retention schedule (added in the second security pass; split from WP-133)
 
 - **Wave** 1 · **Size** S · **Depends on** WP-005.
-- **Owns** `crates/gunmetal-core/src/retention.rs` (moved from WP-133).
+- **Owns** `crates/bytestream-core/src/retention.rs` (moved from WP-133).
 - **Serves** ACC-118, ADM-110 (retention shown in settings); the privacy
   notice's retention section.
 - **Security.** Boundaries TB10; threats TM-T18, TM-T59. Verifies
@@ -3013,7 +3013,7 @@ also runs in this wave.
 ### WP-049 ID3 tag mapping
 
 - **Wave** 2 · **Size** M · **Depends on** WP-010, WP-011, WP-040.
-- **Owns** `crates/gunmetal-core/src/tags/id3.rs` (`tags/mod.rs` is a
+- **Owns** `crates/bytestream-core/src/tags/id3.rs` (`tags/mod.rs` is a
   registry file shared with WP-050 and WP-051).
 - **Serves** MUS-001 to MUS-004, MUS-011, MUS-012, MUS-017, MUS-020,
   MUS-034, MUS-036, MUS-084, LIB-059; API-CAT-01 to API-CAT-03. Every
@@ -3045,7 +3045,7 @@ also runs in this wave.
 ### WP-050 Vorbis comment tag mapping
 
 - **Wave** 2 · **Size** M · **Depends on** WP-014, WP-040.
-- **Owns** `crates/gunmetal-core/src/tags/vorbis.rs`.
+- **Owns** `crates/bytestream-core/src/tags/vorbis.rs`.
 - **Serves** as WP-049, for FLAC, Ogg Vorbis and Opus; MUS-085 (R128
   tags).
 - **Security.** Boundaries TB6, TB9; threats TM-T07, TM-T20. Verifies
@@ -3064,8 +3064,8 @@ also runs in this wave.
 ### WP-051 MP4, APE and RIFF tag mapping
 
 - **Wave** 2 · **Size** M · **Depends on** WP-011, WP-017, WP-020, WP-040.
-- **Owns** `crates/gunmetal-core/src/tags/mp4.rs`, `crates/gunmetal-core/src/tags/ape.rs`,
-  `crates/gunmetal-core/src/tags/riff.rs`.
+- **Owns** `crates/bytestream-core/src/tags/mp4.rs`, `crates/bytestream-core/src/tags/ape.rs`,
+  `crates/bytestream-core/src/tags/riff.rs`.
 - **Serves** as WP-049, for MP4, APE and WAV or AIFF files; MUS-069 (via
   `iTunSMPB`).
 - **Security.** Boundaries TB6, TB9; threats TM-T07, TM-T20. Verifies
@@ -3085,7 +3085,7 @@ also runs in this wave.
 ### WP-052 File probe
 
 - **Wave** 2 · **Size** L · **Depends on** WP-009 to WP-020, WP-040.
-- **Owns** `crates/gunmetal-core/src/probe/`.
+- **Owns** `crates/bytestream-core/src/probe/`.
 - **Serves** MUS-021, MUS-032, MUS-069, MUS-071, LIB-019, LIB-028 (identity
   inputs), LIB-059, LIB-193; API-CAT-04, API-CAT-05, API-CAT-11.
 - **Security.** Boundaries TB6, TB9; threats TM-T20, TM-T29. Verifies
@@ -3119,7 +3119,7 @@ also runs in this wave.
 ### WP-053 Artist credits and splitting
 
 - **Wave** 2 · **Size** M · **Depends on** WP-034, WP-036, WP-040.
-- **Owns** `crates/gunmetal-core/src/music/credits.rs` (`music/mod.rs` is a
+- **Owns** `crates/bytestream-core/src/music/credits.rs` (`music/mod.rs` is a
   registry file).
 - **Serves** MUS-001 to MUS-004, MUS-006, MUS-035; API-CAT-01, API-LIB-07.
   (Roles shown as roles, MUS-005, and one artist page across libraries,
@@ -3145,7 +3145,7 @@ also runs in this wave.
 ### WP-054 Search index
 
 - **Wave** 2 · **Size** L · **Depends on** WP-036, WP-040.
-- **Owns** `crates/gunmetal-core/src/search/`.
+- **Owns** `crates/bytestream-core/src/search/`.
 - **Serves** DIS-083 to DIS-085, MUS-061; API-HOME-05, API-SYNC-07 (the
   fallback path, if needed). (Mood search, role filters, scoping to one
   library and finding inside a list, DIS-086 to DIS-088 and DIS-091, are
@@ -3181,7 +3181,7 @@ also runs in this wave.
 ### WP-055 Playback decision engine
 
 - **Wave** 2 · **Size** S · **Depends on** WP-028, WP-040.
-- **Owns** `crates/gunmetal-core/src/decision.rs`.
+- **Owns** `crates/bytestream-core/src/decision.rs`.
 - **Serves** MUS-099, MUS-229, MUS-236 (the R1 track details view,
   register D-83); API-CAT-09, API-SES-01. (The same reasons shown to
   admins per session, ADM-100 and INT-134, are R1.2, WP-153. The full
@@ -3223,8 +3223,8 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** L · **Depends on** WP-003 (ADR 4 accepted), WP-012,
   WP-013, WP-015, WP-016, WP-017, WP-019.
-- **Owns** `crates/gunmetal-core/src/package/`,
-  `crates/gunmetal-testkit/src/fmp4.rs`.
+- **Owns** `crates/bytestream-core/src/package/`,
+  `crates/bytestream-testkit/src/fmp4.rs`.
 - **Serves** MUS-230, MUS-067, MUS-069, MUS-070; API-STR-04.
 - **Security.** Boundaries TB6; threats TM-T20, TM-T21. Verifies
   SEC-MED-001, SEC-MED-007 (the packager takes the step budget and
@@ -3232,7 +3232,7 @@ also runs in this wave.
   SEC-MED-018, SEC-MED-023 and SEC-MED-024: this code is a sans-I/O core
   function that is linked into the worker and called only there, never
   from the server crate. WP-001's dependency check fails if
-  `gunmetal-server` calls `package::media_segment` or `package::init_segment`
+  `bytestream-server` calls `package::media_segment` or `package::init_segment`
   directly.
 - **Scope.** Write an initialisation segment and media segments of
   fragmented MP4 audio from frame indexes, copying FLAC frames (`dfLa`),
@@ -3272,7 +3272,7 @@ also runs in this wave.
   played" read the neighbour table, WP-058, and both that row and
   rule-backed custom rows, which needed the rule language, WP-027, left R1)
   · **Size** S (was M) · **Depends on** WP-034, WP-040.
-- **Owns** `crates/gunmetal-core/src/home/`.
+- **Owns** `crates/bytestream-core/src/home/`.
 - **Serves** DIS-001, DIS-004, DIS-020, DIS-021, DIS-035, DIS-036, DIS-038,
   DIS-046, MUS-050, MUS-059, MUS-149 (loved tracks, read from the person's
   loves); API-HOME-03, API-HOME-04, API-LOG-04. (Dismissing from Continue
@@ -3304,8 +3304,8 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** L · **Depends on** WP-024, WP-005, WP-126 (which
   creates the crate).
-- **Owns** `crates/gunmetal-fs/src/root.rs`, `crates/gunmetal-fs/src/open.rs`, `crates/gunmetal-fs/src/walk.rs`, `crates/gunmetal-fs/src/fingerprint.rs`,
-  `crates/gunmetal-fs/src/pool.rs` (the crate's `Cargo.toml` and `lib.rs`
+- **Owns** `crates/bytestream-fs/src/root.rs`, `crates/bytestream-fs/src/open.rs`, `crates/bytestream-fs/src/walk.rs`, `crates/bytestream-fs/src/fingerprint.rs`,
+  `crates/bytestream-fs/src/pool.rs` (the crate's `Cargo.toml` and `lib.rs`
   are WP-126's; this package adds dependency and module lines).
 - **Serves** LIB-007, LIB-016, ADM-089; API-LIB-02, API-LIB-03.
   (Exclusion rules, LIB-006, are R1.1: WP-140 adds them to the walk.)
@@ -3347,7 +3347,7 @@ also runs in this wave.
 ### WP-061 Worker IPC and host loop
 
 - **Wave** 2 · **Size** M · **Depends on** WP-004, WP-039, WP-045.
-- **Owns** `crates/gunmetal-worker/src/ipc.rs`, `crates/gunmetal-worker/src/host.rs`.
+- **Owns** `crates/bytestream-worker/src/ipc.rs`, `crates/bytestream-worker/src/host.rs`.
 - **Serves** the worker protocol of media-and-parser-safety.md, section 4.
 - **Security.** Boundaries TB6; threats TM-T20, TM-T21, TM-T24. Verifies
   SEC-MED-010, SEC-MED-018, SEC-MED-020, SEC-MED-023, SEC-STD-040.
@@ -3385,7 +3385,7 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** L (was M; it gained the fresh-uv check) ·
   **Depends on** WP-006, WP-031, WP-033, WP-043, WP-044, WP-046, WP-047.
-- **Owns** `crates/gunmetal-server/src/session/`.
+- **Owns** `crates/bytestream-server/src/session/`.
 - **Serves** ACC-124, ACC-079, ACC-065, ACC-068, ACC-069, ACC-070, ACC-008;
   API-AUTH-08, API-AUTH-09, API-DEV-01.
 - **Security.** Boundaries TB1, TB4, TB5; threats TM-T16, TM-T38, TM-T40,
@@ -3475,7 +3475,7 @@ also runs in this wave.
   on** WP-038, WP-043, WP-046, WP-047, WP-064. WP-080 no longer depends
   on it: recovery codes are offered at the owner's first passkey
   enrolment, which WP-106 adds to setup in wave 4.
-- **Owns** `crates/gunmetal-server/src/recovery_codes/` (the first draft
+- **Owns** `crates/bytestream-server/src/recovery_codes/` (the first draft
   owned `password/`, which is no longer created).
 - **Serves** ACC-064; API-USR-03 (storage side).
 - **Security.** Boundaries TB1, TB4; threats TM-T04, TM-T63. Verifies
@@ -3504,8 +3504,8 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** M (was S) · **Depends on** WP-006, WP-032, WP-033,
   WP-043, WP-046.
-- **Owns** `crates/gunmetal-server/src/limiter/`,
-  `crates/gunmetal-server/src/verifier/`; its entries in the
+- **Owns** `crates/bytestream-server/src/limiter/`,
+  `crates/bytestream-server/src/verifier/`; its entries in the
   `limits.toml` registry.
 - **Serves** ACC-063, ADM-122, INT-012; API-AUTH-07.
 - **Security.** Boundaries TB1, TB2, TB4; threats TM-T04, TM-T05, TM-T10,
@@ -3577,9 +3577,9 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** M · **Depends on** WP-006, WP-033, WP-042, WP-043,
   WP-044, WP-046.
-- **Owns** `crates/gunmetal-server/src/access/`,
-  `crates/gunmetal-server/tests/storage_access.rs` (the architecture
-  test), `crates/gunmetal-durable/src/identity/permitted.rs` (the
+- **Owns** `crates/bytestream-server/src/access/`,
+  `crates/bytestream-server/tests/storage_access.rs` (the architecture
+  test), `crates/bytestream-durable/src/identity/permitted.rs` (the
   identity store's `Permit`-taking reader, one `mod` line in that
   directory's registry).
 - **Serves** ACC-121, ACC-030, ACC-037.
@@ -3657,8 +3657,8 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** M · **Depends on** WP-006, WP-040 (`CatalogChange`),
   WP-042.
-- **Owns** `crates/gunmetal-store/src/changelog.rs`,
-  `crates/gunmetal-store/src/changelog.sql`.
+- **Owns** `crates/bytestream-store/src/changelog.rs`,
+  `crates/bytestream-store/src/changelog.sql`.
 - **Serves** LIB-018, CLI-022; API-SYNC-02. (The tool change feed,
   INT-006 and API-TOK-02, is R2 with WP-091; sync status on the device,
   CLI-024, is R1.1 and client only.)
@@ -3679,8 +3679,8 @@ also runs in this wave.
 ### WP-067 Catalogue store
 
 - **Wave** 2 · **Size** M · **Depends on** WP-033, WP-040, WP-042.
-- **Owns** `crates/gunmetal-store/src/catalog.rs`,
-  `crates/gunmetal-store/src/catalog.sql`.
+- **Owns** `crates/bytestream-store/src/catalog.rs`,
+  `crates/bytestream-store/src/catalog.sql`.
 - **Serves** the persistence of API-CAT-01 to API-CAT-10; LIB-016, LIB-021.
 - **Security.** Boundaries TB10; threats TM-T15, TM-T58. Verifies
   SEC-IAM-070, SEC-API-066.
@@ -3715,7 +3715,7 @@ also runs in this wave.
 ### WP-068 User log service
 
 - **Wave** 2 · **Size** M · **Depends on** WP-033, WP-034, WP-035, WP-046.
-- **Owns** `crates/gunmetal-durable/src/userlog/`.
+- **Owns** `crates/bytestream-durable/src/userlog/`.
 - **Serves** ADM-078, CLI-093, LAT-007, MUS-182, MUS-184; API-LOG-01,
   API-LOG-02.
 - **Security.** Boundaries TB4, TB10; threats TM-T12, TM-T18, TM-T60.
@@ -3755,11 +3755,11 @@ also runs in this wave.
   `cli.rs`, which this package already extended without depending on
   it), WP-046, WP-047 (the audit signing key and the address-commitment
   key), WP-126, WP-138 (the retention schedule).
-- **Owns** `crates/gunmetal-durable/src/audit/`,
-  `crates/gunmetal-server/src/audit_sink/` (the one server-side sink that
+- **Owns** `crates/bytestream-durable/src/audit/`,
+  `crates/bytestream-server/src/audit_sink/` (the one server-side sink that
   records every security event from the bus, registered by one line in
-  `app.rs`), `crates/gunmetal-server/src/audit_cli/` (the
-  `gunmetal audit verify` subcommand, one dispatch line in `cli.rs`).
+  `app.rs`), `crates/bytestream-server/src/audit_cli/` (the
+  `bytestream audit verify` subcommand, one dispatch line in `cli.rs`).
 - **Serves** ADM-110 (the security part), ACC-078; API-SCAN-05,
   API-USR-04.
 - **Security.** Boundaries TB4, TB10, TB11; threats TM-T12, TM-T27,
@@ -3783,7 +3783,7 @@ also runs in this wave.
   `ClientContext` (WP-118), targets and outcome, with every field encoded
   against injection and no credential (SEC-OPS-021, SEC-OPS-037); each
   record commits to its predecessor by hash, the server signs checkpoints
-  with the audit key, and `gunmetal audit verify` reports the first
+  with the audit key, and `bytestream audit verify` reports the first
   record that breaks the chain (SEC-IAM-094, SEC-OPS-023).
 
   **The bus sink.** `audit_sink/` subscribes to the bus (WP-043) and
@@ -3859,7 +3859,7 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** M · **Depends on** WP-042 (checkpoints and task
   state live in the cache), WP-043.
-- **Owns** `crates/gunmetal-server/src/tasks/`.
+- **Owns** `crates/bytestream-server/src/tasks/`.
 - **Serves** ADM-095; API-SCAN-04 (the engine). (The admin's task list
   with run, cancel and history, ADM-093, is R1.2, WP-155, over this
   engine; background analysis, LIB-024, is R1.3.)
@@ -3889,7 +3889,7 @@ also runs in this wave.
 - **Wave** 3 (moved from 2 in review) · **Size** S · **Depends on**
   WP-043, WP-044, WP-118. As first written it depended only on WP-044,
   but it lives in the server crate (WP-043) and registers routes (WP-118).
-- **Owns** `crates/gunmetal-server/src/webapp/`.
+- **Owns** `crates/bytestream-server/src/webapp/`.
 - **Serves** CLI-001. (Installing the web app and loading it offline,
   CLI-003 and CLI-024 to CLI-026, are R1.1: WP-148 adds the web app
   manifest and the service-worker rules.)
@@ -3938,7 +3938,7 @@ also runs in this wave.
   WP-023, WP-043, WP-044, WP-047 (the rustls server configuration comes
   from its crypto module), WP-118 (its settings routes, and the TLS
   configuration of the listener WP-118 owns).
-- **Owns** `crates/gunmetal-server/src/network/`, `packaging/proxies/`
+- **Owns** `crates/bytestream-server/src/network/`, `packaging/proxies/`
   (reverse-proxy configurations), `.github/workflows/proxies.yml`.
 - **Serves** ACC-098, ADM-022 (owner's certificate part), CLI-150, and
   the recipes behind ACC-097; API-SET-01, API-SYS-02. Remote access in R1
@@ -3980,7 +3980,7 @@ also runs in this wave.
   WP-005, WP-043, WP-047 (TUF signatures are verified through its crypto
   module's keyless Ed25519 function), WP-048, WP-118. As first written it
   lacked WP-043, although it lives in the server crate.
-- **Owns** `crates/gunmetal-server/src/updates/`.
+- **Owns** `crates/bytestream-server/src/updates/`.
 - **Serves** ADM-053, ADM-054, ADM-060, ACC-126, ACC-128, ACC-127
   (reference to ADM-054); API-SET-06.
 - **Security.** Boundaries TB8, TB12; threats TM-T01, TM-T43, TM-T44.
@@ -4027,11 +4027,11 @@ also runs in this wave.
   the public-route allow-list, the anonymous suite and the OpenAPI
   generation) · **Depends on** WP-005, WP-006, WP-008, WP-023, WP-032,
   WP-043, WP-044.
-- **Owns** `crates/gunmetal-server/src/routes.rs`,
-  `crates/gunmetal-server/src/listener.rs`,
-  `crates/gunmetal-server/security/public-routes.txt` (a registry file;
-  see the shared-file table), `crates/gunmetal-server/tests/anonymous.rs`,
-  `crates/gunmetal-server/openapi.json` (generated),
+- **Owns** `crates/bytestream-server/src/routes.rs`,
+  `crates/bytestream-server/src/listener.rs`,
+  `crates/bytestream-server/security/public-routes.txt` (a registry file;
+  see the shared-file table), `crates/bytestream-server/tests/anonymous.rs`,
+  `crates/bytestream-server/openapi.json` (generated),
   `crates/xtask/src/openapi.rs`.
 - **Serves** ADM-001 (the one binary actually serving); INT-001 (the route
   table the API reference is generated from); API-SYS-09 (the source).
@@ -4044,7 +4044,7 @@ also runs in this wave.
   server's ignore-unless-trusted rule and the header matrix), SEC-NET-068
   (the "unknown" classification of a gateway peer).
 - **Why it exists.** WP-043 owned the route registry, but a registry of
-  `gunmetal-http` route entries cannot compile before `gunmetal-http`
+  `bytestream-http` route entries cannot compile before `bytestream-http`
   exists, and WP-044 is in the same wave as WP-043. In the second
   security pass it took three doors that wave 2 and wave 3 packages need
   before the packages that first held them: the client-address resolver
@@ -4142,7 +4142,7 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** M · **Depends on** WP-007, WP-010, WP-011, WP-012,
   WP-013, WP-014, WP-015, WP-016, WP-017, WP-019, WP-020.
-- **Owns** `crates/gunmetal-testkit/src/library.rs`.
+- **Owns** `crates/bytestream-testkit/src/library.rs`.
 - **Serves** the synthetic-media rule; the test needs of WP-084, WP-102,
   WP-110, WP-111 and WP-117 (and of WP-092 in R1.3); the benchmark
   (WP-115).
@@ -4158,7 +4158,7 @@ also runs in this wave.
   each format), write a library of tiny files to a temporary directory with
   the format builders already in the testkit, plus a manifest of what each
   file should yield. The manifest is written by the generator from its
-  own inputs, never by running Gunmetal's parsers.
+  own inputs, never by running Bytestream's parsers.
 - **Tests.** The same seed and shape give byte-identical trees; a small
   library's manifest is checked literally; each file the generator writes
   is accepted by the builder's own literal checks (WP-007's checksums).
@@ -4166,9 +4166,9 @@ also runs in this wave.
 ### WP-130 Request limits, concurrency gates and the limits register (added for the security baseline)
 
 - **Wave** 2 · **Size** M · **Depends on** WP-006, WP-032, WP-043, WP-044.
-- **Owns** `crates/gunmetal-server/src/limits/`,
+- **Owns** `crates/bytestream-server/src/limits/`,
   `crates/xtask/src/limits.rs`, and its entries in
-  `crates/gunmetal-server/limits.toml`, a registry file that any package
+  `crates/bytestream-server/limits.toml`, a registry file that any package
   may create (see the shared-file table; WP-064 adds entries in this
   same wave).
 - **Serves** INT-012, ACC-111 (per-person limits); the resource rules of
@@ -4216,11 +4216,11 @@ also runs in this wave.
 - **Wave** 2 · **Size** M · **Depends on** WP-005, WP-006, WP-008,
   WP-040. (First placed in wave 1; moved on 2026-10-03 because wave 1
   was closing.)
-- **Owns** `crates/gunmetal-wasm/Cargo.toml`,
-  `crates/gunmetal-wasm/src/links.rs`, `text.rs`, `ids.rs`,
+- **Owns** `crates/bytestream-wasm/Cargo.toml`,
+  `crates/bytestream-wasm/src/links.rs`, `text.rs`, `ids.rs`,
   `problems.rs`, `catalog.rs` (`lib.rs` is a registry),
-  `crates/gunmetal-wasm/tests/workspace_rules.rs`,
-  `crates/gunmetal-wasm/types/` (generated declarations, committed),
+  `crates/bytestream-wasm/tests/workspace_rules.rs`,
+  `crates/bytestream-wasm/types/` (generated declarations, committed),
   `crates/xtask/src/wasm_types.rs` and
   `crates/xtask/src/facade_unsafe.rs` (each with its dispatch line).
   One edit to a file another package owns, under the interface-change
@@ -4256,7 +4256,7 @@ also runs in this wave.
   accessors it reads, and review of the core change is what catches a
   new one. The mirrors derive `serde` and `tsify`, values cross through
   `serde-wasm-bindgen`, and `xtask wasm-types` regenerates the
-  TypeScript declarations into `crates/gunmetal-wasm/types/` and fails
+  TypeScript declarations into `crates/bytestream-wasm/types/` and fails
   when the committed copy differs.
 
   **The lint answer (owner decision 34).** The workspace sets
@@ -4309,7 +4309,7 @@ also runs in this wave.
 ### WP-238 Tint surfaces from an artwork colour (added for the client plan)
 
 - **Wave** 2 · **Size** S · **Depends on** WP-005, WP-037.
-- **Owns** `crates/gunmetal-core/src/tint.rs`.
+- **Owns** `crates/bytestream-core/src/tint.rs`.
 - **Serves** MUS-110; design-language section 5 and accessibility
   requirement A1's hue sweep.
 - **Security.** Boundaries TB4; threats TM-T62. Verifies no requirement
@@ -4345,9 +4345,9 @@ also runs in this wave.
 
 - **Wave** 2 · **Size** S · **Depends on** WP-005, WP-006, WP-008,
   WP-038.
-- **Owns** `crates/gunmetal-core/src/deeplink.rs`,
-  `crates/gunmetal-fuzz/src/deeplink.rs`,
-  `crates/gunmetal-fuzz/tests/deeplink_corpus.rs`,
+- **Owns** `crates/bytestream-core/src/deeplink.rs`,
+  `crates/bytestream-fuzz/src/deeplink.rs`,
+  `crates/bytestream-fuzz/tests/deeplink_corpus.rs`,
   `fuzz/fuzz_targets/deeplink.rs`, `fuzz/seeds/deeplink/`.
 - **Serves** ACC-001, ACC-062, ACC-080; API-TOK-03 (the parser).
 - **Security.** Boundaries TB1, TB4; threats TM-T47, TM-T65. Verifies
@@ -4371,8 +4371,8 @@ also runs in this wave.
 ### WP-240 User events: the builder and the sink (added for the client plan)
 
 - **Wave** 2 · **Size** S · **Depends on** WP-034.
-- **Owns** `crates/gunmetal-core/src/userdata/compose.rs`,
-  `crates/gunmetal-core/src/userdata/sink.rs` (two new files in
+- **Owns** `crates/bytestream-core/src/userdata/compose.rs`,
+  `crates/bytestream-core/src/userdata/sink.rs` (two new files in
   WP-034's directory, under the interface-change rule; WP-034's own
   files are not changed).
 - **Serves** ACC-117, CLI-093, MUS-180, MUS-182; API-LOG-01,
@@ -4409,7 +4409,7 @@ also runs in this wave.
 ### WP-242 QR code matrix (added for the client plan)
 
 - **Wave** 2 · **Size** M · **Depends on** WP-005.
-- **Owns** `crates/gunmetal-core/src/qr.rs`.
+- **Owns** `crates/bytestream-core/src/qr.rs`.
 - **Serves** ACC-062, ACC-064, ACC-080 (the QR form of pairing,
   help-sign-in and invitation links).
 - **Security.** Boundaries TB4; threats TM-T64. Verifies no requirement
@@ -4449,7 +4449,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 3 · **Size** M · **Depends on** WP-021, WP-028, WP-049, WP-050,
   WP-051, WP-052, WP-053.
-- **Owns** `crates/gunmetal-core/src/music/track.rs`.
+- **Owns** `crates/bytestream-core/src/music/track.rs`.
 - **Serves** MUS-021, MUS-034, MUS-037, MUS-084, MUS-154, MUS-155,
   LIB-059, LIB-097; API-CAT-01 to API-CAT-08. (The explicit flag,
   word-by-word lyrics and the "why" panel, MUS-047, MUS-156 and LIB-098,
@@ -4476,7 +4476,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
   moved to WP-146 in R1.1, and review items and curation overrides to
   WP-107 in R1.3) · **Depends on** WP-040, WP-053. (It no longer depends
   on WP-034: the curation bodies it applied are R1.3.)
-- **Owns** `crates/gunmetal-core/src/music/albums.rs`.
+- **Owns** `crates/bytestream-core/src/music/albums.rs`.
 - **Serves** MUS-011, MUS-012, LIB-045, LIB-051; API-CAT-02. (Release
   groups and editions, release types, original dates, one artist page
   across libraries and the reason for every decision, MUS-008, MUS-010,
@@ -4510,8 +4510,8 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 ### WP-077 Content identity and scan diff
 
 - **Wave** 3 · **Size** L · **Depends on** WP-006, WP-040, WP-052.
-- **Owns** `crates/gunmetal-core/src/music/identity.rs`,
-  `crates/gunmetal-core/src/music/diff.rs`.
+- **Owns** `crates/bytestream-core/src/music/identity.rs`,
+  `crates/bytestream-core/src/music/diff.rs`.
 - **Serves** LIB-016, LIB-017, LIB-028, LIB-029, LIB-030, LIB-032,
   LIB-033, INT-008, DIS-038; API-HOME-03, API-LIB-05. (The parser-upgrade
   re-read and moving a root, LIB-025 and LIB-031, are R1.1, WP-123 and
@@ -4553,7 +4553,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
   after two lost workers appears in both WP-060 and this package; WP-060
   owns the root's paused state and this package reports lost workers to
   it, so the rule is implemented once.
-- **Owns** `crates/gunmetal-worker/src/pool.rs`, `crates/gunmetal-worker/src/quarantine.rs`.
+- **Owns** `crates/bytestream-worker/src/pool.rs`, `crates/bytestream-worker/src/quarantine.rs`.
 - **Serves** LIB-020.
 - **Security.** Boundaries TB6; threats TM-T20, TM-T21, TM-T53. Verifies
   SEC-MED-018, SEC-MED-019, SEC-MED-021, SEC-MED-041.
@@ -4575,9 +4575,9 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 3 · **Size** M · **Depends on** WP-037, WP-045, WP-052, WP-061,
   WP-119, WP-128.
-- **Owns** `crates/gunmetal-worker/src/jobs/` (`crates/gunmetal-worker/src/jobs/mod.rs`, `crates/gunmetal-worker/src/jobs/probe.rs`,
-  `crates/gunmetal-worker/src/jobs/artwork.rs`, `crates/gunmetal-worker/src/jobs/hash.rs`),
-  and from this wave `crates/gunmetal-worker/src/sandbox/syscalls.rs`,
+- **Owns** `crates/bytestream-worker/src/jobs/` (`crates/bytestream-worker/src/jobs/mod.rs`, `crates/bytestream-worker/src/jobs/probe.rs`,
+  `crates/bytestream-worker/src/jobs/artwork.rs`, `crates/bytestream-worker/src/jobs/hash.rs`),
+  and from this wave `crates/bytestream-worker/src/sandbox/syscalls.rs`,
   handed over by WP-045. Later job files in the same directory belong to
   the packages that add them: `jobs/package.rs` (WP-105) and
   `jobs/sqlite_check.rs` (WP-109) in R1, and `jobs/import_file.rs`
@@ -4634,7 +4634,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 - **Wave** 3 · **Size** M · **Depends on** WP-038, WP-062, WP-064, WP-069,
   WP-118. (It no longer depends on WP-063: the password branch is gone and
   recovery codes are offered at the passkey enrolment WP-106 adds.)
-- **Owns** `crates/gunmetal-server/src/setup/` (except `setup/passkey.rs`,
+- **Owns** `crates/bytestream-server/src/setup/` (except `setup/passkey.rs`,
   which WP-106 adds in wave 4).
 - **Serves** ACC-001, ACC-002, ADM-018 to ADM-021, ADM-028, ACC-113;
   API-AUTH-01 to API-AUTH-03. (The locale, server-name and welcome-message
@@ -4729,7 +4729,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 3 · **Size** L · **Depends on** WP-041, WP-047 (P-256
   verification through its crypto module), WP-062, WP-064, WP-118.
-- **Owns** `crates/gunmetal-server/src/passkey/`.
+- **Owns** `crates/bytestream-server/src/passkey/`.
 - **Serves** ACC-050, ACC-055 (passkey part), ACC-003 (passkey sign-in
   needs nothing outside the house; WP-096, which also named it, is R1.2);
   API-AUTH-03, API-AUTH-04.
@@ -4767,7 +4767,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 - **Wave** 3 · **Size** L · **Depends on** WP-023, WP-031, WP-047, WP-060,
   WP-062, WP-065, WP-067 (identity check against the index), WP-070 (the
   rescan request), WP-118.
-- **Owns** `crates/gunmetal-server/src/stream/`.
+- **Owns** `crates/bytestream-server/src/stream/`.
 - **Serves** MUS-066, MUS-070, ACC-122; API-STR-01 to API-STR-03. (The
   byte ranges also cover fetching ahead on patchy signal, CLI-099, an
   R1.1 client feature that needs nothing more from the server.)
@@ -4818,7 +4818,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 ### WP-083 Client event channel
 
 - **Wave** 3 · **Size** M · **Depends on** WP-062, WP-065, WP-118.
-- **Owns** `crates/gunmetal-server/src/events/`.
+- **Owns** `crates/bytestream-server/src/events/`.
 - **Serves** api-needs.md Flags item 12; LIB-021, ACC-069, MUS-122 (the
   active player changing); API-SYS-10. (The admin live view's events and
   the "stopped by the owner" message, ADM-099 and ADM-102, are R1.2,
@@ -4858,7 +4858,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 3 · **Size** L · **Depends on** WP-039, WP-065, WP-066, WP-067,
   WP-068, WP-118, WP-119.
-- **Owns** `crates/gunmetal-server/src/sync/`.
+- **Owns** `crates/bytestream-server/src/sync/`.
 - **Serves** CLI-022, ACC-030, ACC-037, DIS-002, DIS-140, MUS-208, MUS-071
   (seek index fetch), LIB-146 (the technical and sort fields in the
   feed); API-SYNC-01 to API-SYNC-04, API-DEV-02, API-CAT-05 (seek index).
@@ -4899,7 +4899,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 3 · **Size** M · **Depends on** WP-025, WP-026, WP-065, WP-068,
   WP-118.
-- **Owns** `crates/gunmetal-server/src/queue/`.
+- **Owns** `crates/bytestream-server/src/queue/`.
 - **Serves** MUS-116 to MUS-119, MUS-122, MUS-123, MUS-126; API-QUE-01 to
   API-QUE-04, API-SES-03. (Reordering while shuffled, shuffle by album and
   reshuffle the rest, MUS-120, MUS-127 and MUS-128, are R1.1, WP-142; save
@@ -4930,7 +4930,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 ### WP-086 Listening activity service
 
 - **Wave** 3 · **Size** M · **Depends on** WP-034, WP-065, WP-068, WP-118.
-- **Owns** `crates/gunmetal-server/src/listening/`.
+- **Owns** `crates/bytestream-server/src/listening/`.
 - **Serves** MUS-180, MUS-182 to MUS-185, MUS-109 (love events), ACC-117,
   ACC-118, DIS-045, DIS-046, DIS-050 to DIS-052, MUS-149 (loves as a
   list), CLI-093; API-LOG-01 to API-LOG-04, API-SES-04, API-USR-07.
@@ -4960,7 +4960,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 ### WP-087 Accounts, profiles, settings and devices
 
 - **Wave** 3 · **Size** M · **Depends on** WP-062, WP-065, WP-068, WP-118.
-- **Owns** `crates/gunmetal-server/src/account/`.
+- **Owns** `crates/bytestream-server/src/account/`.
 - **Serves** ACC-012, ACC-017 (profiles, each with the display name its
   account was given), ACC-068 to ACC-070, ACC-114 (the per-profile
   activity-visibility setting), ACC-115; API-SYS-05, API-USR-01 (names),
@@ -5017,10 +5017,10 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
   remaining conversions in wave 3. This
   package no longer creates the crate and no longer depends on WP-021,
   WP-025, WP-026, WP-028 or WP-030.)
-- **Owns** In `crates/gunmetal-wasm/src/`, one file per module it
+- **Owns** In `crates/bytestream-wasm/src/`, one file per module it
   exports (`sync.rs`, `library.rs`, `search.rs`, `decision.rs`,
   `home.rs`, `decode.rs`), with their generated declarations under
-  `crates/gunmetal-wasm/types/`; `.github/workflows/wasm.yml` (the size
+  `crates/bytestream-wasm/types/`; `.github/workflows/wasm.yml` (the size
   check and the `wasm32` job of its own; the `wasm32` build step in the
   gate is WP-235's request to the integrator).
 - **Serves** ADR 1 decision 2; CLI-022, DIS-084, DIS-002, MUS-208,
@@ -5058,7 +5058,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 - **Wave** 3 · **Size** M · **Depends on** WP-039 (protocol versions),
   WP-044, WP-062, WP-065, WP-118, WP-239 (the inbound-link parser, split
   out on 2026-10-03 so the web client can reach it a wave earlier).
-- **Owns** `crates/gunmetal-server/src/meta/`.
+- **Owns** `crates/bytestream-server/src/meta/`.
 - **Serves** ADM-128, INT-001, INT-005, INT-013, ADM-090, ADM-001;
   API-SYS-01, API-SYS-03, API-SYS-04, API-SYS-06, API-SYS-09, API-SET-09,
   API-TOK-03 (resolution / R1's links). (A custom server name, ADM-140, and deep links
@@ -5105,8 +5105,8 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
   fresh-uv check), WP-068, WP-069, WP-070, WP-118, WP-138 (the
   retention schedule). (It no longer depends on WP-071: the derived-data
   store arrives in R1.1, and R1 has nothing in it to leave out.)
-- **Owns** `crates/gunmetal-server/src/backup/`,
-  `crates/gunmetal-secrets/src/export.rs` (a sealed export of the server
+- **Owns** `crates/bytestream-server/src/backup/`,
+  `crates/bytestream-secrets/src/export.rs` (a sealed export of the server
   keys for the backup, so the root secret is never exposed outside the
   secrets crate; one `pub mod` line in that crate's `lib.rs`).
 - **Serves** ADM-065, ADM-066, ADM-069, ADM-072, ACC-013; API-SET-04.
@@ -5157,7 +5157,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 ### WP-093 Manual playlists (was: manual playlists and pins)
 
 - **Wave** 3 · **Size** M · **Depends on** WP-065, WP-067, WP-068, WP-118.
-- **Owns** `crates/gunmetal-server/src/playlists/`.
+- **Owns** `crates/bytestream-server/src/playlists/`.
 - **Serves** MUS-132, MUS-133; API-PL-01, API-PL-08. (The duplicate
   warning, sorting and searching inside a playlist, automatic covers,
   pinning and loving playlists and saving the queue as a playlist,
@@ -5192,7 +5192,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
   (invitations are a pathway of the credential verifier), WP-065, WP-069,
   WP-118. (The first draft also listed WP-063 for passwords, which no
   longer exist.)
-- **Owns** `crates/gunmetal-server/src/users/`.
+- **Owns** `crates/bytestream-server/src/users/`.
 - **Serves** ACC-005, ACC-006, ACC-008, ACC-080, ADM-052; API-ADM-01 to
   API-ADM-03. (Several administrators, ACC-040, are R1.2: WP-152 adds
   making an administrator. In R1 the owner is the only administrator.)
@@ -5253,7 +5253,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 - **Wave** 3 · **Size** M · **Depends on** WP-042, WP-046, WP-068, WP-069,
   WP-070, WP-118. (It no longer depends on WP-071: the derived-data store
   arrives in R1.1, and WP-071 then registers it as a rebuild input.)
-- **Owns** `crates/gunmetal-server/src/startup/`.
+- **Owns** `crates/bytestream-server/src/startup/`.
 - **Serves** ADM-032, ADM-056 to ADM-059, ADM-077; API-SYS-07, API-LIB-06.
   (Restart and shut down from the UI, ADM-112 and API-SET-10, are R1.2,
   WP-155; the derived-data store kept across rebuilds, ADM-141, arrives
@@ -5287,7 +5287,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 - **Wave** 3 · **Size** M · **Depends on** WP-048, WP-062 (revoking a
   device and bumping its epoch), WP-069, WP-070, WP-118, WP-138 (the
   retention schedule).
-- **Owns** `crates/gunmetal-server/src/ops/`.
+- **Owns** `crates/bytestream-server/src/ops/`.
 - **Serves** ADM-083, ADM-116, ADM-119, ADM-129; API-SET-02 (network
   activity page), API-SET-07. (Local crash records, ADM-130, are R1.2,
   WP-155.)
@@ -5342,8 +5342,8 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 ### WP-098 Change-detection triggers
 
 - **Wave** 3 · **Size** M · **Depends on** WP-060, WP-065, WP-070, WP-118.
-- **Owns** `crates/gunmetal-fs/src/watch.rs`,
-  `crates/gunmetal-server/src/triggers/`.
+- **Owns** `crates/bytestream-fs/src/watch.rs`,
+  `crates/bytestream-server/src/triggers/`.
 - **Serves** LIB-013, LIB-014, LIB-015, LIB-017, LIB-012 (an admin's
   refresh of one folder); API-SCAN-02, API-CAT-13 (rescanning one item is
   an admin's path-scoped refresh of its folder, since WP-107, which first
@@ -5367,7 +5367,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 3 · **Size** M · **Depends on** WP-024, WP-060, WP-062 (the
   fresh-uv check), WP-065, WP-067, WP-070, WP-118.
-- **Owns** `crates/gunmetal-server/src/libraries/`.
+- **Owns** `crates/bytestream-server/src/libraries/`.
 - **Serves** LIB-001, LIB-003 to LIB-005, LIB-007, LIB-011, ADM-025,
   ADM-089, ACC-037, MUS-027, MUS-035 (rules storage); API-LIB-01 to
   API-LIB-04, API-LIB-07, API-SCAN-01. (Exclusion rules, LIB-006, are
@@ -5403,7 +5403,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 - **Wave** 3 · **Size** M (was S in effect; it gained the audit routes,
   the investigation mode and the checkpoint head) · **Depends on**
   WP-062, WP-065, WP-069, WP-070, WP-118.
-- **Owns** `crates/gunmetal-server/src/tasklog/`.
+- **Owns** `crates/bytestream-server/src/tasklog/`.
 - **Serves** ADM-110, LIB-022; API-SCAN-04 (reading), API-SCAN-05. (The
   task list with run, cancel and history, ADM-093, is R1.2, WP-155, over
   the same routes; showing the bytes each scan read, ADM-088, is R1.3 and
@@ -5447,7 +5447,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 - **Wave** 4 (moved from 3 in review, because WP-073 moved to wave 3; it
   stays in wave 4 for the adopted R1, see below) · **Size** L (was M) ·
   **Depends on** WP-047, WP-048, WP-073, WP-097, WP-125 (record 8).
-- **Owns** `crates/gunmetal-server/src/acme/`.
+- **Owns** `crates/bytestream-server/src/acme/`.
 - **Serves** ADM-022, ACC-098, ACC-099, ADM-021.
 - **Security.** Boundaries TB1, TB8; threats TM-T11, TM-T32. Verifies
   SEC-NET-003, SEC-NET-004, SEC-NET-005, SEC-NET-006, SEC-NET-013,
@@ -5506,7 +5506,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 3 · **Size** M · **Depends on** WP-038, WP-062, WP-064, WP-069,
   WP-118.
-- **Owns** `crates/gunmetal-server/src/signin/`.
+- **Owns** `crates/bytestream-server/src/signin/`.
 - **Serves** ACC-062 (approve a browser from a signed-in device), ACC-063,
   ACC-079, ADM-122; API-AUTH-07, API-AUTH-08 (the route side).
 - **Security.** Boundaries TB4, TB5; threats TM-T04, TM-T47, TM-T64.
@@ -5562,8 +5562,8 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 ### WP-131 Route-table security suites (added for the security baseline)
 
 - **Wave** 3 · **Size** L · **Depends on** WP-044, WP-062, WP-065, WP-118.
-- **Owns** `crates/gunmetal-server/tests/route_security/`, the rival
-  replay harness `crates/gunmetal-server/tests/rivals/main.rs` (the
+- **Owns** `crates/bytestream-server/tests/route_security/`, the rival
+  replay harness `crates/bytestream-server/tests/rivals/main.rs` (the
   directory is a registry; see the shared-file table), the replay files
   for the R1 incidents whose feature has landed by wave 3,
   `.github/workflows/api-fuzz.yml`. `security/public-routes.txt` moved to
@@ -5615,7 +5615,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
   principal-injection suites (SEC-TM-027, SEC-IAM-072, SEC-API-013,
   SEC-HIS-009); credentials in queries, reserved parameter names and two
   credentials at once (SEC-API-004, SEC-EXT-006, SEC-HIS-041); methods
-  (SEC-API-008); the `Gunmetal-Request`, `Sec-Fetch-Site` and `Origin`
+  (SEC-API-008); the `Bytestream-Request`, `Sec-Fetch-Site` and `Origin`
   matrix on every cookie-capable route (SEC-CLI-007); header golden tables
   by response class and status, with `Cache-Control` by data class
   (SEC-API-053, SEC-API-055, SEC-CLI-004, SEC-IAM-015, SEC-HIS-028,
@@ -5666,8 +5666,8 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 - **Wave** 3 · **Size** L · **Depends on** WP-005, WP-023, WP-044, WP-062
   (the fresh-uv check on leaving the home posture and on trusted-proxy
   changes), WP-069, WP-118.
-- **Owns** `crates/gunmetal-server/src/posture/`,
-  `crates/gunmetal-server/tests/posture/`.
+- **Owns** `crates/bytestream-server/src/posture/`,
+  `crates/bytestream-server/tests/posture/`.
 - **Serves** ACC-097 (trusted reverse proxies, moved here from WP-073),
   ACC-106 (no automatic port forwarding), ADM-021 (the help page),
   CLI-150.
@@ -5698,7 +5698,7 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
   address is the default gateway, a bridge or a configured container
   gateway, which WP-118's resolver classifies "unknown", is treated as
   non-local, with no home-network label (SEC-NET-068). Trusted proxies:
-  the routes and the `gunmetal trust-proxy` command that change the list
+  the routes and the `bytestream trust-proxy` command that change the list
   WP-118's resolver reads (empty by default), each an owner, fresh-uv
   action (SEC-TM-017); when a peer that is not a trusted proxy sends
   forwarding headers, which the resolver has already ignored, the
@@ -5756,9 +5756,9 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 2 · **Size** M · **Depends on** WP-021, WP-025, WP-026,
   WP-028, WP-030, WP-235.
-- **Owns** `crates/gunmetal-wasm/src/queue.rs`, `shuffle.rs`, `gain.rs`,
+- **Owns** `crates/bytestream-wasm/src/queue.rs`, `shuffle.rs`, `gain.rs`,
   `player.rs`, `lyrics.rs`, with their generated declarations under
-  `crates/gunmetal-wasm/types/`.
+  `crates/bytestream-wasm/types/`.
 - **Serves** ADR 1 decision 2; MUS-116 to MUS-119, MUS-122, MUS-126,
   MUS-077, MUS-084, MUS-085, MUS-087 to MUS-089, MUS-154, MUS-155 (each
   as the core's rule reaching the web client).
@@ -5781,9 +5781,9 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 
 - **Wave** 3 · **Size** S · **Depends on** WP-034, WP-235, WP-238,
   WP-239, WP-240, WP-242.
-- **Owns** `crates/gunmetal-wasm/src/userdata.rs`, `deeplink.rs`,
+- **Owns** `crates/bytestream-wasm/src/userdata.rs`, `deeplink.rs`,
   `tint.rs`, `qr.rs`, with their generated declarations under
-  `crates/gunmetal-wasm/types/`.
+  `crates/bytestream-wasm/types/`.
 - **Serves** ACC-062, ACC-080, CLI-093, MUS-110, MUS-180, MUS-182;
   API-LOG-01 (each as the core's rule reaching the web client).
 - **Security.** Boundaries TB4, TB5; threats TM-T18, TM-T65. Verifies
@@ -5805,8 +5805,8 @@ R1.2 and the rule store (WP-092) to R1.3; their specifications are in
 ### WP-241 Audit-head extension check (added for the client plan)
 
 - **Wave** 3 · **Size** S · **Depends on** WP-035, WP-069, WP-235.
-- **Owns** `crates/gunmetal-core/src/audit_head.rs`,
-  `crates/gunmetal-wasm/src/audit_head.rs` with its generated
+- **Owns** `crates/bytestream-core/src/audit_head.rs`,
+  `crates/bytestream-wasm/src/audit_head.rs` with its generated
   declarations.
 - **Serves** ADM-145.
 - **Security.** Boundaries TB10, TB11; threats TM-T61. Verifies the
@@ -5847,7 +5847,7 @@ share links (WP-134) for R1.2; their specifications are in
 - **Wave** 4 · **Size** L · **Depends on** WP-060, WP-066, WP-067, WP-070,
   WP-075, WP-076, WP-077, WP-078, WP-079, WP-083, WP-100, WP-119. (It no
   longer depends on WP-071: the derived-data store arrives in R1.1.)
-- **Owns** `crates/gunmetal-server/src/scan/`.
+- **Owns** `crates/bytestream-server/src/scan/`.
 - **Serves** LIB-012, LIB-016, LIB-017, LIB-019 to LIB-022, LIB-029,
   LIB-030, LIB-032, LIB-136, MUS-043, MUS-044 (inputs); API-SCAN-01,
   API-SCAN-03, API-CAT-09, API-CAT-10; the "Library scan" job. The
@@ -5902,7 +5902,7 @@ share links (WP-134) for R1.2; their specifications are in
   Two fresh data directories scanning the same synthetic library give
   disjoint public IDs. The rival replay for the scanner incident of
   SEC-HIS-017, a file this package adds to
-  `crates/gunmetal-server/tests/rivals/`.
+  `crates/bytestream-server/tests/rivals/`.
 
 ### WP-103 Artwork cache and image serving
 
@@ -5911,7 +5911,7 @@ share links (WP-134) for R1.2; their specifications are in
   It no longer depends on WP-071, which arrives in R1.1, or on WP-078,
   which it needed only to re-encode uploads; profile picture uploads
   moved to WP-144 in R1.1.)
-- **Owns** `crates/gunmetal-server/src/artwork/`.
+- **Owns** `crates/bytestream-server/src/artwork/`.
 - **Serves** LIB-142, LIB-143, MUS-040, ACC-125 (extracted artwork is
   stored only under server-generated names); API-STR-05, API-SYNC-05.
   (Profile pictures, ACC-011 and API-USR-01's picture part, are R1.1,
@@ -5960,7 +5960,7 @@ share links (WP-134) for R1.2; their specifications are in
 
 - **Wave** 4 · **Size** S (was M; the admin live view and stopping a
   session moved to WP-153 in R1.2) · **Depends on** WP-082, WP-083.
-- **Owns** `crates/gunmetal-server/src/playback/`.
+- **Owns** `crates/bytestream-server/src/playback/`.
 - **Serves** ACC-075; API-SES-01 (the registry). (The admin's live view,
   the decision reason per session, stopping a session with a message and
   each person's opt-in for titles, ADM-099, ADM-100, ADM-102, ACC-072,
@@ -5993,8 +5993,8 @@ share links (WP-134) for R1.2; their specifications are in
 
 - **Wave** 4 · **Size** M (was S; it gained the worker job) · **Depends
   on** WP-056, WP-061, WP-078, WP-079, WP-082.
-- **Owns** `crates/gunmetal-server/src/packaging/`,
-  `crates/gunmetal-worker/src/jobs/package.rs`.
+- **Owns** `crates/bytestream-server/src/packaging/`,
+  `crates/bytestream-worker/src/jobs/package.rs`.
 - **Serves** MUS-230, MUS-067; API-STR-04.
 - **Security.** Boundaries TB4, TB6; threats TM-T16, TM-T20, TM-T21.
   Verifies SEC-API-026, SEC-API-028, SEC-MED-018, SEC-MED-020,
@@ -6036,10 +6036,10 @@ share links (WP-134) for R1.2; their specifications are in
 - **Wave** 4 · **Size** L (was M; recovery gained the hold, the issuer
   rules and key rotation) · **Depends on** WP-047, WP-062, WP-063,
   WP-069, WP-080, WP-081, WP-097.
-- **Owns** `crates/gunmetal-server/src/recovery/`,
-  `crates/gunmetal-server/src/keys/` (the `keys rotate` subcommand and its
+- **Owns** `crates/bytestream-server/src/recovery/`,
+  `crates/bytestream-server/src/keys/` (the `keys rotate` subcommand and its
   route),
-  `crates/gunmetal-server/src/setup/passkey.rs` (the passkey branch of
+  `crates/bytestream-server/src/setup/passkey.rs` (the passkey branch of
   owner creation at setup, added here because WP-080 and WP-081 were in
   the same wave).
 - **Serves** ACC-002 (passkey part), ACC-004, ACC-055, ACC-056, ACC-064,
@@ -6068,7 +6068,7 @@ share links (WP-134) for R1.2; their specifications are in
   enrolment; an admin's one-time recovery enrolment link for members and
   guests only, the owner's for administrators, and never one for the
   owner, redeemed in person (a QR code on the issuer's screen) or on a
-  device the person already approved (SEC-IAM-091); `gunmetal admin
+  device the person already approved (SEC-IAM-091); `bytestream admin
   recover` on the host, reaching the server over a local socket open only
   to the service user, printing a single-use enrolment link valid for 15
   minutes and alerting every admin, with no network route for owner
@@ -6081,7 +6081,7 @@ share links (WP-134) for R1.2; their specifications are in
   recovery notifies all the person's devices, writes a security event and
   shows every existing credential and device to review (SEC-IAM-090). The
   person's own sign-in history (SEC-IAM-097). Rotating every server secret
-  in one fresh-uv action from the dashboard and `gunmetal keys rotate`:
+  in one fresh-uv action from the dashboard and `bytestream keys rotate`:
   stored secrets are re-encrypted, every session and signed URL is
   invalidated, and the action is audited and alerted (SEC-OPS-018).
 - **Tests (real SQLite).** Removing the last sign-in method is refused; a
@@ -6110,7 +6110,7 @@ share links (WP-134) for R1.2; their specifications are in
   verification), WP-068, WP-070, WP-086, WP-087, WP-093, WP-118. (The
   export covers settings from WP-087 as well as plays, loves and
   playlists; saved rules join it in R1.3 with WP-092.)
-- **Owns** `crates/gunmetal-server/src/history_io/`.
+- **Owns** `crates/bytestream-server/src/history_io/`.
 - **Serves** MUS-188, ACC-010, DIS-058, INT-151; API-USR-05. (Importing
   Last.fm and ListenBrainz files, ADM-042, MUS-189, INT-107, API-USR-06
   and API-SET-11, is R1.1, WP-145; the owner's server export, ADM-074 and
@@ -6147,8 +6147,8 @@ share links (WP-134) for R1.2; their specifications are in
   (record 10 allows the archive to be extracted).
   (The round-trip test compares queues, loves, playlists and accounts,
   which those packages project.)
-- **Owns** `crates/gunmetal-server/src/restore/`,
-  `crates/gunmetal-worker/src/jobs/sqlite_check.rs`.
+- **Owns** `crates/bytestream-server/src/restore/`,
+  `crates/bytestream-worker/src/jobs/sqlite_check.rs`.
 - **Serves** ADM-029, ADM-071, ADM-069 (the upload half), ACC-013,
   ACC-125 (the uploaded backup); API-SET-04 (restore), API-SET-05.
   (Restore from the UI with a restore point and a preview, ADM-070, is
@@ -6230,7 +6230,7 @@ share links (WP-134) for R1.2; their specifications are in
 - **Owns** `.github/workflows/release.yml` (until WP-136 takes it over in
   wave 5), `packaging/` except `packaging/proxies/` (the container build
   file, a compose example, NAS templates, the systemd unit template and
-  an install script), `crates/gunmetal-server/src/service/`.
+  an install script), `crates/bytestream-server/src/service/`.
 - **Serves** ADM-002, ADM-003, ADM-005; ADM-128 (the container health
   check uses WP-089's route). No package served these R1 rows. (Builds
   for small ARM boards, including 32-bit, ADM-004, are R1.3, WP-160: the
@@ -6258,7 +6258,7 @@ share links (WP-134) for R1.2; their specifications are in
   health check; the home posture as the default in every package and
   image (SEC-OPS-038); the binary installed so the service account cannot
   write it or its install directory (SEC-OPS-046); version-pinned tags; a
-  `gunmetal service print-unit` subcommand that renders the systemd unit
+  `bytestream service print-unit` subcommand that renders the systemd unit
   for the configured paths and user, under a dedicated system account
   with no login shell, scoring 2.0 or lower in `systemd-analyze security`
   (SEC-OPS-056, SEC-TM-041). The privileged steps
@@ -6290,8 +6290,8 @@ share links (WP-134) for R1.2; their specifications are in
 
 - **Wave** 4 · **Size** M · **Depends on** WP-062, WP-068, WP-069, WP-070,
   WP-086, WP-094, WP-138.
-- **Owns** `crates/gunmetal-server/src/erasure/`. The retention schedule,
-  `crates/gunmetal-core/src/retention.rs`, moved to WP-138 (wave 1) in
+- **Owns** `crates/bytestream-server/src/erasure/`. The retention schedule,
+  `crates/bytestream-core/src/retention.rs`, moved to WP-138 (wave 1) in
   the second security pass, because the audit log, log rotation and
   backups need it two waves earlier.
 - **Serves** ACC-118 (remove plays from history), ACC-010 (account
@@ -6352,7 +6352,7 @@ monitoring (WP-135) for R2. Their specifications are in
   WP-102, WP-119. (The admin home's roll-up, which reported backups,
   advisories and recovery use and so needed WP-090, WP-074 and WP-106, is
   R1.2 and moved to WP-155; token expiry left with WP-091 for R2.)
-- **Owns** `crates/gunmetal-server/src/health/`.
+- **Owns** `crates/bytestream-server/src/health/`.
 - **Serves** MUS-044, LIB-014 (warning), LIB-032, LIB-193, ADM-108,
   MUS-229; API-HLTH-01, API-HLTH-02. (Tag problems with suggested fixes
   and the missing-files list, LIB-194 and LIB-034, are R1.1, WP-149; the
@@ -6381,7 +6381,7 @@ monitoring (WP-135) for R2. Their specifications are in
 - **Wave** 5 · **Size** S (was M; the review queue moved to WP-107 in
   R1.3, because the review queue, LIB-099, is R1.3) · **Depends on**
   WP-070, WP-093 (the purged-track test reads a playlist), WP-102.
-- **Owns** `crates/gunmetal-server/src/trash/` (the first draft's
+- **Owns** `crates/bytestream-server/src/trash/` (the first draft's
   `review/` is created by WP-107 in R1.3).
 - **Serves** LIB-033, ADM-086; API-HLTH-04. (The review queue, LIB-099
   and API-HLTH-03, is R1.3, WP-107.)
@@ -6410,7 +6410,7 @@ monitoring (WP-135) for R2. Their specifications are in
   its own: it holds no security control, and the rules it relies on are
   proved by the packages that own them.
 - **Scope.** Generate a library of a chosen size with WP-119; run
-  Gunmetal's scan on it and record time, bytes read, peak memory and
+  Bytestream's scan on it and record time, bytes read, peak memory and
   database size; record batch commit time for WP-067; document how to run
   the same library through Jellyfin for the comparison, which is a manual
   run outside CI. The speed budget tests (register D-87): the budgets are
@@ -6535,7 +6535,7 @@ monitoring (WP-135) for R2. Their specifications are in
 - **Wave** 6 · **Size** S (was M; the diagnostic bundle, device reports
   and the emergency page moved to WP-155 in R1.2) · **Depends on** WP-074,
   WP-090, WP-097, WP-101, WP-110, WP-132.
-- **Owns** `crates/gunmetal-server/src/diagnostics/`.
+- **Owns** `crates/bytestream-server/src/diagnostics/`.
 - **Serves** ADM-123, ADM-142. (The emergency page, the diagnostic bundle,
   diagnostics a person reads first, local crash records and the
   write-queue view, ADM-113, ADM-124, CLI-033, ADM-130, the ADM-080 view,
@@ -6546,7 +6546,7 @@ monitoring (WP-135) for R2. Their specifications are in
   SEC-PRV-046 moved with the diagnostic bundle to R1.2, WP-155;
   SEC-OPS-050 and SEC-OPS-059 stay proved in R1 by WP-080, WP-089, WP-095
   and WP-131.)
-- **Scope.** `gunmetal doctor --security` and the dashboard's security
+- **Scope.** `bytestream doctor --security` and the dashboard's security
   status: root and capability state, file permissions, a media root or
   the binary writable by the service account, internet exposure, trusted
   proxies, backup age and encryption, audit verification, the version and
@@ -6567,7 +6567,7 @@ monitoring (WP-135) for R2. Their specifications are in
 
 - **Wave** 6 · **Size** M · **Depends on** every R1 package (waves 0 to
   5; none of the packages in [After R1](#after-r1-point-releases-and-later)).
-- **Owns** `crates/gunmetal-server/tests/flows/`.
+- **Owns** `crates/bytestream-server/tests/flows/`.
 - **Serves** flows.md F01 to F03, F05, F06, F10, F12 to F16 (server side),
   each in the form the adopted R1 has (for example F14 restores with the
   same library paths, and F01 claims over each of R1's HTTPS paths).
@@ -6877,16 +6877,16 @@ playlists stay R1.3, with the rule store and server-side evaluation
 When R1.1's waves are set, three pairs of its packages edit the same
 R1-owned directory under the interface-change rule and must not share a
 wave: WP-150 follows WP-140 (both edit
-`crates/gunmetal-server/src/libraries/`, WP-099's), WP-147 follows
-WP-141 (both edit `crates/gunmetal-core/src/home/`, WP-059's), and
-WP-147 follows WP-027 (both add functions to `crates/gunmetal-wasm/`,
+`crates/bytestream-server/src/libraries/`, WP-099's), WP-147 follows
+WP-141 (both edit `crates/bytestream-core/src/home/`, WP-059's), and
+WP-147 follows WP-027 (both add functions to `crates/bytestream-wasm/`,
 the facade crate WP-235 creates).
 
 #### WP-022 M3U and M3U8 parser and writer
 
 - **Release** R1.1 · **Wave** not yet scheduled (was 1) · **Size** M ·
   **Depends on** WP-004, WP-005.
-- **Owns** `crates/gunmetal-core/src/m3u.rs`.
+- **Owns** `crates/bytestream-core/src/m3u.rs`.
 - **Serves** MUS-140, LIB-192; API-PL-03, API-PL-04.
 - **Security.** Boundaries TB6, TB9; threats TM-T22, TM-T30. Verifies
   SEC-MED-001, SEC-MED-005, SEC-MED-006, SEC-MED-007, SEC-MED-008,
@@ -6912,7 +6912,7 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 (was R1.3; moved by register D-85) · **Wave** not yet
   scheduled (was 1) · **Size** L · **Depends on** WP-005.
-- **Owns** `crates/gunmetal-core/src/rules/`.
+- **Owns** `crates/bytestream-core/src/rules/`.
 - **Serves** DIS-105 (saved filters are rule documents from R1.1) and the
   core of DIS-119 (the rule format and its parser budgets); API-PL-05 (the
   format of saved rules). It also binds the rule fields to the synced
@@ -6977,7 +6977,7 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled (was 2) · **Size** M ·
   **Depends on** WP-036, WP-040, WP-005.
-- **Owns** `crates/gunmetal-core/src/import/`.
+- **Owns** `crates/bytestream-core/src/import/`.
 - **Serves** ADM-042, ADM-043, ADM-044, MUS-189, INT-107; API-USR-06,
   API-SET-11, API-PL-03.
 - **Security.** Boundaries TB4, TB6; threats TM-T09, TM-T21, TM-T31.
@@ -7018,7 +7018,7 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled (was 2) · **Size** S ·
   **Depends on** WP-046, WP-126.
-- **Owns** `crates/gunmetal-durable/src/derived/`.
+- **Owns** `crates/bytestream-durable/src/derived/`.
 - **Serves** LIB-025 (with WP-123), and the stores behind provider
   results (WP-137) in R1.1; ADM-141 and LIB-024 in R1.3, which use the
   same store.
@@ -7047,8 +7047,8 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled (was 5) · **Size** M ·
   **Depends on** WP-022, WP-057, WP-061, WP-078, WP-079, WP-093, WP-102.
-- **Owns** `crates/gunmetal-server/src/playlist_files/`,
-  `crates/gunmetal-worker/src/jobs/playlist_file.rs`.
+- **Owns** `crates/bytestream-server/src/playlist_files/`,
+  `crates/bytestream-worker/src/jobs/playlist_file.rs`.
 - **Serves** MUS-140, LIB-192, ADM-043, ADM-044; API-PL-03, API-PL-04.
 - **Security.** Boundaries TB6, TB9; threats TM-T21, TM-T22. Verifies
   SEC-MED-050, SEC-MED-051, SEC-HIS-018, SEC-API-085, SEC-MED-018,
@@ -7098,7 +7098,7 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled (was 5) · **Size** S ·
   **Depends on** WP-052, WP-070, WP-100, WP-102.
-- **Owns** `crates/gunmetal-server/src/reread/`.
+- **Owns** `crates/bytestream-server/src/reread/`.
 - **Serves** LIB-025, ADM-095; the "Parser-upgrade re-read" job.
 - **Security.** Boundaries TB9; threats TM-T20. Verifies no requirement of
   its own: it holds no security control, and the rules it relies on are
@@ -7121,9 +7121,9 @@ the facade crate WP-235 creates).
   plugins. The owner answered baseline decision 22 on 2026-10-02 (register
   D-10): MusicBrainz and cover-art lookups are built in, in R1.1, behind
   the setup question that lists what each provider receives.
-- **Owns** `crates/gunmetal-core/src/provider/` (the lookup-evidence type
+- **Owns** `crates/bytestream-core/src/provider/` (the lookup-evidence type
   and the response decoders, each with a fuzz harness),
-  `crates/gunmetal-server/src/providers/`.
+  `crates/bytestream-server/src/providers/`.
 - **Serves** LIB-111, LIB-112, LIB-108 (nothing leaves by default),
   LIB-142 (artwork when none is embedded).
 - **Security.** Boundaries TB8; threats TM-T30, TM-T31, TM-T33. Verifies
@@ -7171,10 +7171,10 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** S ·
   **Depends on** WP-024, WP-060, WP-099.
-- **Owns** `crates/gunmetal-core/src/exclude.rs`, and, under the merge
+- **Owns** `crates/bytestream-core/src/exclude.rs`, and, under the merge
   protocol's interface-change rule, the exclusion step in
-  `crates/gunmetal-fs/src/walk.rs` (WP-060) and the exclusions setting in
-  `crates/gunmetal-server/src/libraries/` (WP-099).
+  `crates/bytestream-fs/src/walk.rs` (WP-060) and the exclusions setting in
+  `crates/bytestream-server/src/libraries/` (WP-099).
 - **Serves** LIB-006; API-LIB-02.
 - **Security.** Boundaries TB9; threats TM-T22, TM-T09. Verifies
   SEC-STD-011 (the exclusion pattern language: no regular-expression
@@ -7201,11 +7201,11 @@ the facade crate WP-235 creates).
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-034, WP-059, WP-068, WP-086; owner decision 17 (the
   rating scale).
-- **Owns** `crates/gunmetal-core/src/userdata/ratings.rs` (the rate,
+- **Owns** `crates/bytestream-core/src/userdata/ratings.rs` (the rate,
   dismiss and undo bodies and their merge rules, beside WP-034's files),
   and, under the merge protocol's interface-change rule, the rating and
-  dismissal paths in `crates/gunmetal-server/src/listening/` (WP-086)
-  and the dismissal filter in `crates/gunmetal-core/src/home/` (WP-059).
+  dismissal paths in `crates/bytestream-server/src/listening/` (WP-086)
+  and the dismissal filter in `crates/bytestream-core/src/home/` (WP-059).
 - **Serves** MUS-181, DIS-047, DIS-022, DIS-023; API-LOG-05.
 - **Security.** Boundaries TB4, TB10; threats TM-T18. Verifies
   SEC-PRV-022 and SEC-HIS-060 for the new events (one person's ratings
@@ -7231,8 +7231,8 @@ the facade crate WP-235 creates).
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** S ·
   **Depends on** WP-025, WP-026, WP-085.
 - **Owns**, under the merge protocol's interface-change rule,
-  `crates/gunmetal-core/src/shuffle.rs` (WP-026's) and the move-while-
-  shuffled operation in `crates/gunmetal-core/src/queue/` (WP-025's).
+  `crates/bytestream-core/src/shuffle.rs` (WP-026's) and the move-while-
+  shuffled operation in `crates/bytestream-core/src/queue/` (WP-025's).
 - **Serves** MUS-120, MUS-127, MUS-128.
 - **Security.** Boundaries TB4; threats TM-T09. Verifies no requirement of
   its own: it holds no security control, and the rules it relies on are
@@ -7254,8 +7254,8 @@ the facade crate WP-235 creates).
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-093, WP-103.
 - **Owns**, under the merge protocol's interface-change rule,
-  `crates/gunmetal-server/src/playlists/` (WP-093's), and
-  `crates/gunmetal-server/src/playlists/covers.rs`.
+  `crates/bytestream-server/src/playlists/` (WP-093's), and
+  `crates/bytestream-server/src/playlists/covers.rs`.
 - **Serves** MUS-125, MUS-134, MUS-135, MUS-137, MUS-139; API-PL-02,
   API-QUE-05.
 - **Security.** Boundaries TB4; threats TM-T12, TM-T09. Verifies
@@ -7280,7 +7280,7 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-078, WP-079, WP-087, WP-103, WP-130.
-- **Owns** `crates/gunmetal-server/src/avatars/`.
+- **Owns** `crates/bytestream-server/src/avatars/`.
 - **Serves** ACC-011 (pictures); API-USR-01 (pictures).
 - **Security.** Boundaries TB4, TB6; threats TM-T09, TM-T13, TM-T28.
   Verifies SEC-MED-061, SEC-PRV-006 (both due in R1.1 with this surface),
@@ -7309,8 +7309,8 @@ the facade crate WP-235 creates).
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-057, WP-061, WP-068, WP-070, WP-078, WP-079, WP-080,
   WP-086, WP-108.
-- **Owns** `crates/gunmetal-server/src/history_import/`,
-  `crates/gunmetal-worker/src/jobs/import_file.rs`, and the "Coming from
+- **Owns** `crates/bytestream-server/src/history_import/`,
+  `crates/bytestream-worker/src/jobs/import_file.rs`, and the "Coming from
   another server?" step in setup's step list (WP-080), added under the
   merge protocol's interface-change rule.
 - **Serves** ADM-042, ADM-030, MUS-189, INT-107; API-USR-06, API-SET-11
@@ -7351,8 +7351,8 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-040, WP-053, WP-076, WP-079, WP-084, WP-102.
-- **Owns** `crates/gunmetal-core/src/music/release_groups.rs`,
-  `crates/gunmetal-core/src/catalog/release_group.rs`, and, under the
+- **Owns** `crates/bytestream-core/src/music/release_groups.rs`,
+  `crates/bytestream-core/src/catalog/release_group.rs`, and, under the
   merge protocol's interface-change rule, the release-group tables in the
   catalogue store (WP-067), the grouping result (WP-076) and the artwork
   order step of the scan (WP-102).
@@ -7388,10 +7388,10 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-036, WP-054, WP-059, WP-088.
-- **Owns** `crates/gunmetal-core/src/collate_jump.rs`, and, under the
+- **Owns** `crates/bytestream-core/src/collate_jump.rs`, and, under the
   merge protocol's interface-change rule, the query options in
-  `crates/gunmetal-core/src/search/` (WP-054), a row source in
-  `crates/gunmetal-core/src/home/` (WP-059) and their functions in the
+  `crates/bytestream-core/src/search/` (WP-054), a row source in
+  `crates/bytestream-core/src/home/` (WP-059) and their functions in the
   WASM facade (WP-088).
 - **Serves** DIS-101, CLI-040, DIS-086, DIS-087, DIS-088, DIS-091,
   DIS-071.
@@ -7418,7 +7418,7 @@ the facade crate WP-235 creates).
 
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** S ·
   **Depends on** WP-072.
-- **Owns** `crates/gunmetal-server/src/webapp/service_worker.rs`, and the
+- **Owns** `crates/bytestream-server/src/webapp/service_worker.rs`, and the
   web app manifest in WP-072's build-time manifest, under the merge
   protocol's interface-change rule.
 - **Serves** CLI-003, and the server side of CLI-024 to CLI-026 (offline
@@ -7444,7 +7444,7 @@ the facade crate WP-235 creates).
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** S ·
   **Depends on** WP-077, WP-110.
 - **Owns**, under the merge protocol's interface-change rule, two entry
-  kinds in `crates/gunmetal-server/src/health/` (WP-110's).
+  kinds in `crates/bytestream-server/src/health/` (WP-110's).
 - **Serves** LIB-034, LIB-194.
 - **Security.** Boundaries TB9; threats TM-T56. Verifies no requirement
   of its own: the per-role response rules it relies on are proved by
@@ -7464,8 +7464,8 @@ the facade crate WP-235 creates).
 - **Release** R1.1 · **Wave** not yet scheduled · **Size** S ·
   **Depends on** WP-060, WP-077, WP-099, WP-109.
 - **Owns**, under the merge protocol's interface-change rule, the
-  relocation routes in `crates/gunmetal-server/src/libraries/` (WP-099's)
-  and the root-remapping step in `crates/gunmetal-server/src/restore/`
+  relocation routes in `crates/bytestream-server/src/libraries/` (WP-099's)
+  and the root-remapping step in `crates/bytestream-server/src/restore/`
   (WP-109's).
 - **Serves** LIB-031, ADM-051; API-LIB-05.
 - **Security.** Boundaries TB9, TB11; threats TM-T56, TM-T60. Verifies
@@ -7499,7 +7499,7 @@ Translations (CLI-146) are client work and need no package here.
 
 - **Release** R1.2 · **Wave** not yet scheduled (was 3) · **Size** L ·
   **Depends on** WP-046, WP-047, WP-048, WP-062, WP-118.
-- **Owns** `crates/gunmetal-server/src/oidc/`.
+- **Owns** `crates/bytestream-server/src/oidc/`.
 - **Serves** ACC-057; API-AUTH-06, API-SET-03. (ACC-003, sign-in with no
   internet, is R1 and served by passkeys, WP-081.)
 - **Why R1.2.** The owner adopted the smaller R1 (register D-10), which
@@ -7540,7 +7540,7 @@ Translations (CLI-146) are client work and need no package here.
   default, and when on, new accounts get no grants until an admin
   approves (SEC-IAM-030); provider claims never confer the owner role,
   and mapping a claim to administrator is off by default (SEC-IAM-031);
-  sessions from OIDC get Gunmetal's lifetimes and end when the link is
+  sessions from OIDC get Bytestream's lifetimes and end when the link is
   removed or the account disabled (SEC-IAM-035); admin elevation for an
   account with no passkey needs a fresh provider sign-in under 5 minutes
   old and never satisfies a fresh-uv action (SEC-IAM-036, SEC-IAM-107);
@@ -7574,7 +7574,7 @@ Translations (CLI-146) are client work and need no package here.
 - **Release** R1.2 · **Wave** not yet scheduled (was 4) · **Size** M ·
   **Depends on** WP-031, WP-047, WP-064, WP-065, WP-069, WP-082, WP-097,
   WP-118.
-- **Owns** `crates/gunmetal-server/src/shares/`.
+- **Owns** `crates/bytestream-server/src/shares/`.
 - **Serves** ACC-086, ACC-087, ACC-088, ACC-089 (moved from R2 for
   music); MUS-151.
 - **Security.** Boundaries TB1, TB4; threats TM-T04, TM-T16, TM-T67.
@@ -7629,7 +7629,7 @@ Translations (CLI-146) are client work and need no package here.
 - **Release** R1.2 · **Wave** not yet scheduled · **Size** S ·
   **Depends on** WP-023, WP-073, WP-118.
 - **Owns**, under the merge protocol's interface-change rule, the prefix
-  setting in `crates/gunmetal-server/src/network/` (WP-073's).
+  setting in `crates/bytestream-server/src/network/` (WP-073's).
 - **Serves** ACC-134; API-SET-01 (prefix).
 - **Security.** Boundaries TB1, TB2; threats TM-T05, TM-T11. Verifies
   SEC-NET-015 and SEC-API-069 for prefixed URLs (every absolute URL is
@@ -7649,7 +7649,7 @@ Translations (CLI-146) are client work and need no package here.
 - **Release** R1.2 · **Wave** not yet scheduled · **Size** S ·
   **Depends on** WP-033, WP-062, WP-094, WP-097.
 - **Owns**, under the merge protocol's interface-change rule, the role
-  routes in `crates/gunmetal-server/src/users/` (WP-094's).
+  routes in `crates/bytestream-server/src/users/` (WP-094's).
 - **Serves** ACC-040.
 - **Security.** Boundaries TB4, TB11; threats TM-T13, TM-T14. Verifies,
   for the role change: SEC-IAM-073, SEC-IAM-074, SEC-IAM-075 (the
@@ -7671,7 +7671,7 @@ Translations (CLI-146) are client work and need no package here.
 
 - **Release** R1.2 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-055, WP-083, WP-087, WP-104.
-- **Owns** `crates/gunmetal-server/src/nowplaying/`.
+- **Owns** `crates/bytestream-server/src/nowplaying/`.
 - **Serves** ADM-099, ADM-100, ADM-102, ACC-072, ACC-073, ACC-116,
   MUS-235, INT-134, MUS-190; API-SES-02.
 - **Security.** Boundaries TB4, TB11; threats TM-T17, TM-T18. Verifies
@@ -7701,10 +7701,10 @@ Translations (CLI-146) are client work and need no package here.
 
 - **Release** R1.2 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-059, WP-087, WP-099.
-- **Owns** `crates/gunmetal-server/src/home_layout/`, and, under the merge
+- **Owns** `crates/bytestream-server/src/home_layout/`, and, under the merge
   protocol's interface-change rule, layout evaluation in
-  `crates/gunmetal-core/src/home/` (WP-059's) and the keep-off-Home switch
-  in `crates/gunmetal-server/src/libraries/` (WP-099's).
+  `crates/bytestream-core/src/home/` (WP-059's) and the keep-off-Home switch
+  in `crates/bytestream-server/src/libraries/` (WP-099's).
 - **Serves** MUS-049, DIS-003, DIS-007, DIS-009, DIS-012, DIS-013,
   DIS-015; API-HOME-01, API-HOME-02.
 - **Security.** Boundaries TB4; threats TM-T15. Verifies no requirement of
@@ -7730,7 +7730,7 @@ Translations (CLI-146) are client work and need no package here.
 - **Release** R1.2 · **Wave** not yet scheduled · **Size** L ·
   **Depends on** WP-070, WP-074, WP-090, WP-095, WP-097, WP-100, WP-106,
   WP-110, WP-116, WP-132.
-- **Owns** `crates/gunmetal-server/src/admin_tools/`, and, under the merge
+- **Owns** `crates/bytestream-server/src/admin_tools/`, and, under the merge
   protocol's interface-change rule, the run and cancel routes beside
   WP-100's job routes, the restart and shut-down routes beside WP-095's
   startup module and the crash records beside WP-097's operations module.
@@ -7772,7 +7772,7 @@ Translations (CLI-146) are client work and need no package here.
 
 - **Release** R1.2 · **Wave** not yet scheduled · **Size** S ·
   **Depends on** WP-065, WP-067, WP-078, WP-079.
-- **Owns** `crates/gunmetal-server/src/inspector/`.
+- **Owns** `crates/bytestream-server/src/inspector/`.
 - **Serves** ADM-125, LIB-195; API-CAT-11.
 - **Security.** Boundaries TB9, TB11; threats TM-T13. Verifies
   SEC-HIS-013, SEC-API-068.
@@ -7793,7 +7793,7 @@ Translations (CLI-146) are client work and need no package here.
 - **Release** R1.2 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-062, WP-095, WP-109.
 - **Owns**, under the merge protocol's interface-change rule, the UI
-  restore routes in `crates/gunmetal-server/src/restore/` (WP-109's).
+  restore routes in `crates/bytestream-server/src/restore/` (WP-109's).
 - **Serves** ADM-070; API-SET-04 (restore from the UI).
 - **Security.** Boundaries TB10, TB11; threats TM-T59, TM-T60. Verifies
   SEC-OPS-043, SEC-OPS-044, SEC-TM-017 (an owner, fresh-uv action) for
@@ -7814,7 +7814,7 @@ Translations (CLI-146) are client work and need no package here.
 
 - **Release** R1.2 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-062, WP-090, WP-108.
-- **Owns** `crates/gunmetal-server/src/server_export/`.
+- **Owns** `crates/bytestream-server/src/server_export/`.
 - **Serves** ADM-074; API-SET-04 (server export).
 - **Security.** Boundaries TB10, TB11; threats TM-T18, TM-T59. Verifies
   SEC-PRV-025 (the export part), SEC-API-071, SEC-TM-017.
@@ -7838,8 +7838,8 @@ Translations (CLI-146) are client work and need no package here.
   **Depends on** WP-080, WP-089, WP-094, WP-239.
 - **Owns**, under the merge protocol's interface-change rule, three steps
   in setup's step list (WP-080's), the server name and welcome message in
-  `crates/gunmetal-server/src/meta/` (WP-089's), and the deep-link routes
-  in `crates/gunmetal-core/src/deeplink.rs` (WP-239's).
+  `crates/bytestream-server/src/meta/` (WP-089's), and the deep-link routes
+  in `crates/bytestream-core/src/deeplink.rs` (WP-239's).
 - **Serves** ADM-027, ADM-140, CLI-034, INT-147.
 - **Security.** Boundaries TB1, TB4; threats TM-T07, TM-T10. Verifies
   SEC-API-005 and SEC-NET-047 (the server name is never shown to an
@@ -7875,7 +7875,7 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
 
 - **Release** R1.3 · **Wave** not yet scheduled (was 1) · **Size** M ·
   **Depends on** WP-003 (accepted), WP-005.
-- **Owns** `crates/gunmetal-core/src/loudness.rs`.
+- **Owns** `crates/bytestream-core/src/loudness.rs`.
 - **Serves** MUS-086; LIB-024.
 - **Security.** Boundaries TB6; threats TM-T20. Verifies SEC-MED-001.
 - **Scope.** ITU-R BS.1770 integrated loudness with K-weighting and gating
@@ -7897,7 +7897,7 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
 
 - **Release** R1.3 · **Wave** not yet scheduled (was 2) · **Size** M ·
   **Depends on** WP-005, WP-026 (the `RecentPlays` type), WP-040.
-- **Owns** `crates/gunmetal-core/src/radio/`.
+- **Owns** `crates/bytestream-core/src/radio/`.
 - **Serves** DIS-060 to DIS-062, DIS-067, DIS-070, MUS-165, MUS-129;
   API-SYNC-06. It also adds, to R1's packages, the start-radio verb and
   the suggestions that fill the Continue with lane (WP-025), the
@@ -7928,7 +7928,7 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
 
 - **Release** R1.3 · **Wave** not yet scheduled (was 3) · **Size** M ·
   **Depends on** WP-027, WP-065, WP-066, WP-067, WP-068, WP-118, WP-119.
-- **Owns** `crates/gunmetal-server/src/rules/`.
+- **Owns** `crates/bytestream-server/src/rules/`.
 - **Serves** DIS-105 (saved filters are rule documents from R1.1, WP-027;
   from R1.3 this store also holds them beside smart playlists),
   DIS-119 to DIS-122, MUS-143 to MUS-146; API-PL-05, API-PL-06
@@ -7961,10 +7961,10 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
   from WP-034 and the overrides in WP-053 and WP-076, and lost the file
   inspector to WP-156 in R1.2) · **Depends on** WP-034, WP-053, WP-065,
   WP-067, WP-068, WP-070, WP-076, WP-077, WP-095, WP-102, WP-111.
-- **Owns** `crates/gunmetal-server/src/curation/`,
-  `crates/gunmetal-server/src/review/`, the curation bodies in
-  `crates/gunmetal-core/src/userdata/` (one file, `curation.rs`, beside
-  WP-034's), and the override step in `crates/gunmetal-core/src/music/`
+- **Owns** `crates/bytestream-server/src/curation/`,
+  `crates/bytestream-server/src/review/`, the curation bodies in
+  `crates/bytestream-core/src/userdata/` (one file, `curation.rs`, beside
+  WP-034's), and the override step in `crates/bytestream-core/src/music/`
   (`overrides.rs`), which WP-053's credit resolution and WP-076's
   grouping call.
 - **Serves** MUS-007, LIB-041, LIB-058, LIB-099, LIB-179; API-CAT-12,
@@ -8001,7 +8001,7 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
 
 - **Release** R1.3 · **Wave** not yet scheduled (was 5) · **Size** S ·
   **Depends on** WP-058, WP-092, WP-102.
-- **Owns** `crates/gunmetal-server/src/derived_jobs/`.
+- **Owns** `crates/bytestream-server/src/derived_jobs/`.
 - **Serves** DIS-060, DIS-121; API-SYNC-06, API-PL-06.
 - **Security.** Boundaries TB4; threats TM-T09. Verifies no requirement of
   its own: it holds no security control, and the rules it relies on are
@@ -8017,10 +8017,10 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
 - **Release** R1.3 · **Wave** not yet scheduled (was 5) · **Size** M ·
   **Depends on** WP-003 (ADR 5 accepted), WP-029, WP-071, WP-078, WP-079,
   WP-102.
-- **Owns** `crates/gunmetal-worker/src/jobs/loudness.rs`,
-  `crates/gunmetal-server/src/loudness/`, and, registered through the
-  shared-file table, `crates/gunmetal-fuzz/src/loudness.rs`,
-  `crates/gunmetal-fuzz/tests/loudness_corpus.rs`,
+- **Owns** `crates/bytestream-worker/src/jobs/loudness.rs`,
+  `crates/bytestream-server/src/loudness/`, and, registered through the
+  shared-file table, `crates/bytestream-fuzz/src/loudness.rs`,
+  `crates/bytestream-fuzz/tests/loudness_corpus.rs`,
   `fuzz/fuzz_targets/loudness.rs` and `fuzz/seeds/loudness/`.
 - **Serves** MUS-086, MUS-089, LIB-024, ADM-095.
 - **Security.** Boundaries TB6; threats TM-T20, TM-T21. Verifies
@@ -8029,7 +8029,7 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
   decode untagged tracks in the worker and measure them; store results in
   the derived-data store; mark the gain source as measured. The decoder
   crate is admitted only after the recorded review SEC-MED-026 requires
-  (`unsafe`, scope, fuzzing, limits, supply chain), behind a Gunmetal
+  (`unsafe`, scope, fuzzing, limits, supply chain), behind a Bytestream
   wrapper that is itself fuzzed. The loudness worker is single-threaded
   and runs under the SEC-MED-021 limits (512 MiB memory, CPU-time, 300 s
   per-file deadline).
@@ -8040,7 +8040,7 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
   record covers `unsafe`, scope, limits and supply chain; a test hook
   reports that the loudness worker is single-threaded and runs under the
   SEC-MED-021 limits, and a hung worker is killed at the 300 s deadline.
-  A wrapper fuzz harness in `crates/gunmetal-fuzz` replays its committed
+  A wrapper fuzz harness in `crates/bytestream-fuzz` replays its committed
   seeds (SEC-MED-027, SEC-MED-028).
 
 #### WP-160 Builds for small ARM boards, including 32-bit (split from WP-121)
@@ -8070,10 +8070,10 @@ rebuilds (ADM-141) is WP-071's, which arrives in R1.1.
 
 - **Release** R1.3 · **Wave** not yet scheduled · **Size** M ·
   **Depends on** WP-040, WP-099, WP-146.
-- **Owns** `crates/gunmetal-core/src/catalog/people.rs`,
-  `crates/gunmetal-core/src/catalog/links.rs`, and, under the merge
+- **Owns** `crates/bytestream-core/src/catalog/people.rs`,
+  `crates/bytestream-core/src/catalog/links.rs`, and, under the merge
   protocol's interface-change rule, the spoken-word flag in
-  `crates/gunmetal-server/src/libraries/` (WP-099's).
+  `crates/bytestream-server/src/libraries/` (WP-099's).
 - **Serves** LAT-002, LAT-008, LAT-010.
 - **Security.** Boundaries TB4, TB9; threats TM-T15. Verifies no
   requirement of its own: it holds no security control, and the rules it
@@ -8106,7 +8106,7 @@ served by WP-091 and the R2 outline. R2's waves and packages are in
   **Depends on** WP-005, WP-139 (the zone's HSTS entry joins the site's
   headers); conditional on a legal home for project services (register
   D-41) and a second keyholder (D-62).
-- **Owns** `crates/gunmetal-names/` (creates the crate: the label codec,
+- **Owns** `crates/bytestream-names/` (creates the crate: the label codec,
   the pure DNS-answer function, the registration rules and the service
   binary).
 - **Serves** ADM-023 (a per-server HTTPS name from the project name
@@ -8116,7 +8116,7 @@ served by WP-091 and the R2 outline. R2's waves and packages are in
   Verifies, in R2: SEC-NET-011, SEC-NET-012 (the service's CAA record),
   SEC-NET-070, SEC-HIS-061 (the name-service clauses; WP-139 proves the
   site's clause in R1), SEC-STD-016 (the name-service zone; WP-139 proves
-  gunmetal.tv's in R1).
+  bytestream.sh's in R1).
 - **Why it moved.** The baseline's recommended R1 made HTTPS work for
   ordinary households through a per-server name service run by the
   project. The owner decided otherwise on 2026-10-02 (register D-07): R1
@@ -8156,7 +8156,7 @@ served by WP-091 and the R2 outline. R2's waves and packages are in
 
 - **Release** R2 · **Wave** not yet scheduled (was 5) · **Size** M ·
   **Depends on** WP-048, WP-080, WP-097, WP-101, WP-129.
-- **Owns** `crates/gunmetal-server/src/naming/`.
+- **Owns** `crates/bytestream-server/src/naming/`.
 - **Serves** ADM-023, and ADM-021 and ADM-022 for a household with no
   domain of its own (R2).
 - **Security.** Boundaries TB8, TB12; threats TM-T11, TM-T33. Verifies, in
@@ -8209,7 +8209,7 @@ served by WP-091 and the R2 outline. R2's waves and packages are in
   draft's and is revised before wave 7 starts.
 - **Release** R2 · **Wave** 7 (was 3) · **Size** M · **Depends on** WP-031,
   WP-033, WP-047, WP-062, WP-065, WP-066, WP-118.
-- **Owns** `crates/gunmetal-server/src/tokens/`.
+- **Owns** `crates/bytestream-server/src/tokens/`.
 - **Serves** ACC-049, INT-006, INT-012, INT-017 to INT-022 (INT-023 stays
   R1 with WP-031 and WP-043); API-TOK-01, API-TOK-02.
 - **Security.** Boundaries TB4; threats TM-T14. Verifies, in R2:
@@ -8246,7 +8246,7 @@ owner's answer to D-07, beside built-in remote access (WP-221).
 
 The largest risk is the one ADR 1 names: the pure-Rust remuxer, with Dolby
 Vision, lossless audio and image-based subtitles. Jellyfin and Plex already
-transcode and remux reliably with FFmpeg, so Gunmetal is behind them until
+transcode and remux reliably with FFmpeg, so Bytestream is behind them until
 WP-201 to WP-204 and WP-213 are done.
 
 The **Security** column gives each outline package's trust boundaries,
@@ -8279,17 +8279,17 @@ packages it names verify the behaviour.
 | WP-218 | Pairing and device-key sign-in | 8 | M | WP-209, WP-062 | `server/src/pairing/` | ACC-061, ACC-062; API-AUTH-13 | TB3, TB4; TM-T38, TM-T47, TM-T64; SEC-IAM-048, SEC-IAM-049, SEC-IAM-050, SEC-IAM-051, SEC-IAM-052, SEC-IAM-055, SEC-NET-033, SEC-NET-034, SEC-OPS-010, SEC-TM-063 |
 | WP-219 | WebSocket control channel, handoff and casting URLs | 8 | L | WP-211, WP-083 | `server/src/control/` | CLI-101 to CLI-111; API-SES-05 to API-SES-07 | TB4; TM-T08, TM-T17; SEC-NET-064, SEC-API-098, SEC-API-041, SEC-API-042, SEC-API-043, SEC-IAM-016 |
 | WP-220 | Downloads: grants, resumable transfers, rights | 9 | L | WP-210, WP-082, WP-215 | `server/src/downloads/` | CLI-078 to CLI-097; API-DL-01 to API-DL-05 | TB5; TM-T39; SEC-IAM-054, SEC-CLI-036, SEC-TM-060 |
-| WP-221 | iroh remote access and relays | 8 | L | WP-218 | `crates/gunmetal-remote/` | ACC-096, ACC-100, ACC-101; API-SET-12 | TB3; TM-T49, TM-T50, TM-T51; SEC-NET-033, SEC-NET-037, SEC-NET-038, SEC-NET-039, SEC-NET-040, SEC-NET-041, SEC-NET-042, SEC-NET-043, SEC-NET-054, SEC-NET-060, SEC-NET-061, SEC-NET-062, SEC-NET-065, SEC-OPS-040, SEC-PRV-059, SEC-TM-064 |
+| WP-221 | iroh remote access and relays | 8 | L | WP-218 | `crates/bytestream-remote/` | ACC-096, ACC-100, ACC-101; API-SET-12 | TB3; TM-T49, TM-T50, TM-T51; SEC-NET-033, SEC-NET-037, SEC-NET-038, SEC-NET-039, SEC-NET-040, SEC-NET-041, SEC-NET-042, SEC-NET-043, SEC-NET-054, SEC-NET-060, SEC-NET-061, SEC-NET-062, SEC-NET-065, SEC-OPS-040, SEC-PRV-059, SEC-TM-064 |
 | WP-222 | Household profiles, policies, parental controls, PINs | 8 | L | WP-033, WP-065 | `server/src/household/` | ACC-016 to ACC-034, ACC-038 to ACC-044; API-USR-08, API-ADM-04, API-AUTH-14 | TB5, TB11; TM-T15, TM-T19; SEC-IAM-061, SEC-IAM-062, SEC-IAM-063, SEC-IAM-064, SEC-IAM-065, SEC-IAM-066, SEC-IAM-109, SEC-IAM-110, SEC-PRV-028, SEC-PRV-029 |
 | WP-223 | Video share links (off by default) and the guest capability | 9 | M | WP-222, WP-134 | `server/src/shares/video.rs`, `server/src/guest/` (music share links are R1.2, WP-134) | ACC-091, ACC-092, ACC-135 | TB1, TB4; TM-T16, TM-T67; SEC-API-097 |
 | WP-224 | Webhooks and the public event stream | 8 | M | WP-048, WP-083 | `server/src/webhooks/` | INT-030 to INT-049; API-TOK-04 | TB8; TM-T30, TM-T36; SEC-EXT-045, SEC-EXT-046, SEC-EXT-047, SEC-EXT-048, SEC-EXT-049, SEC-EXT-050, SEC-OPS-035 |
-| WP-225 | WebAssembly plugin host with grants | 8 | L | WP-048, WP-047 | `crates/gunmetal-plugins/` | INT-054 to INT-069; API-TOK-05 | TB7; TM-T34, TM-T35, TM-T36, TM-T37; SEC-EXT-019, SEC-EXT-020, SEC-EXT-021, SEC-EXT-022, SEC-EXT-023, SEC-EXT-024, SEC-EXT-025, SEC-EXT-026, SEC-EXT-027, SEC-EXT-028, SEC-EXT-029, SEC-EXT-030, SEC-EXT-031, SEC-EXT-032, SEC-EXT-033, SEC-EXT-034, SEC-EXT-035, SEC-EXT-036, SEC-EXT-037, SEC-EXT-038, SEC-EXT-039, SEC-EXT-040, SEC-EXT-041, SEC-EXT-042, SEC-EXT-043, SEC-EXT-044, SEC-TM-065, SEC-TM-066, SEC-HIS-057 |
+| WP-225 | WebAssembly plugin host with grants | 8 | L | WP-048, WP-047 | `crates/bytestream-plugins/` | INT-054 to INT-069; API-TOK-05 | TB7; TM-T34, TM-T35, TM-T36, TM-T37; SEC-EXT-019, SEC-EXT-020, SEC-EXT-021, SEC-EXT-022, SEC-EXT-023, SEC-EXT-024, SEC-EXT-025, SEC-EXT-026, SEC-EXT-027, SEC-EXT-028, SEC-EXT-029, SEC-EXT-030, SEC-EXT-031, SEC-EXT-032, SEC-EXT-033, SEC-EXT-034, SEC-EXT-035, SEC-EXT-036, SEC-EXT-037, SEC-EXT-038, SEC-EXT-039, SEC-EXT-040, SEC-EXT-041, SEC-EXT-042, SEC-EXT-043, SEC-EXT-044, SEC-TM-065, SEC-TM-066, SEC-HIS-057 |
 | WP-226 | Scrobbler and lyrics-lookup plugins | 9 | M | WP-225, WP-086 | `plugins/` | MUS-192 to MUS-195, MUS-162 | TB7, TB8; TM-T33; SEC-PRV-033, SEC-PRV-034, SEC-PRV-035, SEC-PRV-036 |
 | WP-227 | OpenSubsonic adapter | 8 | L | WP-065, WP-082, WP-091, WP-093 | `server/src/subsonic/` | INT-086, INT-087, ACC-130; API-TOK-06 | TB1, TB4; TM-T66; SEC-EXT-051, SEC-EXT-052, SEC-EXT-053, SEC-EXT-054, SEC-EXT-055, SEC-EXT-056, SEC-EXT-057, SEC-EXT-058, SEC-EXT-059, SEC-EXT-060, SEC-EXT-061, SEC-EXT-062, SEC-EXT-063, SEC-EXT-064, SEC-EXT-065, SEC-EXT-066, SEC-EXT-067, SEC-EXT-068, SEC-EXT-069, SEC-API-093, SEC-API-094, SEC-HIS-051, SEC-PRV-032, SEC-TM-070 |
 | WP-228 | Metadata editing, locks and item history | 8 | M | WP-107 | `server/src/editing/` | LIB-172 to LIB-178; API-CAT-14 | TB4; TM-T14 |
 | WP-229 | Importers for Plex, Jellyfin, Navidrome and iTunes data | 8 | L | WP-057, WP-108 | `server/src/importers/` | ADM-036 to ADM-049 | TB10; TM-T60; SEC-STD-031 |
 | WP-230 | Intro detection and skip markers | 10 | M | WP-214, WP-217 | `worker/src/jobs/intro.rs`, `server/src/markers/` | VID-110 to VID-116; API-VID-03 | TB6; TM-T21; SEC-MED-064 |
-| WP-231 | UniFFI bindings for the native apps | 8 | M | WP-088's surface | `crates/gunmetal-ffi/` | ADR 1 decision 2; CLI-022 on native | TB4, TB5; TM-T38, TM-T62; SEC-STD-039 |
+| WP-231 | UniFFI bindings for the native apps | 8 | M | WP-088's surface | `crates/bytestream-ffi/` | ADR 1 decision 2; CLI-022 on native | TB4, TB5; TM-T38, TM-T62; SEC-STD-039 |
 | WP-232 | Resume points, Continue Watching and Next Up | 8 | M | WP-034, WP-207 | `core/src/video/progress.rs`, `server/src/progress/` | VID-118 to VID-122, DIS-024 to DIS-031; API-LOG-07, API-VID-02 | TB4; TM-T18; SEC-PRV-028 |
 | WP-233 | Statistics and year in review | 8 | S | WP-034 | `core/src/stats.rs` | MUS-186, MUS-187; API-LOG-06 | TB4; TM-T18 |
 | WP-234 | Partial sync and restricted-profile filtering | 9 | M | WP-084, WP-222 | `server/src/sync/partial.rs` | CLI-023, DIS-144, DIS-155; API-SYNC-08, API-SYNC-09 | TB4, TB5; TM-T15; SEC-IAM-064, SEC-IAM-076 |
@@ -8358,7 +8358,7 @@ unless each person opts in, and no history. Items 3, 5, 10, 17, 21, 24,
    dropped with TOTP, and `hmac` left the core in the second security
    pass, because core functions take a `MacProvider` and the one MAC
    implementation is the secrets crate's (SEC-STD-018). `rusqlite` joins
-   `gunmetal-fs`, where the one SQLite connection opener now lives
+   `bytestream-fs`, where the one SQLite connection opener now lives
    (WP-126).
    *Recommendation:* accept these; the alternative
    to `serde` and `postcard` is a hand-written codec for every protocol
@@ -8370,7 +8370,7 @@ unless each person opts in, and no history. Items 3, 5, 10, 17, 21, 24,
    job, SEC-MED-018), and the "not used, on purpose" list, which is this
    plan's proposal rather than a settled rule.
 5. **The crate layout.** Fourteen crates (twelve, plus the existing
-   `gunmetal-fuzz` and the name service's `gunmetal-names`, which is
+   `bytestream-fuzz` and the name service's `bytestream-names`, which is
    created only in R2 now that the name service is R2), with the core
    kept as one crate as ADR 1 says. *Recommendation:* accept, and record it in an ADR that
    extends ADR 1 rather than rewriting it (ADR 6, drafted by WP-003).
@@ -8488,7 +8488,7 @@ unless each person opts in, and no history. Items 3, 5, 10, 17, 21, 24,
     agent per wave, and accepts or edits the protocol before WP-001 writes
     it into CONTRIBUTING.md.
 26. **The test-support crate under the gate.** *Recommendation:* accept that
-    `gunmetal-testkit` is covered and mutation-tested like any crate; it is
+    `bytestream-testkit` is covered and mutation-tested like any crate; it is
     what keeps the oracles honest.
 27. **Private session expiry** (API-USR-07). *Recommendation:* end it after
     a period without playback, as the privacy research proposes, and show
@@ -8528,9 +8528,9 @@ unless each person opts in, and no history. Items 3, 5, 10, 17, 21, 24,
     outside the filesystem module and requires every file access, library
     or data directory, to go through a directory handle beneath its root
     (SEC-MED-033, SEC-HIS-016). The data-directory modules therefore use
-    the data-root handle in `gunmetal-fs` (WP-126). SQLite's own open,
+    the data-root handle in `bytestream-fs` (WP-126). SQLite's own open,
     which takes a path the data-root handle builds from constants, now
-    happens only inside `gunmetal-fs` too (the one connection opener,
+    happens only inside `bytestream-fs` too (the one connection opener,
     WP-126). The first draft said the only exception, checked by an xtask
     so the list cannot grow silently, is the dev-only testkit. The xtask
     list now has eleven entries (record 6 decision 8 names them): the
@@ -8544,7 +8544,7 @@ unless each person opts in, and no history. Items 3, 5, 10, 17, 21, 24,
     everywhere, while the README promises only "no `unsafe` in the core".
     If `wasm-bindgen`'s generated code trips the forbid lint (unverified),
     WP-088 needs a crate-level exception. *Recommendation:* allow it in
-    `gunmetal-wasm` only, where the code is generated glue, and keep it
+    `bytestream-wasm` only, where the code is generated glue, and keep it
     forbidden everywhere else. *Answered 2026-10-03 as a delegated
     technical choice (register, technical answers):* the core keeps
     `forbid` with no exception; the facade crate's manifest repeats
@@ -8597,9 +8597,9 @@ unless each person opts in, and no history. Items 3, 5, 10, 17, 21, 24,
     (the schema digest) and is compiled into the web client, which must
     not depend on the secrets crate, and keys must never leave the
     secrets crate. *Applied; owner to confirm:* cryptographic crates are
-    used only from two named modules: `gunmetal-core/src/crypto.rs`
+    used only from two named modules: `bytestream-core/src/crypto.rs`
     (WP-122), which holds SHA-256 and nothing else, and
-    `gunmetal-secrets/src/crypto/` (WP-047), which holds every other
+    `bytestream-secrets/src/crypto/` (WP-047), which holds every other
     algorithm (HMAC, HKDF, XChaCha20-Poly1305, Argon2id, Ed25519, P-256,
     age and the rustls provider and configuration constructors) and names
     SHA-256 only where HMAC and HKDF need it; WP-001's lint enforces both
@@ -8763,11 +8763,11 @@ for the owner to confirm in [Decisions the owner must make](#decisions-the-owner
   and the feed publisher; WP-137 metadata providers (conditional).
 - **Moved:** WP-091 (API keys) to R2 (baseline decision 8); WP-063 to
   wave 3; trusted proxies from WP-073 to WP-132; WP-101 confirmed in R1;
-  the fuzz harnesses to `crates/gunmetal-fuzz` and `fuzz/seeds/`, as the
+  the fuzz harnesses to `crates/bytestream-fuzz` and `fuzz/seeds/`, as the
   repository and the secure-coding guide already have them.
 - **Behaviour changed:** unauthenticated discovery no longer reveals the
   version (WP-089); root is refused with no override (WP-043); a Range
-  header with several ranges gets 416 (WP-023); `Gunmetal-Request` is
+  header with several ranges gets 416 (WP-023); `Bytestream-Request` is
   required on every cookie request, not only mutating ones (WP-044);
   ownership moves only by a confirmed transfer (WP-094); invitations
   default to one use and leave member accounts pending until the inviter
@@ -8845,7 +8845,7 @@ door now lands first:
 **Same-wave dependencies and shared files.**
 
 - The route registry and listener could not compile in WP-043, because
-  `gunmetal-http` (WP-044) is in the same wave. They moved to a new
+  `bytestream-http` (WP-044) is in the same wave. They moved to a new
   WP-118 (wave 2). The route-registering packages that were in wave 2
   (WP-072, WP-073, WP-074) moved to wave 3, which pushed WP-101 to wave 4.
   Every wave 3 package that owns routes now lists WP-118.
@@ -9178,7 +9178,7 @@ authoritative.
 | SEC-API-030 | Media URL keys: at least 256 bits from a CSPRNG | WP-047 |
 | SEC-API-031 | Server: answer a Range header that names more | WP-023, WP-082 |
 | SEC-API-032 | Web client served: authenticate with a single cookie named __Host-gm_session set | WP-062 |
-| SEC-API-033 | Cookie-authenticated API request: carry the header Gunmetal-Request | WP-044 |
+| SEC-API-033 | Cookie-authenticated API request: carry the header Bytestream-Request | WP-044 |
 | SEC-API-034 | Cookie-authenticated request whose Sec-Fetch-Site is cross-site: refused with 403 | WP-044 |
 | SEC-API-035 | Routes that take a body: accept only Content-Type | WP-044 |
 | SEC-API-036 | GET and HEAD routes: never change application state other than last-seen timestamps and audit | WP-044 |
@@ -9272,7 +9272,7 @@ authoritative.
 | SEC-NET-055 | On the reference low-end profile: play without client buffer underrun while the server receives | WP-117 |
 | SEC-NET-056 | Server: log network security events as structured, injection-safe records | WP-132 |
 | SEC-NET-057 | Project: keep a cryptographic inventory listing every key | WP-125, WP-136 |
-| SEC-NET-058 | Web client used on the LAN: served by the Gunmetal server from the same origin | WP-072 |
+| SEC-NET-058 | Web client used on the LAN: served by the Bytestream server from the same origin | WP-072 |
 | SEC-NET-059 | Core server: never implement or open SSDP | WP-001, WP-132 |
 | SEC-NET-068 | Peer whose address equals the default: classified "unknown" and treated as non-local | WP-118, WP-132 |
 | SEC-NET-072 | Server: alert the owner 30 and 7 days | WP-101, WP-109 |
@@ -9297,9 +9297,9 @@ authoritative.
 | SEC-CLI-025 | Inbound links and codes: parsed by one pure function in the core | WP-239 (the parser), WP-089 (resolution) |
 | SEC-CLI-027 | Client: never include analytics | Unassigned: web-client behaviour. The client is outside this backend plan, and no client plan exists yet; it must carry this requirement. |
 | SEC-CLI-028 | PIN: mask input and turn off autocorrect | Unassigned: web-client behaviour. The client is outside this backend plan, and no client plan exists yet; it must carry this requirement. |
-| SEC-MED-001 | Public parsing function in gunmetal-core: return Ok or a typed error for every possible | WP-004, WP-009, WP-010, WP-011, WP-012, WP-013, WP-014, WP-015, WP-016, WP-017, WP-018, WP-019, WP-020, WP-021, WP-023, WP-035, WP-039, WP-041, WP-052, WP-056, WP-128 |
-| SEC-MED-002 | Non-test code in gunmetal-core: compile with the Clippy lints unwrap_used | WP-001 |
-| SEC-MED-003 | Gunmetal-core: never size any allocation from a declared length or count | WP-001, WP-004 |
+| SEC-MED-001 | Public parsing function in bytestream-core: return Ok or a typed error for every possible | WP-004, WP-009, WP-010, WP-011, WP-012, WP-013, WP-014, WP-015, WP-016, WP-017, WP-018, WP-019, WP-020, WP-021, WP-023, WP-035, WP-039, WP-041, WP-052, WP-056, WP-128 |
+| SEC-MED-002 | Non-test code in bytestream-core: compile with the Clippy lints unwrap_used | WP-001 |
+| SEC-MED-003 | Bytestream-core: never size any allocation from a declared length or count | WP-001, WP-004 |
 | SEC-MED-004 | Offset: combined with checked arithmetic and converted with fallible conversions | WP-001, WP-004 |
 | SEC-MED-005 | Core: count nesting depth for every nested structure and return | WP-004, WP-009, WP-010, WP-011, WP-012, WP-013, WP-014, WP-015, WP-016, WP-017, WP-018, WP-019, WP-020, WP-021, WP-023, WP-035, WP-039, WP-041, WP-052 |
 | SEC-MED-006 | Core: enforce the element-count | WP-004, WP-009, WP-010, WP-011, WP-012, WP-013, WP-014, WP-015, WP-016, WP-017, WP-018, WP-019, WP-020, WP-021, WP-023, WP-035, WP-039, WP-041, WP-049, WP-050, WP-051, WP-052, WP-053 |
@@ -9323,9 +9323,9 @@ authoritative.
 | SEC-MED-024 | At startup and on demand: self-test each sandbox profile | WP-003, WP-045, WP-056, WP-105, WP-110, WP-116 |
 | SEC-MED-025 | Server and worker binaries: never link C or C++ media | WP-001 |
 | SEC-MED-026 | Third-party crate that parses or decodes: admitted only after a recorded review | WP-003, WP-079, WP-114 |
-| SEC-MED-027 | Public parsing entry point in gunmetal-core: a fuzz harness whose body is a plain function | WP-008 |
+| SEC-MED-027 | Public parsing entry point in bytestream-core: a fuzz harness whose body is a plain function | WP-008 |
 | SEC-MED-028 | Cargo test on stable: replay the committed corpus of every harness | WP-008 |
-| SEC-MED-029 | Coverage-guided fuzzing: run on every pull request that changes gunmetal-core | WP-008 |
+| SEC-MED-029 | Coverage-guided fuzzing: run on every pull request that changes bytestream-core | WP-008 |
 | SEC-MED-030 | Fuzzing finding: fixed test-first | WP-008 |
 | SEC-MED-031 | Container format: also be fuzzed by a structure-aware generator that emits | WP-008, WP-010, WP-012, WP-015, WP-017 |
 | SEC-MED-033 | Library access: go through directory handles opened once per configured root | WP-001, WP-060, WP-126 |
@@ -9413,7 +9413,7 @@ authoritative.
 | SEC-OPS-057 | Official container image: run as a fixed non-root user and work | WP-121 |
 | SEC-OPS-059 | Metrics and diagnostics endpoints: off by default | WP-089 |
 | SEC-OPS-060 | Server: document every outbound connection it can make | WP-048, WP-117 |
-| SEC-OPS-061 | Gunmetal doctor --security and the dashboard: report root and capability state | WP-116 |
+| SEC-OPS-061 | Bytestream doctor --security and the dashboard: report root and capability state | WP-116 |
 | SEC-OPS-064 | Besides GitHub private vulnerability reporting: accept reports at an email alias that reaches | WP-124 |
 | SEC-OPS-065 | Report: tracked against the response times in SECURITY.md | WP-124 |
 | SEC-OPS-066 | Security fix: begin with a failing regression test that reproduces | WP-124 |
@@ -9453,7 +9453,7 @@ authoritative.
 | SEC-PRV-036 | Unlinking an external service: delete its stored credential and discard queued | WP-048, WP-131 (R1 absence proof: no external service can be linked, so none can be unlinked); WP-226 verifies the behaviour in R2. Owner decision 37. |
 | SEC-PRV-038 | Secret-store key: generated on first start from a CSPRNG | WP-047 |
 | SEC-PRV-039 | Backup archive: encrypted in the age v1 format | WP-090 |
-| SEC-PRV-040 | Setup: issue one printable Gunmetal recovery kit holding | WP-080, WP-090 |
+| SEC-PRV-040 | Setup: issue one printable Bytestream recovery kit holding | WP-080, WP-090 |
 | SEC-PRV-041 | Backups: kept for a configurable period | WP-090 |
 | SEC-PRV-042 | Logs: never contain passwords | WP-043, WP-047 |
 | SEC-PRV-043 | At the default log level: never contain media titles | WP-043 |
@@ -9476,7 +9476,7 @@ authoritative.
 | SEC-SUP-006 | Secret-scanning push protection: enabled for the repository | WP-124 |
 | SEC-SUP-007 | Private vulnerability reporting: stay enabled | WP-124 |
 | SEC-SUP-008 | Project site: serve /.well-known/security.txt over HTTPS with Contact | WP-139 |
-| SEC-SUP-009 | Fixed vulnerability in Gunmetal: published as a GitHub Security Advisory with a CVE | WP-124, WP-136 |
+| SEC-SUP-009 | Fixed vulnerability in Bytestream: published as a GitHub Security Advisory with a CVE | WP-124, WP-136 |
 | SEC-SUP-010 | Uses: pinned to a full commit SHA | WP-124 |
 | SEC-SUP-011 | Tools installed in CI: pinned to exact versions and installed with checksum verification | WP-124 |
 | SEC-SUP-012 | Workflow: set permissions | WP-124 |
@@ -9492,7 +9492,7 @@ authoritative.
 | SEC-SUP-022 | Ignored advisory: an entry in supply-chain/exceptions.toml giving the advisory ID | WP-001 |
 | SEC-SUP-023 | Vulnerable dependencies: remediated within documented times | WP-001 |
 | SEC-SUP-024 | Crate in the dependency graph: covered in cargo-vet by an audit | WP-001 |
-| SEC-SUP-025 | Gunmetal-core: no normal dependencies except those in a reviewed allowlist | WP-001, WP-008 |
+| SEC-SUP-025 | Bytestream-core: no normal dependencies except those in a reviewed allowlist | WP-001, WP-008 |
 | SEC-SUP-026 | Only crates on a reviewed allowlist: build scripts | WP-001 |
 | SEC-SUP-027 | Pull request that adds or changes: fail unless it carries an override label approved | WP-008 |
 | SEC-SUP-028 | Dependabot: cover the cargo | WP-124 |
@@ -9579,7 +9579,7 @@ authoritative.
 | SEC-STD-004 | SEC requirement whose release: referenced by at least one test | WP-127 |
 | SEC-STD-005 | Release: publish | WP-136 |
 | SEC-STD-006 | Before any server code stores: decide whether account passwords and TOTP exist in R1 | WP-125, WP-127 |
-| SEC-STD-010 | Gunmetal: never include SAML | WP-001 |
+| SEC-STD-010 | Bytestream: never include SAML | WP-001 |
 | SEC-STD-011 | Regular expressions applied to untrusted input: run only in a linear-time engine | WP-001, WP-054 |
 | SEC-STD-012 | Client: keep data keyed by untrusted strings | Unassigned: web-client behaviour. The client is outside this backend plan, and no client plan exists yet; it must carry this requirement. |
 | SEC-STD-013 | API responses: JSON with Content-Type | WP-044, WP-131 |
@@ -9626,7 +9626,7 @@ release under the traceability check until it has its test.
 | SEC-IAM-032 | Server-side calls to an OIDC provider: verify TLS certificates and must not follow redirects | R1.2 | WP-096 |
 | SEC-IAM-033 | OIDC redirect URI: one exact registered URL on the configured origin | R1.2 | WP-096 |
 | SEC-IAM-034 | Authorization request: bound to the one provider it was sent | R1.2 | WP-096 |
-| SEC-IAM-035 | Sessions created through OIDC: lifetimes set by Gunmetal | R1.2 | WP-096 |
+| SEC-IAM-035 | Sessions created through OIDC: lifetimes set by Bytestream | R1.2 | WP-096 |
 | SEC-IAM-036 | Administrator elevation for an account: require a fresh provider sign-in | R1.2 | WP-096 |
 | SEC-API-097 | Public share links: use the fragment pattern | R1.2 | WP-134 |
 | SEC-NET-010 | If the server uses: 128-bit random | R2 | WP-135 |

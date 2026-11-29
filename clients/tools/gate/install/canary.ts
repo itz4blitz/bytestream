@@ -15,7 +15,7 @@ async function command(args: string[], cwd: string, markerDirectory: string): Pr
     cwd,
     env: {
       ...process.env,
-      GUNMETAL_CANARY_MARKERS: markerDirectory,
+      BYTESTREAM_CANARY_MARKERS: markerDirectory,
       npm_config_nodedir: join(dirname(process.execPath), '..'),
       PATH: `${canaryBin}${delimiter}${process.env.PATH ?? ''}`,
     },
@@ -31,10 +31,10 @@ async function read(path: string): Promise<string | null> {
 }
 
 // Sorted, as the verdict lists them.
-const names = ['gunmetal-implicit-gyp-canary', 'gunmetal-install-canary'];
+const names = ['bytestream-implicit-gyp-canary', 'bytestream-install-canary'];
 for (const [name, manifest] of [
-  ['gunmetal-install-canary', 'canary-package'],
-  ['gunmetal-implicit-gyp-canary', 'canary-gyp-package'],
+  ['bytestream-install-canary', 'canary-package'],
+  ['bytestream-implicit-gyp-canary', 'canary-gyp-package'],
 ] as const) {
   const packageDirectory = join(directory, name);
   await mkdir(packageDirectory, { recursive: true });
@@ -50,10 +50,10 @@ for (const mode of ['secure', 'control']) {
   const project = join(directory, mode);
   await mkdir(project, { recursive: true });
   await writeFile(join(project, 'package.json'), JSON.stringify({
-    name: `gunmetal-install-${mode}`, private: true,
+    name: `bytestream-install-${mode}`, private: true,
     dependencies: {
-      'gunmetal-install-canary': `file:${join(directory, 'gunmetal-install-canary-1.0.0.tgz')}`,
-      'gunmetal-implicit-gyp-canary': `file:${join(directory, 'gunmetal-implicit-gyp-canary-1.0.0.tgz')}`,
+      'bytestream-install-canary': `file:${join(directory, 'bytestream-install-canary-1.0.0.tgz')}`,
+      'bytestream-implicit-gyp-canary': `file:${join(directory, 'bytestream-implicit-gyp-canary-1.0.0.tgz')}`,
     },
   }));
   // The secure install runs under the workspace settings exactly as committed: only the member list and a
@@ -67,8 +67,8 @@ for (const mode of ['secure', 'control']) {
     ...(mode === 'secure' ? {} : {
       ignoreScripts: false,
       allowBuilds: {
-        'gunmetal-install-canary@file:../gunmetal-install-canary-1.0.0.tgz': true,
-        'gunmetal-implicit-gyp-canary@file:../gunmetal-implicit-gyp-canary-1.0.0.tgz': true,
+        'bytestream-install-canary@file:../bytestream-install-canary-1.0.0.tgz': true,
+        'bytestream-implicit-gyp-canary@file:../bytestream-implicit-gyp-canary-1.0.0.tgz': true,
       },
     }),
   }));

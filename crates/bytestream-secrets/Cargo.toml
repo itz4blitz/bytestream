@@ -1,0 +1,24 @@
+[package]
+name = "bytestream-secrets"
+description = "Bytestream's secrets and keys door: the one CSPRNG function, the public-ID minting function, the root secret, the keys derived from it, the vault and the Secret wrapper"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+chacha20poly1305 = { version = "0.11.0", default-features = false, features = ["zeroize"] }
+getrandom.workspace = true
+bytestream-core = { path = "../bytestream-core", version = "0.0.0" }
+bytestream-fs = { path = "../bytestream-fs", version = "0.0.0" }
+hkdf = { version = "0.13.0", default-features = false }
+hmac = { version = "0.13.0", default-features = false, features = ["zeroize"] }
+sha2 = { workspace = true, features = ["zeroize"] }
+
+[dev-dependencies]
+bytestream-testkit.workspace = true
+
+[lints]
+workspace = true

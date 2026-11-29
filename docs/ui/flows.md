@@ -2,7 +2,7 @@
 
 Written on 2026-10-02. Status: draft for the project owner's review.
 
-This file walks through the journeys that matter most in Gunmetal, one step
+This file walks through the journeys that matter most in Bytestream, one step
 at a time, so that the screens the UI needs and the server work behind each
 screen can be read off in the order a person meets them. It is built on the
 [feature map](../features/README.md) and refers to features by ID. The
@@ -204,13 +204,13 @@ good, encrypted daily backups on and the first music library scanning.
 
 | # | Release | The person | Surface | The server | Features |
 |---|---|---|---|---|---|
-| 1 | R1 | Installs the single binary, the container image or the OS service, with media mounted read-only. Chooses how browsers will reach the server over HTTPS: the owner's own domain, with a certificate the server obtains and renews itself or one the owner supplies; a tailnet name through Tailscale Serve; or this machine only, which another computer reaches through an SSH tunnel. The project's per-server name is not offered until R2. | Install docs; download page; install prompt | Nothing yet. There is one self-contained binary per target (Linux on x86-64 and AArch64 in R1, 32-bit ARM from R1.3), and container tags pin a version. The official unit and image run as a dedicated non-root account with no capabilities, no host networking and a read-only root filesystem (SEC-OPS-053, SEC-OPS-056, SEC-OPS-057), and every package starts in the home posture (SEC-OPS-038). An own-domain install names the domain and its DNS provider, whose credentials come from a file or a systemd credential, never a command-line argument (SEC-OPS-014). A tailnet install declares Tailscale Serve on the host with `gunmetal trust-proxy --overlay`, as a private overlay that reaches the server on a listener of its own (SEC-NET-017, SEC-NET-019). | ADM-001, ADM-002, ADM-003, ADM-005, ADM-089, ADM-022, ACC-099; ADM-004 (R1.3) |
+| 1 | R1 | Installs the single binary, the container image or the OS service, with media mounted read-only. Chooses how browsers will reach the server over HTTPS: the owner's own domain, with a certificate the server obtains and renews itself or one the owner supplies; a tailnet name through Tailscale Serve; or this machine only, which another computer reaches through an SSH tunnel. The project's per-server name is not offered until R2. | Install docs; download page; install prompt | Nothing yet. There is one self-contained binary per target (Linux on x86-64 and AArch64 in R1, 32-bit ARM from R1.3), and container tags pin a version. The official unit and image run as a dedicated non-root account with no capabilities, no host networking and a read-only root filesystem (SEC-OPS-053, SEC-OPS-056, SEC-OPS-057), and every package starts in the home posture (SEC-OPS-038). An own-domain install names the domain and its DNS provider, whose credentials come from a file or a systemd credential, never a command-line argument (SEC-OPS-014). A tailnet install declares Tailscale Serve on the host with `bytestream trust-proxy --overlay`, as a private overlay that reaches the server on a listener of its own (SEC-NET-017, SEC-NET-019). | ADM-001, ADM-002, ADM-003, ADM-005, ADM-089, ADM-022, ACC-099; ADM-004 (R1.3) |
 | 2 | R1 | Starts the server. | Console; Startup page | Checks the config against a typed schema and reports mistakes with their line on the console and in the log. Refuses to run as root or with any capability, with no override (SEC-OPS-053), and refuses a data directory on a network filesystem. Generates its keys and root secret from the operating system's random source into files only the service account can read (SEC-OPS-011, SEC-OPS-012). Before the claim it makes no outbound connection (SEC-OPS-007), except that an own-domain install obtains its certificate from the configured CA by ACME DNS-01, which the egress inventory allows before the claim (SEC-TM-075; the two disagree, see [G21](#gaps-and-questions-the-flows-expose)), and activates it only once its chain validates (SEC-NET-003). Keeps settings, log, cache and scratch space apart. Opens the HTTP listener before the database, so the startup page can say what is happening; that page shows no version, path or error detail (SEC-OPS-050). | ADM-007, ADM-006, ADM-079, ADM-090, ADM-032, ACC-099 |
-| 3 | R1 | Reads the claim link, its QR code and the one-time setup code on the console, or runs `gunmetal claim-code`. | Console and log message | Generates a single-use code of 128 bits that expires 24 hours after it is made and survives a restart. Shows it only on the host: the console and journal, a terminal QR code, a claim URL that carries the code in its fragment (`https://<name>/claim#<code>`, where the name is the owner's domain or tailnet name, or the same path on localhost for a machine-only install), and a file only the service user can read (SEC-IAM-007). Until the claim it answers only the claim page, its assets and a health check, and accepts no sign-in (SEC-IAM-006, SEC-OPS-001, SEC-OPS-003). | ACC-001, ADM-018 |
+| 3 | R1 | Reads the claim link, its QR code and the one-time setup code on the console, or runs `bytestream claim-code`. | Console and log message | Generates a single-use code of 128 bits that expires 24 hours after it is made and survives a restart. Shows it only on the host: the console and journal, a terminal QR code, a claim URL that carries the code in its fragment (`https://<name>/claim#<code>`, where the name is the owner's domain or tailnet name, or the same path on localhost for a machine-only install), and a file only the service user can read (SEC-IAM-007). Until the claim it answers only the claim page, its assets and a health check, and accepts no sign-in (SEC-IAM-006, SEC-OPS-001, SEC-OPS-003). | ACC-001, ADM-018 |
 | 4 | R1; language R1.2 | Scans the QR code with a phone, or opens the claim link on a computer: on the host itself, or through an SSH tunnel when the install is machine-only. From R1.2 the first screen also asks for a language, region and time zone. | Claim page; Welcome > Language (R1.2) | Serves the claim page only in a secure context: the owner's domain or tailnet name over HTTPS, or localhost on the host itself or through an SSH tunnel (SEC-IAM-008). Refuses a Host it does not recognise, which defeats DNS rebinding (SEC-IAM-010). The page moves the code from the fragment into the request body and removes it from the address bar (SEC-CLI-013). From R1.2 the language choice is held by the page and saved with the claim. | ACC-001; ADM-027 (R1.2) |
 | 5 | R1 | Types the setup code, if it did not arrive in the link. | Welcome > Setup code | Checks the checksum on the page, so a typo costs no attempt, then compares the code in constant time. Wrong codes are delayed per source on one schedule, never from loopback, and never use up or change the code; each failure is printed on the host console with its address and time (SEC-IAM-008, SEC-API-056, SEC-OPS-004). | ACC-001, ACC-063 |
 | 6 | R1 | Chooses between setting up a new server and restoring from a backup. Restore continues in F14. | Welcome | Both paths sit behind the setup code (SEC-OPS-008). | ADM-029 |
-| 7 | R1 | Sees which address the passkey will belong to, and that the choice is permanent for passkeys. Opened on localhost while an HTTPS name exists (the owner's domain or tailnet name), the page first moves to that name. With localhost as the only address, it says the passkey will work only on this machine and that one for the real address can be added later. If a reverse proxy is in front of the server without having been declared, the page asks "A reverse proxy at <address> is in front of Gunmetal. Trust it?" | Welcome > "Where will people reach this server?" panel; Welcome > HTTPS; Welcome > Proxy | Fixes the passkey relying-party ID to the configured origin (SEC-IAM-018) and explains its permanence (SEC-NET-072). For the owner's own domain, shows the certificate and that it renews automatically (SEC-NET-004, SEC-NET-013). A proxy declared here is authorised by the setup code and recorded as a private overlay or as public (SEC-NET-017, SEC-NET-019). Requests through a public proxy, such as the reverse proxy the owner may later run for use away from home, get the internet posture, which refuses setup (SEC-NET-019), so the claim happens on the home network, over the tailnet or on localhost. Behind a container gateway or NAT, asks the owner to declare the topology (SEC-NET-068). | ADM-021, CLI-150, ADM-022, ACC-098, ACC-099 |
+| 7 | R1 | Sees which address the passkey will belong to, and that the choice is permanent for passkeys. Opened on localhost while an HTTPS name exists (the owner's domain or tailnet name), the page first moves to that name. With localhost as the only address, it says the passkey will work only on this machine and that one for the real address can be added later. If a reverse proxy is in front of the server without having been declared, the page asks "A reverse proxy at <address> is in front of Bytestream. Trust it?" | Welcome > "Where will people reach this server?" panel; Welcome > HTTPS; Welcome > Proxy | Fixes the passkey relying-party ID to the configured origin (SEC-IAM-018) and explains its permanence (SEC-NET-072). For the owner's own domain, shows the certificate and that it renews automatically (SEC-NET-004, SEC-NET-013). A proxy declared here is authorised by the setup code and recorded as a private overlay or as public (SEC-NET-017, SEC-NET-019). Requests through a public proxy, such as the reverse proxy the owner may later run for use away from home, get the internet posture, which refuses setup (SEC-NET-019), so the claim happens on the home network, over the tailnet or on localhost. Behind a container gateway or NAT, asks the owner to declare the topology (SEC-NET-068). | ADM-021, CLI-150, ADM-022, ACC-098, ACC-099 |
 | 8 | R1; identity provider R1.2 | Creates the owner account: a name, then a passkey made with Face ID, a fingerprint, Windows Hello or a security key. From R1.2, optionally links the household's own identity provider. | Welcome > Create owner | Consumes the code, creates the owner and stores the passkey in one transaction, so two claims at once cannot both win (SEC-IAM-009, SEC-OPS-005, SEC-STD-029). Requires a discoverable credential with user verification (SEC-IAM-020). Offers no password and no authenticator-app code (SEC-IAM-025). From R1.2, an identity-provider link never makes anyone the owner, and the owner always keeps a passkey (SEC-IAM-031, SEC-IAM-107). Starts an elevated owner session in a cookie page scripts cannot read (SEC-API-032, SEC-IAM-041). Prints "Claimed by '<passkey name>' from <address> at <time>" on the console and writes the claim to the audit log. | ACC-002, ADM-019, ACC-050, ACC-124; ACC-057 (R1.2) |
 | 9 | R1 | Saves the recovery kit, one printable page with the recovery codes and the backup recovery key, and confirms by typing its last four characters. Is offered a second passkey, such as a security key. | Welcome > Recovery kit | Issues 10 single-use recovery codes, stored only as peppered hashes (SEC-IAM-089), and the backup recovery key, generated in the browser so that only its public half reaches the server (SEC-PRV-040). If the owner moves on without confirming, the dashboard keeps a reminder until they do. | ADM-143, ACC-137 |
 | 10 | R1.2 | Names the server and, if wanted, writes a short message. | Welcome (server name) | Stores two plain-text settings. Neither is shown to anyone who has not signed in: the sign-in page stays generic, each device shows the name after its first sign-in, and an invitation page may show it because the invitation authorises that (SEC-NET-047, SEC-API-005; owner to confirm). | ADM-140 |
@@ -221,7 +221,7 @@ good, encrypted daily backups on and the first music library scanning.
 
 **When it goes wrong.**
 
-- **The code has expired.** `gunmetal claim-code` mints a new one. A
+- **The code has expired.** `bytestream claim-code` mints a new one. A
   restart does not change a code that is still valid, so a reboot never
   strands a link already scanned (SEC-IAM-007). This settles
   [G1](#gaps-and-questions-the-flows-expose).
@@ -261,10 +261,10 @@ good, encrypted daily backups on and the first music library scanning.
   SEC-NET-027).
 - **The config has a mistake, the service runs as root, or the data
   directory is on NFS.** The server refuses to start and says why; there is
-  no override for root (SEC-OPS-053). `gunmetal doctor` lists fixes
+  no override for root (SEC-OPS-053). `bytestream doctor` lists fixes
   (ADM-007, ADM-006, ADM-079, ADM-123).
 - **The owner later loses every passkey and device.** The host recovery
-  command (`gunmetal admin recover`, ADM-034) talks to the server over a
+  command (`bytestream admin recover`, ADM-034) talks to the server over a
   local socket only the service account can open, prints an enrolment link
   valid for 15 minutes, ends every owner session and alerts every
   administrator (SEC-IAM-092, SEC-OPS-009). Nothing on the network can do
@@ -274,7 +274,7 @@ good, encrypted daily backups on and the first music library scanning.
   state, and setup never reopens (SEC-OPS-006).
 
 **Rivals today.** Jellyfin's wizard is short, local and needs no outside
-account, so Gunmetal is only at parity there. Plex's claim token for
+account, so Bytestream is only at parity there. Plex's claim token for
 headless installs is a clean flow, but it binds the server to a plex.tv
 account. Immich's restore button on its welcome screen, which checks that
 library folders are readable, is the model for step 6. Jellyfin 12.0 had to
@@ -387,7 +387,7 @@ health report, and background analysis running.
 browse during the first scan and publishes expected scan times by library
 size; it is good here. Plex rescans part of a library when files change,
 and Jellyfin and Emby monitor local disks in real time, though Linux watch
-limits often need raising. Gunmetal's edge is in what the scan avoids: no helper process per
+limits often need raising. Bytestream's edge is in what the scan avoids: no helper process per
 file (Jellyfin 10.9's ffprobe processes, about 700 MB each, exhausted a
 4 GB Raspberry Pi 4, #11588), no whole-file reads on cloud drives, change
 detection on shares that send no events, and a recorded reason for every
@@ -543,7 +543,7 @@ sign in a second device. No media server in the research offers passkeys.
   (ACC-054) has less left to do, since every sign-in is already a passkey,
   a device key or the household's provider; it can still require a passkey
   rather than the provider alone.
-- Later: one sign-in across several Gunmetal servers (ACC-133), which needs
+- Later: one sign-in across several Bytestream servers (ACC-133), which needs
   its own architecture record first (SEC-IAM-081); moving to a new phone in
   one step (ACC-015).
 
@@ -560,7 +560,7 @@ tracks in under 2 minutes, proposed).
 **Release: R2.**
 
 **Who and where.** A member with a signed-in phone, and an Android TV,
-Google TV or Fire OS device with the Gunmetal app.
+Google TV or Fire OS device with the Bytestream app.
 
 **Starts** with the TV app installed and signed out. **Ends** with the TV
 holding its own device key, listed as the person's device or as a household
@@ -570,7 +570,7 @@ device, and opening the right profile.
 |---|---|---|---|---|---|
 | 1 | R2 | Installs and opens the TV app. | TV app first launch | Answers LAN discovery, so the TV finds the server with no address typed. Discovery is unauthenticated, so it advertises only a generic name and the server's key, and the TV pins the key it reached (SEC-NET-063). Away from home the person picks or types the address. | CLI-006, CLI-008, CLI-017, ACC-104 |
 | 2 | R2 | Sees a large QR code, an 8-character code beneath it, and the TV's name. | TV sign-in screen | On the device, the TV creates a non-exportable key pair in secure storage (SEC-IAM-048). The server opens a device authorisation holding the TV's public key, with a 256-bit device code bound to that key, so every poll must be signed by it (SEC-IAM-055). The user code is 8 characters from the base-20 alphabet, lasts 10 minutes and works once (SEC-IAM-056). The QR code carries the approval URL on the server's own HTTPS origin, the user code and the server's identity key (SEC-IAM-057). | ACC-061, CLI-027, ACC-051, ACC-063 |
-| 3 | R2 | Scans the QR code with the Gunmetal app, or with the phone's camera, which opens the approval page in the web client. | Phone approval sheet | The native app refuses if the server key in the QR code differs from the one it pinned, which exposes an impostor server; in a browser the passkey's origin binding does the same job (SEC-IAM-057). The code identifies the request only, so scanning grants nothing. A request nobody scanned never produces a prompt on anyone's phone (SEC-IAM-052, SEC-STD-027). | ACC-061, CLI-034 |
+| 3 | R2 | Scans the QR code with the Bytestream app, or with the phone's camera, which opens the approval page in the web client. | Phone approval sheet | The native app refuses if the server key in the QR code differs from the one it pinned, which exposes an impostor server; in a browser the passkey's origin binding does the same job (SEC-IAM-057). The code identifies the request only, so scanning grants nothing. A request nobody scanned never produces a prompt on anyone's phone (SEC-IAM-052, SEC-STD-027). | ACC-061, CLI-034 |
 | 4 | R2 | Reads what is asking, chooses "my TV" or "household TV", picks the profiles it may open, answers "Show continue-watching on the TV home screen?", and approves with Face ID or a fingerprint. | Phone approval sheet | Shows the TV's self-reported name marked as unverified, its type, "In this home" or "Somewhere else", how long ago it asked, and exactly which account or profiles it will get; approval needs a passkey or biometric check in the previous 5 minutes (SEC-IAM-058, SEC-CLI-059). Never grants owner or administrator capabilities; a household TV needs the approver to hold the household-device capability (SEC-IAM-059). Enrols the TV's public key against the person or the household, with the allowed profiles, and records its class and key protection level; a software-only key is capped below every administrator capability (SEC-IAM-049, SEC-CLI-031). Asks about the TV home screen once, defaulting to on for a single-profile TV and off when several profiles exist (SEC-CLI-061). Writes an audit entry and sends a new-device notice to the person's other devices (SEC-IAM-098). | ACC-021, ACC-016, ACC-071, ADM-110 |
 | 5 | R2 | Watches the TV move on by itself. | TV | Completes a challenge-response sign-in with the device key. Access tokens last 10 minutes, are bound to the key, and are renewed only by signing a fresh challenge, so there is no refresh token to steal (SEC-IAM-050). No password or token is typed on, or shown by, the TV. The TV is a limited device: it can never approve other devices, change account security or administer (SEC-CLI-024). | ACC-051 |
 | 6 | R2 | On a household TV, picks a profile; adult profiles ask for a PIN with hidden digits, or an approval from that adult's phone. | TV profile picker; PIN pad | Lists only the household profiles enabled for this TV, by name and picture, with no guest or account identifier (SEC-IAM-061, SEC-CLI-064). Checks the PIN on the server only, against an Argon2id hash; failures are delayed per TV and profile, never permanently, and after 10 the profile's owner gets one alert (SEC-IAM-062). A PIN only switches profiles and authorises nothing else (SEC-IAM-063). An adult profile's history and continue-watching stay hidden until the PIN or the phone unlocks it (SEC-IAM-110). | ACC-019, CLI-050, ACC-020, DIS-142 |
@@ -625,7 +625,7 @@ household is alerted (SEC-IAM-059).
 **Rivals today.** Jellyfin's Quick Connect already signs in a TV with a
 six-digit code, locally and for free, once the admin enables it; a QR
 version is planned (#2642, 225 votes). Plex and Emby use link codes or PINs
-through their account services. Gunmetal's differences are that the phone
+through their account services. Bytestream's differences are that the phone
 names the TV before approving, the TV gets its own revocable key rather
 than a copied session, and a household TV can open several profiles with
 nobody's password.
@@ -790,7 +790,7 @@ person to every device and survive moves, upgrades and cache rebuilds.
 **Rivals today.** Plex's smart playlists are good and free. Navidrome
 offers more than 80 rule fields but makes people write JSON, and Jellyfin
 has no smart playlists in its core (588 votes). Spotify's add-to-playlist
-sheet and duplicate prompt are the reference for steps 2 and 3. Gunmetal's
+sheet and duplicate prompt are the reference for steps 2 and 3. Bytestream's
 edge is one free rule language with a live preview that drives home rows
 now and download rules in R2.
 
@@ -876,7 +876,7 @@ made in the air merged when the phone reconnects.
 arrived in September 2026 and its download cap is gone, but downloads need
 Plex Pass. Finamp downloads for free, and Symfonium caches automatically.
 Emby is best at letting an admin see and control synced media. Offline is
-Jellyfin's most-voted request (1,820 votes). Gunmetal's edge is free,
+Jellyfin's most-voted request (1,820 votes). Bytestream's edge is free,
 rule-driven downloads under a cap, offline that uses the same screens, and a
 grant the owner can revoke.
 
@@ -954,7 +954,7 @@ its remote.
 **Rivals today.** Spotify Connect is the reference and is excellent, but it
 runs through Spotify's account service. Plexamp hands off between its
 players through plex.tv. Jellyfin can already remote-control its sessions
-without a vendor account. Gunmetal's edge is one versioned queue that any
+without a vendor account. Bytestream's edge is one versioned queue that any
 of the profile's devices can take over with the same lanes and position,
 with no central account.
 
@@ -1169,7 +1169,7 @@ is Later.**
 **Who and where.** The owner, in the admin section, with the old server's
 files still to hand.
 
-**Starts** with Gunmetal set up (F01) and the same music scanned (F02).
+**Starts** with Bytestream set up (F01) and the same music scanned (F02).
 **Ends** with history and playlists attached to the right files, and a list
 of what did not match.
 
@@ -1268,7 +1268,7 @@ track's early fetch for gapless playback counts as the same playback
 (SEC-TM-068, SEC-API-031, SEC-IAM-102, ACC-075). The player's "Not
 allowed" state in [player.md](player.md) shows it.
 
-**The owner investigates (R1.2; `gunmetal doctor` from R1).**
+**The owner investigates (R1.2; `bytestream doctor` from R1).**
 
 | # | Release | The person | Surface | The server | Features |
 |---|---|---|---|---|---|
@@ -1298,7 +1298,7 @@ how much is unverified; mpv's statistics page and Infuse's overlay are the
 best. Jellyfin's Android TV app added a media capability report in 0.19.
 The research found no rival that marks an unplayable track before play.
 Plexamp sends download telemetry, including titles and the account name,
-with no off switch; Gunmetal's reports are read before they are sent.
+with no off switch; Bytestream's reports are read before they are sent.
 
 **Gaps.** In R1 the only fix for case A is another client, and R1 has none
 (G13). Case D's silent URL refresh is now a requirement (SEC-API-027),
@@ -1337,7 +1337,7 @@ the new version serving, or the old one back, with nothing lost either way.
 - The power goes during a write. The user log recovers from a torn write
   (ADM-078).
 - The main client will not load. In R1 the owner works on the host, with
-  the console, `gunmetal doctor` and `gunmetal restore` (ADM-123, ADM-071).
+  the console, `bytestream doctor` and `bytestream restore` (ADM-123, ADM-071).
   From R1.2 the emergency page also offers status, recent log lines, a
   backup and a restart, after the owner or an administrator signs in with
   a passkey (ADM-113, SEC-IAM-041). Downloading the backup there is an
@@ -1356,7 +1356,7 @@ migrations still failed for many people, and it cannot skip versions (12.0
 needs 10.10.7 or any 10.11 first). Plex keeps only its routine three-day
 database backup, but in practice it is the easiest to roll back, because
 reinstalling the older build has fixed past regressions. Plex can also
-email owners of a vulnerable version, which Gunmetal cannot do without a
+email owners of a vulnerable version, which Bytestream cannot do without a
 central account; the advisory banner in step 2 is the substitute.
 
 **Other releases.** R1.1: upgrades that reread only what a parser change
@@ -1388,7 +1388,7 @@ to confirm it.
 | # | Release | The person | Surface | The server | Features |
 |---|---|---|---|---|---|
 | 1 | R1 | Before anything breaks, has daily backups that are verified, explained, encrypted and signed. | Admin > Backups; backup detail; dashboard security card (health card from R1.2) | Backs up a consistent snapshot of the user log, the identity store, settings and the audit log with its latest signed checkpoint, never by copying a live database file (SEC-OPS-041, SEC-OPS-024). Encrypts each backup to the server's backup key and the owner's recovery key, and signs it (SEC-OPS-042, SEC-OPS-043, SEC-PRV-039). Never writes backups under a web-served path or into a media root, keeps them 14 days by default, verifies each after writing and alerts on failure (SEC-OPS-045, SEC-PRV-041). Downloading one is an owner step-up action that is audited and alerted (SEC-OPS-045). | ADM-065, ADM-066, ADM-072, ADM-069, ADM-116 |
-| 2 | R1 | Installs Gunmetal on the new machine, starts it, and enters the setup code. | Console; Welcome > Setup code | As in F01, steps 1 to 5. A restore needs the same setup code as a claim, so nobody else on the network can restore their own backup onto a fresh install (SEC-OPS-008). | ADM-001, ACC-001 |
+| 2 | R1 | Installs Bytestream on the new machine, starts it, and enters the setup code. | Console; Welcome > Setup code | As in F01, steps 1 to 5. A restore needs the same setup code as a claim, so nobody else on the network can restore their own backup onto a fresh install (SEC-OPS-008). | ADM-001, ACC-001 |
 | 3 | R1 | Chooses "Restore from a backup", uploads or picks the file, and enters or scans the backup recovery key from the recovery kit. | Welcome > Restore | Checks the signature before anything else, then decrypts and parses the archive as a stream within limits on size, entry count and expansion, refusing absolute paths, `..`, links and duplicate entries (SEC-OPS-043). Opens any database inside it read-only in a jailed worker (SEC-STD-031). Shows which server made the backup and when, and the signing key's fingerprint; a backup signed by a key this install has never used needs the owner to type that fingerprint (SEC-OPS-043). Checks that the audit log extends the backup's checkpoint (SEC-OPS-024). The recovery key stays in memory only for the restore (SEC-PRV-040). | ADM-029 |
 | 4 | R1.1 | Sees where each library root used to be and points it at its new path. | Welcome > Restore > "Where are your libraries now?" | Checks every root is reachable and offers to remap moved roots, with a dry run. Refuses a root that is a filesystem root or holds the server's own data (SEC-MED-037). In R1, before the remap exists, the restore checks each root at its old path and names any it cannot reach, so the media must be mounted where it was. | ADM-051, LIB-031 |
 | 5 | R1; derived data R1.3 | Watches the restore. | Restore progress page | Restores the log and the identity store, then rebuilds the cache from the files, and from R1.3 reuses derived data when the backup includes it. Then rotates every symmetric key and invalidates every session and stream URL (SEC-OPS-044). Every restored setting passes the live validators, and anything less strict than today's defaults, such as a trusted-proxy list, is held until the owner confirms it; the server stays in the home posture (SEC-OPS-044, SEC-OPS-038). | ADM-029, ADM-077; ADM-141 (R1.3) |
@@ -1425,15 +1425,15 @@ to confirm it.
 - **A restore on a running server fails.** From R1.2, the UI restore is an
   owner step-up action (SEC-IAM-041). It takes a restore point first and
   shows a preview (ADM-070). Until then the owner restores at setup or with
-  `gunmetal restore` on the host (ADM-029, ADM-071).
+  `bytestream restore` on the host (ADM-029, ADM-071).
 - **A device was revoked after the backup was taken.** It comes back
   suspended and stays so; its old session already failed when keys were
   rotated (SEC-OPS-044).
-- **The owner prefers a shell.** `gunmetal restore` does the same on the
+- **The owner prefers a shell.** `bytestream restore` does the same on the
   host (ADM-071).
 
 **Rivals today.** Immich's restore button on the welcome screen, with
-checks that the library folders are readable, is the model, and Gunmetal
+checks that the library folders are readable, is the model, and Bytestream
 is at parity with it. Jellyfin restores from the command line only
 (`--restore-archive`) and needs identical media paths. Plex documents a
 manual move on the same operating system only, and does not officially
@@ -1532,7 +1532,7 @@ item, checked what admins can see and taken a full export.
 | 3 | R1 | Opens history by date and finds last March. | History page | Nothing at read time: history is in the profile's log on the device. | MUS-183, DIS-050 |
 | 4 | R1 | Removes a play, or a range of dates, or everything. | History row menu; History > Delete | Writes a removal event, and counts, statistics and recommendations follow. Within 24 hours the play is gone from the database, the history log, derived tables, indexes and caches, and the deletion is re-applied if an older backup is ever restored (SEC-PRV-049, SEC-PRV-050). Devices learn of it through tombstones that carry only IDs (SEC-PRV-052). | MUS-184, ACC-118, DIS-052 |
 | 5 | R1.1 | From R1.1, dismisses an album from Continue listening, then undoes it. | Card context menu; undo toast; Hidden page | Writes a dismiss event, then its reversal. | DIS-022, DIS-023 |
-| 6 | R1; title switch R1.2 | Opens "What admins can see about me" and reads, in plain words, what this release lets admins see: in R1, their account, its device count and last sign-in, with no live view of what anyone plays; from R1.2, that they are streaming, on which device and at what quality, and the title only if they choose to show it. In every release admins cannot see their history, ratings or private playlists in Gunmetal, and whoever controls the computer could read its files directly. | Account > What admins can see; Account > Privacy (show titles to admins, off by default; R1.2) | Generates the page from the same policy table the server enforces, so it cannot drift from the truth (SEC-IAM-104, SEC-PRV-027). From R1.2 the title switch starts off (SEC-PRV-023, SEC-PRV-025). | ACC-115; ACC-116 (R1.2) |
+| 6 | R1; title switch R1.2 | Opens "What admins can see about me" and reads, in plain words, what this release lets admins see: in R1, their account, its device count and last sign-in, with no live view of what anyone plays; from R1.2, that they are streaming, on which device and at what quality, and the title only if they choose to show it. In every release admins cannot see their history, ratings or private playlists in Bytestream, and whoever controls the computer could read its files directly. | Account > What admins can see; Account > Privacy (show titles to admins, off by default; R1.2) | Generates the page from the same policy table the server enforces, so it cannot drift from the truth (SEC-IAM-104, SEC-PRV-027). From R1.2 the title switch starts off (SEC-PRV-023, SEC-PRV-025). | ACC-115; ACC-116 (R1.2) |
 | 7 | R1; admin reads R1.2 | Reads their own security events, including, from R1.2, any time an administrator looked at their live sessions. | Account > Security events | Shows the audit entries about the person's account, devices and credentials, with full addresses, and every admin read of their live sessions or data (SEC-IAM-077, SEC-IAM-097, SEC-OPS-027). | ACC-078 |
 | 8 | R1 | Exports everything they have told the server, touching the passkey first. | Account > Your data; step-up prompt | Needs a passkey check in the previous 5 minutes and limits how often exports run (SEC-PRV-048). Builds an export from the user log in a documented, versioned format: history, loves, ratings, playlists, hides, layouts and rules, with no other person's data and no secrets (SEC-PRV-047). The download works once, only in this session, and expires within an hour (SEC-PRV-048). | ACC-010, DIS-058, MUS-188, INT-151, LAT-007 |
 
@@ -1592,7 +1592,7 @@ played as the original, resumed later on another device.
 
 **Rivals today.** Plex, Jellyfin and Emby all direct play on capable
 clients and all resume and suggest the next episode; mpv-based players,
-Kodi and Infuse already play nearly any file as it is. Gunmetal is at
+Kodi and Infuse already play nearly any file as it is. Bytestream is at
 parity on native direct play. Its edges are the badge before play,
 subtitles rendered on the device that never force a transcode (Plex's
 Android TV player cannot render ASS), and a plain reason whenever anything
@@ -1779,9 +1779,9 @@ No.
 | Signing in with a password, or a password plus an authenticator-app code | No | The baseline removes every password path (SEC-IAM-025); browsers without passkeys sign in by approval from a signed-in device (SEC-IAM-108). Owner to confirm (security README decision 1). | ACC-052, ACC-053 |
 | An admin viewing or exporting another adult's play history | No | Admins see who is playing and totals, never what someone listened to (SEC-PRV-025). Owner to confirm (security README decision 5). | ADM-106 as first written; it now offers totals only |
 | An admin signing in as another person | No | No impersonation, ever (SEC-PRV-026). | None |
-| Using Plex's apps against Gunmetal | No | Plex's apps sign in through plex.tv, so emulating Plex would mean depending on Plex's cloud. | INT-101 |
+| Using Plex's apps against Bytestream | No | Plex's apps sign in through plex.tv, so emulating Plex would mean depending on Plex's cloud. | INT-101 |
 | Fixing tags in the app and writing them to the files | No | Media folders stay read-only. | MUS-048, LIB-133 |
-| Requesting new titles inside Gunmetal | No | Seerr already does it; Gunmetal links to it in R2. | INT-131, INT-126 |
+| Requesting new titles inside Bytestream | No | Seerr already does it; Bytestream links to it in R2. | INT-131, INT-126 |
 | Asking a voice assistant run by the project | No | It needs a vendor cloud. Casting to Nest and Google speakers in R2 (CLI-106) is the partial answer. | CLI-131 |
 
 ## Surfaces the flows pass through
@@ -1794,7 +1794,7 @@ arrive in a later release. Names follow the map's UI surfaces column.
 |---|---|---|
 | **Host and recovery** | | |
 | Console and log message (claim link, QR code and setup code, failed code attempts, the "claimed by" line, startup errors) | R1 | F01, F14 |
-| Command line: `gunmetal claim-code`, `doctor`, `admin recover`, `restore`, `rebuild` | R1 | F01, F03, F12, F13, F14 |
+| Command line: `bytestream claim-code`, `doctor`, `admin recover`, `restore`, `rebuild` | R1 | F01, F03, F12, F13, F14 |
 | Startup page (state and progress only) | R1 | F01, F12, F13 |
 | Plain-HTTP redirect and help page; home-posture help page | R1 | F01, F03, F05, F10 |
 | Emergency page, after an admin passkey sign-in | R1.2 | F13 |
@@ -1845,7 +1845,7 @@ arrive in a later release. Names follow the map's UI surfaces column.
 | Admin > Users; Admin > Invitations (with pending confirmations) | R1 | F02, F10, F15 |
 | Admin > Network (trusted proxies, posture, exposure status, HTTPS for the owner's domain) | R1; path prefix R1.2; per-server name R2 | F01, F10 |
 | Admin > Sessions (no titles unless the person chose to show them) | R1.2 | F10, F12 |
-| Admin > Diagnostics (doctor, bundle, inspect a file) | R1.2 (`gunmetal doctor` on the host from R1) | F12 |
+| Admin > Diagnostics (doctor, bundle, inspect a file) | R1.2 (`bytestream doctor` on the host from R1) | F12 |
 | Admin > Backups | R1 | F14 |
 | Admin > Updates; admin banner | R1 | F13 |
 | Admin > Migration | R1.1 | F11 |
@@ -1957,7 +1957,7 @@ says so and keeps its number.
    the owner and enrols the passkey in one transaction, so a browser that
    closes half-way has committed nothing and the same code still works
    (SEC-IAM-009). The code lasts 24 hours, a restart does not change it,
-   and `gunmetal claim-code` mints a new one after it expires (SEC-IAM-007).
+   and `bytestream claim-code` mints a new one after it expires (SEC-IAM-007).
    The earlier recommendation to print a fresh code on every restart is
    withdrawn, because it would strand a claim link the owner had already
    scanned.
@@ -2154,7 +2154,7 @@ the owner to confirm them.
 | R1 facts; F01, F03, F05, F09 | Over plain HTTP, an online-only player with password sign-in | Over plain HTTP, only a redirect or help page for every peer except loopback | SEC-NET-001, SEC-NET-024 | No (decision 2 covers how HTTPS is provided) |
 | F01 | Per-server HTTPS name and own-domain certificates in Later | Both in R1, the name service only once its zone is on the Public Suffix List (the name-service part is superseded by D-07; see the next section) | SEC-NET-004, SEC-NET-010, SEC-NET-013, SEC-NET-070 | Yes, decision 2 |
 | F01 | Refuses to run as root unless overridden | Refuses root and any capability, with no override | SEC-OPS-053 | Yes, decision 14 |
-| F01 | Update check "decided"; setup code with an expiry | A required question with no preselection; a 24-hour code that survives restarts and is reissued with `gunmetal claim-code` | SEC-OPS-047, SEC-IAM-007 | Yes, decision 4 |
+| F01 | Update check "decided"; setup code with an expiry | A required question with no preselection; a 24-hour code that survives restarts and is reissued with `bytestream claim-code` | SEC-OPS-047, SEC-IAM-007 | Yes, decision 4 |
 | F01, F03 | Sign-in page shows the server's name and message | Generic sign-in page; the name appears after sign-in and on invitations | SEC-NET-047, SEC-API-005 | Yes, decision 25 (web decision 5) |
 | F02 | Adding a library needed an admin only | Admin session plus step-up; roots that hold the server's data refused | SEC-IAM-041, SEC-TM-017, SEC-MED-037 | No |
 | F03 | Approving a browser from a signed-in device and new-device notices in R2 | Both in R1 | SEC-IAM-108, SEC-IAM-098 | No |
@@ -2209,7 +2209,7 @@ gap and step keeps its number.
 | F07, F08, G17 | The installed web app, fetch-ahead and "Continue on this device" in R1; the Android music app proposed as an R1 point release | Those web features R1.1; the Android app outside R1.1 to R1.3, as D-10 and D-14 say | D-10, D-14 |
 | F10 | Share links in R1; the owner's view of who is listening in R1; path prefix in R1 | Share links, the live view and the path prefix R1.2; an R1 server has no admin live view | D-10 |
 | F11 | R1 | R1.1, with the importers and the matcher | D-10 |
-| F12 | The owner's investigation (sessions, inspector, diagnostics, bundle) in R1; an admin's stop message in R1 | R1.2, with `gunmetal doctor` on the host from R1; in R1 an admin ends sessions from Admin > Users (SEC-IAM-044) | D-10 |
+| F12 | The owner's investigation (sessions, inspector, diagnostics, bundle) in R1; an admin's stop message in R1 | R1.2, with `bytestream doctor` on the host from R1; in R1 an admin ends sessions from Admin > Users (SEC-IAM-044) | D-10 |
 | F13, F14 | Rereads after a parser update, derived data, the emergency page, root remapping and UI restore in R1 | Marked R1.1, R1.2 or R1.3; in R1 a parser change rescans every file, a restore needs the media at its old path, and the owner restores at setup or on the host | D-10 |
 | F16 | The title switch and admin reads of live sessions in R1 | R1.2; dismissing and the Hidden page R1.1 | D-10 |
 | Surfaces the flows pass through; server work the flows share | First release R1 for every R1-line surface and capability | Point releases marked; two server rows added, one for R1 HTTPS and one for the R2 name service | D-07, D-10 |

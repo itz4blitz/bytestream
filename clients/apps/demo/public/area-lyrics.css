@@ -1,5 +1,5 @@
 /*
- * Gunmetal lyrics pane — SUR-012 (docs/ui/surfaces.md).
+ * Bytestream lyrics pane — SUR-012 (docs/ui/surfaces.md).
  * Loads after shell.css, so these rules refine the shell's base lyrics paint.
  * Everything is var(--gm-*) tokens: the Inter type ramp (design-language §6),
  * the text steps of §4, and the 160ms motion token of §9. No boxes, no

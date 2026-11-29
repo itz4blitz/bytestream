@@ -10,7 +10,7 @@ pipelines take about ten minutes rather than about ten hours
 
 [SEC-MED-029](../security/media-and-parser-safety.md) requires ten
 minutes of fuzzing per harness on a pull request that changes
-`gunmetal-core`, and one CPU-hour per harness every night. The fuzz
+`bytestream-core`, and one CPU-hour per harness every night. The fuzz
 workflow applied that by starting every harness at once. With about
 fifty harnesses and four runners, the nightly pass held the whole pool
 for about ten hours, and the pull-request pass for about two. The merge

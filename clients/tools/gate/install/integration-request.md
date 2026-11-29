@@ -34,13 +34,13 @@ The tested remote bootstrap unpacks the checksum-verified parser, in-process,
 into an isolated temporary `node_modules/yaml`; copy only the reviewed `installation.ts`,
 `native-pnpm.ts`, `policy.ts` and `verify.ts` check modules beside it; execute
 the initial check against the real `clients/` directory. It must place native
-pnpm in this exact layout and export `GUNMETAL_NATIVE_PNPM_ROOT` to it; the
+pnpm in this exact layout and export `BYTESTREAM_NATIVE_PNPM_ROOT` to it; the
 check does not discover pnpm from `PATH`:
 
 ```
-$GUNMETAL_NATIVE_PNPM_ROOT/pnpm.tgz
-$GUNMETAL_NATIVE_PNPM_ROOT/node_modules/@pnpm/exe.linux-x64/{package.json,pnpm,...}
-$GUNMETAL_NATIVE_PNPM_ROOT/bin/pnpm -> ../node_modules/@pnpm/exe.linux-x64/pnpm
+$BYTESTREAM_NATIVE_PNPM_ROOT/pnpm.tgz
+$BYTESTREAM_NATIVE_PNPM_ROOT/node_modules/@pnpm/exe.linux-x64/{package.json,pnpm,...}
+$BYTESTREAM_NATIVE_PNPM_ROOT/bin/pnpm -> ../node_modules/@pnpm/exe.linux-x64/pnpm
 ```
 
 Build that layout with the committed builder, which needs only the pinned Node
@@ -48,7 +48,7 @@ and no project install. It refuses any archive but the pinned one and never
 writes into a root that already exists:
 
 ```bash
-node clients/tools/gate/install/native-pnpm-layout.ts "$downloaded_pnpm_tgz" "$GUNMETAL_NATIVE_PNPM_ROOT"
+node clients/tools/gate/install/native-pnpm-layout.ts "$downloaded_pnpm_tgz" "$BYTESTREAM_NATIVE_PNPM_ROOT"
 ```
 
 Before every use `native-pnpm.ts` re-hashes the retained archive against the

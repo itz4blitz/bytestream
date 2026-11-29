@@ -164,7 +164,7 @@ for `tools`), and StrykerJS mutates all of it.
 | The browser harness | `clients/e2e/` | It is test code | Each sweep and helper is checked to fail on a planted page (CP-003, CP-010). |
 | Configuration | The files at the root of `clients/` | They are data read by tools | Tests read each committed file and compare the settings that matter with literals (the loopback address, the thresholds, the mutated globs, the Stryker and Playwright worker counts). |
 | The generated glue for the WASM module | Build output, never committed | It is generated | The facade's own tests (WP-235) and the client's conformance suites against the real module. |
-| Generated type declarations | `crates/gunmetal-wasm/types/`, committed | Declarations hold no code | The drift check in the gate (see [The contract](#the-contract-two-ports)). |
+| Generated type declarations | `crates/bytestream-wasm/types/`, committed | Declarations hold no code | The drift check in the gate (see [The contract](#the-contract-two-ports)). |
 | Planted-fault fixtures: source with an uncovered branch, an unformatted file, a type error, an adapter with a branch, one file per banned construct, manifests and lockfiles that break a rule | `clients/tools/fixtures/`, every file with the extension `.txt` after its real name (`uncovered-branch.ts.txt`, `peer-registry-name.package.json.txt`) | They are faulty on purpose | They are not source: coverage, mutation, lint, Prettier and `tsc` all skip that one directory by path, and nothing else. A test copies a fixture into a temporary directory under its real name and runs the tool on it there, so each tool is still checked to fail. No file in the repository named `package.json` is a fixture, so `xtask js-deps` never reads one. |
 
 **Module-level data.** Tokens, messages, routes and the action list are
@@ -250,7 +250,7 @@ clients/
   packages/
     tokens/               design tokens, themes, the typeface
     ports/                CorePort and ServerPort, the conformance suites
-    core-wasm/            loads the gunmetal-wasm build; implements CorePort
+    core-wasm/            loads the bytestream-wasm build; implements CorePort
     fixtures/             the demo library and generated media
     fake-server/          in-memory ServerPort and the fixture core
     http-server/          ServerPort over HTTP (the real server)
@@ -502,7 +502,7 @@ the integrator applies them between merges.
 5. **`.github/CODEOWNERS`** gains `/clients/pnpm-lock.yaml`,
    `/clients/pnpm-workspace.yaml`, `/clients/package.json`, the lint, test
    and mutation configuration files, `/clients/tools/` and
-   `/crates/gunmetal-wasm/`, because they define the gate or cross a
+   `/crates/bytestream-wasm/`, because they define the gate or cross a
    trust boundary (SEC-SUP-005).
 6. **Dependabot** gains the npm ecosystem for `/clients` with a cooldown
    of at least seven days (SEC-SUP-028).
@@ -540,7 +540,7 @@ Each port has exactly two implementations that run in a page:
 | Port | Stand-in | Real | Chosen by |
 |---|---|---|---|
 | `ServerPort` | `fake-server`: in memory, in the page | `http-server`: `fetch` and the event channel against `/api/v1` | The composition root: `apps/demo` or `apps/web` |
-| `CorePort` | `fake-server`'s fixture core, for reading the library only, until WP-088 holds the library in WASM | `core-wasm`: the `gunmetal-wasm` build | The composition root, part by part |
+| `CorePort` | `fake-server`'s fixture core, for reading the library only, until WP-088 holds the library in WASM | `core-wasm`: the `bytestream-wasm` build | The composition root, part by part |
 
 Component tests use neither: they pass a scripted double that returns
 what the test wrote down and holds no rule.
@@ -554,7 +554,7 @@ operation would cross as an untyped value. So the mechanism is this, and
 record 12 decides it:
 
 1. **Mirror types in the facade.** For each core type that crosses,
-   `gunmetal-wasm` holds a mirror struct or enum with a conversion from
+   `bytestream-wasm` holds a mirror struct or enum with a conversion from
    and to the core type. The conversion takes the core value apart field
    by field with no catch-all, so a field the core renames, retypes, adds
    or removes fails to compile in the Rust gate. That holds for core
@@ -574,7 +574,7 @@ record 12 decides it:
    both seen on crates.io on 2026-10-03; `tsify-next` is a different
    crate and is not the one meant).
 3. **The declarations are committed and drift-checked.** They live in
-   `crates/gunmetal-wasm/types/`. An xtask command regenerates them and
+   `crates/bytestream-wasm/types/`. An xtask command regenerates them and
    the gate fails when the committed copy differs, as it does for
    `openapi.json`. A change to a type therefore shows in review as a
    diff of the declaration.
@@ -642,14 +642,14 @@ Four checks, each arriving as soon as the Rust side it needs exists:
    review has to catch; and a change in what a function does with the
    same types, which is what the conformance suites are for.
 3. **From CP-053 (server wave 2): the route table.** A test reads the
-   committed `crates/gunmetal-server/openapi.json` and fails when a call
+   committed `crates/bytestream-server/openapi.json` and fails when a call
    the HTTP adapter makes names a route, method or field that is not in
    it. The fake is checked by the same table: every `ServerPort` method
    maps to one route.
 4. **From CP-055 (server wave 3): the contract run.** One conformance
    suite, with literal expectations, runs against three things: the fake
    with the hand-written demo library the owner clicks, the fake
-   replaying frames recorded from the server, and a real `gunmetal`
+   replaying frames recorded from the server, and a real `bytestream`
    process. The real server and the recording use WP-119's small
    synthetic library with a fixed seed and an injected clock. Recordings
    are compared after decoding, value by value, never by a hash of the
@@ -724,7 +724,7 @@ plan's answer is that nothing stands in for the core except the core.
 - **`CorePort` is written first** (CP-005), as the list of what the
   client needs from the facade.
 - **The facade has one owner, the backend plan, and is built in slices
-  as the core's modules merge.** `crates/gunmetal-wasm` is Rust, so its
+  as the core's modules merge.** `crates/bytestream-wasm` is Rust, so its
   packages are backend packages on the server wave branches:
 
   | Package | Wave | What it exports | Needs |
@@ -902,7 +902,7 @@ every line and re-sorting.
 | `clients/packages/ports/src/` | CP-005 | A new method is the interface-change rule: its own small package, agreed with the backend package that serves it. |
 | `clients/packages/ports/src/provisional/` | Nobody; a registry directory | One file per answer whose Rust type does not exist yet, naming the backend package that will define it. |
 | `clients/apps/web/src/compose.ts`, `clients/apps/demo/src/compose.ts` | CP-003 and CP-012 | One line to register a store, a surface module or a control for a slot. |
-| `crates/gunmetal-wasm/` | The backend plan: WP-235, WP-236, WP-237, WP-241, WP-088 | Nothing. A client package that needs a new export asks for it under the interface-change rule. |
+| `crates/bytestream-wasm/` | The backend plan: WP-235, WP-236, WP-237, WP-241, WP-088 | Nothing. A client package that needs a new export asks for it under the interface-change rule. |
 
 ## Waves at a glance
 
@@ -936,18 +936,18 @@ the Depends-on fields:
 
 ## Client waves, server waves and what the owner can test
 
-"Leaves the fake" means the wave's screens run against a real Gunmetal
+"Leaves the fake" means the wave's screens run against a real Bytestream
 server with the owner's own music, with no fake code in the page. "Merges
 into" is the earliest server wave branch that holds what the wave needs.
 
 | Client wave | Merges into | Needs from the backend before it can be built | Leaves the fake when | What the owner can test at the end of the wave, on the demo |
 |---|---|---|---|---|
-| C0 | `wave-2` | Wave 0 on `main` (it is). WP-124 (wave 1) for the dependency list file. WP-235 (wave 2) for the generated types, from CP-005 on. | Not applicable: nothing here talks to a server. | Open the demo in a browser. See the Gunmetal frame: the sidebar with Home, Search and Library, the dark, light, black and high-contrast themes, and the phone layout when the window is narrow. Move through it with the keyboard alone. Nothing plays yet. |
+| C0 | `wave-2` | Wave 0 on `main` (it is). WP-124 (wave 1) for the dependency list file. WP-235 (wave 2) for the generated types, from CP-005 on. | Not applicable: nothing here talks to a server. | Open the demo in a browser. See the Bytestream frame: the sidebar with Home, Search and Library, the dark, light, black and high-contrast themes, and the phone layout when the window is narrow. Move through it with the keyboard alone. Nothing plays yet. |
 | C1 | `wave-2` | WP-236 (wave 2), which needs WP-235 and WP-021, WP-025, WP-026, WP-028 and WP-030 (wave 1). | Server wave 3: sync (WP-084), the facade's library (WP-088), streams (WP-082), the queue service (WP-085). Artwork needs wave 4 (WP-103). | **The first clickable player.** Browse the made-up library by artist, album and song. Open an album. Press Play and hear it. Use the bar at the bottom: pause, skip, see what is playing. Open the queue, reorder it, remove a track, turn on shuffle and repeat. Nothing is remembered yet: no hearts, no history. |
 | C2 | `wave-3` | WP-237 (wave 3), with WP-238, WP-240 (wave 2), for hearts, plays, history, private listening and tints. WP-088 (wave 3), which needs WP-054, WP-055 and WP-059, for search, Home, track details and the badge. WP-056 (wave 2) for the gapless fixtures. | Server wave 3: listening activity (WP-086), playlists (WP-093), the event channel (WP-083). Wave 4: stream limits (WP-104), the packaging route (WP-105), history deletion (WP-133). | Everything a listener does. Search as you type. A Home page with what you played. Right-click anything for Play next and Add to queue. Love a track. The full-screen player, lyrics that follow the song, what format is playing and why. Make a playlist. See your history and remove a play. Turn on a private session. Use the keyboard's media keys. Albums play without a gap between tracks. |
 | C3 | `wave-3` | WP-237 (wave 3), with WP-239 and WP-242 (wave 2), for the link parser and the QR matrix. | Server wave 3: setup (WP-080), passkeys (WP-081), browser pairing and sign-out (WP-120), accounts and devices (WP-087), invitations (WP-094), recovery codes (WP-063). Wave 4: recovery and step-up (WP-106), data export (WP-108), account deletion (WP-133). | Walk through first-run setup with a made-up setup code. Sign in with a passkey, answer "Is this your own device?", and sign out and see that nothing is left behind. Open an invitation link. Approve another browser. Change the theme and the sound settings. See your devices and remove one. |
 | C4 | The wave branch open when C3 has merged: `wave-3` or later | WP-237 (wave 3) for the QR matrix on the users page. WP-241 (wave 3) for the audit-head check behind the security log. | Server wave 3: library administration (WP-099), activity (WP-100), alerts (WP-097), backups (WP-090), network settings (WP-073, WP-132), updates (WP-074), users (WP-094). Wave 4: HTTPS by ACME (WP-101), the scan (WP-102). Wave 5: health and trash (WP-110, WP-111). Wave 6: the doctor and security summary (WP-116). | The admin screens with made-up data. Add a music folder and watch a pretend scan. Read the health report. Invite someone and choose their libraries. Look at backups, updates, alerts and the security log. |
-| C5 | `wave-3` to `wave-6`, package by package | The route table (WP-118, wave 2), the facade's response decoding (WP-088, wave 3), the routes in waves 3 and 4, and for the full flow tests the whole server, beside WP-117 in wave 6. | This wave is the move. | **The real thing.** Start the Gunmetal server, claim it, add your own music folder, and use every screen above with your own library, served by the server itself. |
+| C5 | `wave-3` to `wave-6`, package by package | The route table (WP-118, wave 2), the facade's response decoding (WP-088, wave 3), the routes in waves 3 and 4, and for the full flow tests the whole server, beside WP-117 in wave 6. | This wave is the move. | **The real thing.** Start the Bytestream server, claim it, add your own music folder, and use every screen above with your own library, served by the server itself. |
 
 **In one line: the frame and the first clickable player land with
 server wave 2.**
@@ -1114,7 +1114,7 @@ CP-002 has merged. CP-005 also waits for WP-235.
 
 - **Wave** C0 · **Size** M · **Depends on** CP-002.
 - **Owns** `clients/apps/web/` (the page, the entry, `compose.ts`, the
-  Vite configuration, the `gunmetal-loader` policy, the
+  Vite configuration, the `bytestream-loader` policy, the
   unsupported-browser page), `clients/playwright.config.ts`,
   `clients/e2e/support/`, `clients/e2e/policy/`, `clients/e2e/screens.ts`.
 - **Serves** CLI-001, CLI-002 (the unsupported-browser notice), CLI-150.
@@ -2496,7 +2496,7 @@ package, and CP-059 needs CP-058.
   against the DIS-019 load budget. Two builds of one commit give the
   same digests, and the build needs no network after the install.
   Putting the bundle into the server binary is not this package's: WP-072
-  owns `crates/gunmetal-server/src/webapp/` and reads this manifest (see
+  owns `crates/bytestream-server/src/webapp/` and reads this manifest (see
   [Requests to the backend plan](#requests-to-the-backend-plan)).
 - **Tests.** Each check fails on a fixture bundle with the fault
   planted. The manifest of a small fixture build equals a literal.
@@ -2688,12 +2688,12 @@ packages took the numbers after the backend plan's highest, WP-234.
 
 | # | Request | Applied as |
 |---|---|---|
-| 1 | The facade is built in slices and has one owner | WP-235 (wave 2) creates `crates/gunmetal-wasm` with the type mechanism, the lint answer and the catalogue types. WP-236 (wave 2) exports the queue, shuffle, gain, the player state and lyrics, merging into `wave-2` after WP-235. WP-237 (wave 3) converts for the rules below. WP-088 (wave 3) keeps the rest and no longer creates the crate. |
+| 1 | The facade is built in slices and has one owner | WP-235 (wave 2) creates `crates/bytestream-wasm` with the type mechanism, the lint answer and the catalogue types. WP-236 (wave 2) exports the queue, shuffle, gain, the player state and lyrics, merging into `wave-2` after WP-235. WP-237 (wave 3) converts for the rules below. WP-088 (wave 3) keeps the rest and no longer creates the crate. |
 | 2 | Owner decision 34, `unsafe` in the facade | Item 34 of the backend plan and the register carry the answer; WP-235 states its real form and its stop condition. |
-| 3 | Split the inbound-link parser out of WP-089 | WP-239 (wave 2) owns `crates/gunmetal-core/src/deeplink.rs` and SEC-CLI-025's parser; WP-089 depends on it and keeps resolution. |
-| 4 | A core function for artwork tints | WP-238 (wave 2) owns `crates/gunmetal-core/src/tint.rs`. |
+| 3 | Split the inbound-link parser out of WP-089 | WP-239 (wave 2) owns `crates/bytestream-core/src/deeplink.rs` and SEC-CLI-025's parser; WP-089 depends on it and keeps resolution. |
+| 4 | A core function for artwork tints | WP-238 (wave 2) owns `crates/bytestream-core/src/tint.rs`. |
 | 5 | The event builder and the event sink in the core | WP-240 (wave 2), two new files in WP-034's directory; WP-034 itself is unchanged. Wall time and random bytes are arguments. |
-| 6 | A QR encoder in the core | WP-242 (wave 2) owns `crates/gunmetal-core/src/qr.rs`. |
+| 6 | A QR encoder in the core | WP-242 (wave 2) owns `crates/bytestream-core/src/qr.rs`. |
 | 7 | The audit-head extension check in the core | WP-241 (wave 3) owns the core function and its one facade export. |
 | 8 | What the client needs from WP-088 | In WP-088's scope: reads over the in-memory library, loading it from catalogue records, and decoding route responses with a mirror type each. The gain factor is WP-236's. |
 | 9 | `xtask js-deps` skips `workspace:` members; no skip list for fixtures | A note in WP-124's entry. The client keeps fixture manifests under another name. |
@@ -2718,7 +2718,7 @@ in waves 0 to 6.
 
 1. **The Trusted Types directive.** The client security guidance shows a
    starting policy with `trusted-types 'none'`. The requirement itself
-   (SEC-API-044, SEC-API-045) names one policy, `gunmetal-loader`. The
+   (SEC-API-044, SEC-API-045) names one policy, `bytestream-loader`. The
    plan follows the requirement (CP-003).
 2. **History in browser storage.** api-needs.md and SEC-PRV-019 allow
    Activity data in IndexedDB once a person marks the browser as their

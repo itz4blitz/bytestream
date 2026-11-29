@@ -33,7 +33,7 @@ than code.
    (`home-row` or `theme-pack`), the grants it asks for, and an optional
    homepage. The contribution is tagged data shaped for that slot: a home row
    is `recent`, `loved`, or `custom` naming the albums it shows; a theme pack
-   names themes built on Gunmetal's own four. Nothing in the type is a
+   names themes built on Bytestream's own four. Nothing in the type is a
    function, because a function would be code, and code is what INT-074
    refuses.
 2. **Admission is validation, never evaluation.** The registry

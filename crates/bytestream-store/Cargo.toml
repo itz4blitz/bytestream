@@ -1,0 +1,20 @@
+[package]
+name = "bytestream-store"
+description = "Bytestream's rebuildable SQLite cache: one writer, a reader pool and schema registration by parts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+bytestream-core = { path = "../bytestream-core", version = "0.0.0" }
+bytestream-fs = { path = "../bytestream-fs", version = "0.0.0" }
+
+[dev-dependencies]
+bytestream-testkit.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

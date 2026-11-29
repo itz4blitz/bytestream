@@ -9,7 +9,7 @@ import type { PluginRecord } from '../../../ports/src/plugins/types.ts';
 import type { ThemeId } from '../shell/theme.ts';
 
 /**
- * A home row a plugin declares: typed data Gunmetal's clients draw on every platform
+ * A home row a plugin declares: typed data Bytestream's clients draw on every platform
  * (INT-081), never injected script (INT-074). `recent` and `loved` rows are filled by the
  * client from the person's own history; a `custom` row names the albums it shows.
  */
@@ -18,7 +18,7 @@ export type HomeRowContribution =
   | { readonly id: string; readonly title: string; readonly kind: 'loved' }
   | { readonly id: string; readonly title: string; readonly kind: 'custom'; readonly albums: readonly string[] };
 
-/** A theme pack a plugin declares: themes built on Gunmetal's own four themes, as data. */
+/** A theme pack a plugin declares: themes built on Bytestream's own four themes, as data. */
 export type ThemePackContribution = {
   readonly id: string;
   readonly title: string;

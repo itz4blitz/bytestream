@@ -12,11 +12,11 @@ function host(overrides: Partial<Parameters<typeof start>[0]> = {}) {
   const input = {
     wasm: true,
     secure: true,
-    origin: 'https://gunmetal.example',
+    origin: 'https://bytestream.example',
     root,
     trustedTypes: {
       createPolicy: (_name: string, rules: { createScriptURL: (url: string) => string | null }) => {
-        seen.policy = rules.createScriptURL('https://gunmetal.example/assets/index.js');
+        seen.policy = rules.createScriptURL('https://bytestream.example/assets/index.js');
       },
     },
     navigateUnsupported: () => {
@@ -35,7 +35,7 @@ test('a capable browser mounts the app after installing the loader policy', () =
   const { seen, result } = host();
   expect({ result, ...seen }).toStrictEqual({
     result: 'app',
-    policy: 'https://gunmetal.example/assets/index.js',
+    policy: 'https://bytestream.example/assets/index.js',
     navigated: false,
     rendered: true,
   });
@@ -46,7 +46,7 @@ test('missing WebAssembly shows the static page and does not run the app', () =>
   const { seen, result } = host({ wasm: false });
   expect({ result, ...seen }).toStrictEqual({
     result: 'unsupported',
-    policy: 'https://gunmetal.example/assets/index.js',
+    policy: 'https://bytestream.example/assets/index.js',
     navigated: true,
     rendered: false,
   });
@@ -81,5 +81,5 @@ test('an engine without Trusted Types still mounts when capable', () => {
 });
 
 test('the installed policy refuses a foreign script URL', () => {
-  expect(scriptUrl('https://evil.example/assets/index.js', 'https://gunmetal.example')).toStrictEqual(null);
+  expect(scriptUrl('https://evil.example/assets/index.js', 'https://bytestream.example')).toStrictEqual(null);
 });

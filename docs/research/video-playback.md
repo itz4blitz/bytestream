@@ -38,7 +38,7 @@ apps), Infuse (an Apple-only player that connects to all three), Kodi and
 mpv (local players known for format coverage), and Netflix and the Apple TV
 app as references for usability rather than as rivals.
 
-Context that matters for every row below: Gunmetal's architecture records
+Context that matters for every row below: Bytestream's architecture records
 say the native clients play the original file through libmpv, the server
 remuxes in-process with pure-Rust code when only the container is the
 problem, and FFmpeg runs only for real transcodes in a sandbox. Each file's
@@ -57,8 +57,8 @@ subscription. Vote counts are from the vendors' own request boards on
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Direct play | The original file is sent untouched: best quality, almost no server CPU | Yes, when container, codecs, bitrate and resolution all suit the client | Yes | Yes | Infuse and Kodi, because their own decoders accept nearly every file, so direct play is the normal case rather than the lucky one | This is Gunmetal's central bet |
-| Remux ("direct stream") | Container is rewritten; picture and sound untouched | Yes, called Direct Stream; also used for subtitle format changes | Yes, called Remux; 12.0 lets clients render image subtitles while remuxing | Yes (unverified) | Jellyfin 12.0, because it no longer burns image subtitles just because the container changed | Gunmetal plans a pure-Rust remuxer for this |
+| Direct play | The original file is sent untouched: best quality, almost no server CPU | Yes, when container, codecs, bitrate and resolution all suit the client | Yes | Yes | Infuse and Kodi, because their own decoders accept nearly every file, so direct play is the normal case rather than the lucky one | This is Bytestream's central bet |
+| Remux ("direct stream") | Container is rewritten; picture and sound untouched | Yes, called Direct Stream; also used for subtitle format changes | Yes, called Remux; 12.0 lets clients render image subtitles while remuxing | Yes (unverified) | Jellyfin 12.0, because it no longer burns image subtitles just because the container changed | Bytestream plans a pure-Rust remuxer for this |
 | Audio-only transcode | An unsupported audio track is converted while the video is copied | Yes (part of Direct Stream) | Yes ([#516](https://features.jellyfin.org/posts/516/transcode-audio-mux-with-original-video), completed) | Yes (unverified) | Tie | Cheap enough for any hardware |
 | Full video transcode | Plays on anything, at a cost in quality and CPU/GPU | Yes | Yes | Yes | Plex for reliability and tuning; Jellyfin for breadth of free hardware back ends | Rivals all use FFmpeg underneath |
 | Hardware-accelerated transcoding | The GPU does the encoding, so more streams fit | Plex Pass only | Free: Intel, AMD, Nvidia, Apple, Rockchip | Premiere only (a few devices exempt) | Jellyfin, because it is free and covers the most hardware | |
@@ -69,12 +69,12 @@ subscription. Vote counts are from the vendors' own request boards on
 | Downloading a smaller copy | Phone-sized file for offline viewing | Plex Pass downloads | Requested as [#57](https://features.jellyfin.org/posts/57) (518 votes, planned) | Premiere (Downloads & Sync) | Plex and Emby | |
 | Disc folders and images (ISO, BDMV, VIDEO_TS) | Ripped discs play without conversion | Limited (unverified) | Limited; [#179](https://features.jellyfin.org/posts/179/improved-enhanced-iso-playback) (70 votes); full menus [#4124](https://features.jellyfin.org/posts/4124/feature-idea-full-blu-ray-menu-playback-using-libbluray) (4) | (unverified) | Infuse, which lists ISO, BDMV and VIDEO_TS among supported formats; Kodi (unverified) | |
 | Hand-off to an external player | Open the file in VLC, mpv or Infuse | (unverified) | Desktop request [#227](https://features.jellyfin.org/posts/227/external-player-support-desktop) (65 votes) | (unverified) | Infuse, which is itself the external player people choose for all three servers | |
-| Device capability profiles | Server knows what each device can decode | Yes (unverified detail) | Client sends a profile; server picks the best option within it | Yes (unverified) | Jellyfin, for its documented, open profile model | Gunmetal's decision engine lives in the shared core |
+| Device capability profiles | Server knows what each device can decode | Yes (unverified detail) | Client sends a profile; server picks the best option within it | Yes (unverified) | Jellyfin, for its documented, open profile model | Bytestream's decision engine lives in the shared core |
 | Newer codecs (AV1, VVC/H.266) | Modern files play natively | AV1 on some clients (unverified) | AV1 direct play on TV clients and AV1 fMP4 stream copy in 12.0 | (unverified) | Infuse 8.4 added initial VVC decoding | |
 | Anamorphic and rotated video | Correct shape and orientation | (unverified) | 12.0 fixed anamorphic direct play on Tizen and added a rotated-video option for Android TV | (unverified) | Jellyfin 12.0 | Small but real bugs elsewhere |
 | Firefox HEVC | HEVC plays in Firefox without a transcode | (unverified) | Yes, Firefox 134+ (10.11) | (unverified) | Jellyfin | Browser codec support keeps moving |
 | Auto-remux instead of transcode | Remux is preferred whenever possible | Yes | Yes; a request to make it automatic was declined as already covered ([#3654](https://features.jellyfin.org/posts/3654/allow-jellyfin-to-automatically-remux-not-transcode-files-on-the-fly)) | Yes (unverified) | Tie | |
-| Hide or flag titles that cannot direct play | User knows before pressing play | No (unverified) | Requested, [#2832](https://features.jellyfin.org/posts/2832/hide-media-which-cannot-be-played-directly-or-requires-video-transcoding) (5 votes) | (unverified) | Nobody does this well | Gunmetal could compute this from the segment map and device profile |
+| Hide or flag titles that cannot direct play | User knows before pressing play | No (unverified) | Requested, [#2832](https://features.jellyfin.org/posts/2832/hide-media-which-cannot-be-played-directly-or-requires-video-transcoding) (5 votes) | (unverified) | Nobody does this well | Bytestream could compute this from the segment map and device profile |
 
 ### Quality and bandwidth
 
@@ -103,10 +103,10 @@ subscription. Vote counts are from the vendors' own request boards on
 | Dolby Vision profile 7 (UHD Blu-ray dual layer) | Disc-quality DV from remuxes | (unverified) | P7 on non-DV HDR displays done ([#2557](https://features.jellyfin.org/posts/2557/support-for-playing-dv-profile-7-hybrid-dv-hdr-files-on-non-dv-hdr-device)); enhancement-layer processing is an open, opt-in [PR](https://github.com/jellyfin/jellyfin-ffmpeg/pull/774); remux P7 to 8.1 requested ([#3838](https://features.jellyfin.org/posts/3838/server-user-specific-setting-to-remux-dovi-profile-7-to-8-1-with-dovi-tools)) | (unverified) | Nobody fully. Apple TV cannot take dual layer, so Infuse falls back to HDR10; mpv maps the base layer with DV metadata but does not compose the enhancement layer | Users convert files offline with dovi_tool |
 | Dolby Vision profile 8 | Single-layer DV with HDR10 fallback | Yes (unverified) | Yes | (unverified) | Infuse 8.1, which widened support to more P8 variants | |
 | Server HDR-to-SDR tone mapping | HDR looks right on SDR screens | Plex Pass | Free; hardware 3D LUT on Intel and RK3588 (10.11); OpenCL, CUDA and Vulkan paths | Premiere | Jellyfin, for free hardware tone mapping on most GPUs | Every rival does this on the server, at a cost |
-| Client-side tone mapping | The player converts HDR itself, so the server stays idle | No | No | No | mpv (libplacebo, gpu-next default since 0.41) | A Gunmetal opportunity: libmpv can do this on the client |
+| Client-side tone mapping | The player converts HDR itself, so the server stays idle | No | No | No | mpv (libplacebo, gpu-next default since 0.41) | A Bytestream opportunity: libmpv can do this on the client |
 | Match dynamic range and frame rate | TV switches to the content's HDR mode and refresh rate | Client dependent (unverified) | Client dependent (unverified) | Client dependent (unverified) | Apple TV "Match Content" setting; Kodi refresh-rate switching (unverified) | Done by the player, not the server |
 | Pick DV or HDR10 rendition | Force HDR10 on a TV with a poor DV mode | (unverified) | Requested, [#2511](https://features.jellyfin.org/posts/2511/choose-between-dv-hdr) (19) | (unverified) | Nobody | |
-| HDR and DV badges and filters | Find HDR titles at a glance | Yes (unverified) | DV tag done ([#2314](https://features.jellyfin.org/posts/2314/add-dolby-vision-tag-whenever-applicable), 55); HDR filter requested ([#1323](https://features.jellyfin.org/posts/1323/filtering-by-hdr-sdr-movies), 32) | (unverified) | Unclear | Cheap for Gunmetal: the parser already sees the colour metadata |
+| HDR and DV badges and filters | Find HDR titles at a glance | Yes (unverified) | DV tag done ([#2314](https://features.jellyfin.org/posts/2314/add-dolby-vision-tag-whenever-applicable), 55); HDR filter requested ([#1323](https://features.jellyfin.org/posts/1323/filtering-by-hdr-sdr-movies), 32) | (unverified) | Unclear | Cheap for Bytestream: the parser already sees the colour metadata |
 | Subtitle brightness on HDR | White subtitles do not glare at full HDR brightness | Users report subtitles "blindingly bright" on Apple TV ([forum](https://forums.plex.tv/t/appletv-subtitles-are-blindingly-bright/840174)) | Separate HDR subtitle colour requested ([#3358](https://features.jellyfin.org/posts/3358/set-different-subtitles-color-for-sdr-and-hdr-dv-content), 3) | (unverified) | Infuse 8.2 (HDR subtitle brightness setting); mpv 0.41 added subtitle peak controls | Small fix, big comfort gain |
 
 ### Audio
@@ -118,7 +118,7 @@ subscription. Vote counts are from the vendors' own request boards on
 | Track picker before playback | Choose audio and quality before pressing play | Missing in the new iOS app preview ([forum](https://forums.plex.tv/t/current-missing-features-bugs-with-the-ios-app-experience-preview/896263)) | Yes (web, unverified elsewhere) | Yes (unverified) | Infuse (unverified) | |
 | Compressed passthrough (AC3, E-AC3, DTS) | Receiver decodes surround | Client dependent | Client dependent | Client dependent | Kodi; Infuse passes Atmos in E-AC3 to compatible receivers | |
 | Lossless passthrough (TrueHD, DTS-HD MA) | Bit-perfect disc audio, including Atmos and DTS:X | New apps reported transcoding TrueHD ([feedback thread](https://forums.plex.tv/t/new-experience-public-release-feedback/910904)); TrueHD Atmos failures ([forum](https://forums.plex.tv/t/atmos-dobly-true-hd-playback-fails/786084)) | Android TV client (unverified) | (unverified) | Kodi on Android TV and CoreELEC boxes (unverified) | Apple TV support depends on tvOS; tvOS 26 reportedly added passthrough (unverified) |
-| Seamless format changes on Apple TV | No audio dropouts between stereo and Atmos | n/a | n/a | n/a | tvOS 26.4 "Continuous Audio Connection" using Dolby MAT | Platform feature Gunmetal's Apple client inherits |
+| Seamless format changes on Apple TV | No audio dropouts between stereo and Atmos | n/a | n/a | n/a | tvOS 26.4 "Continuous Audio Connection" using Dolby MAT | Platform feature Bytestream's Apple client inherits |
 | Stereo downmix choice | Clearer dialogue from 5.1 on TV speakers | (unverified) | Choice of downmix algorithms (10.9), expanded in 10.10 | (unverified) | Jellyfin | |
 | Dialogue enhancement / night mode | Speech stays clear at low volume | Requested ([forum](https://forums.plex.tv/t/volume-boost-night-mode-industry-standard-av-fx-audio-and-subtitles-offset-settings/233703)) | Downmix options only (unverified) | (unverified) | Apple TV "Enhance Dialogue" (tvOS 18), which works over TV speakers, HomePod, AirPods and receivers | Netflix says nearly half of US viewing hours have subtitles on, partly for this reason |
 | Volume boost | Quiet files made louder | (unverified) | (unverified) | (unverified) | Infuse 8.0, with quick access in the player | |
@@ -127,7 +127,7 @@ subscription. Vote counts are from the vendors' own request boards on
 | External audio files | Separate commentary or dub files beside the video | (unverified) | Subfolder support requested ([#2562](https://features.jellyfin.org/posts/2562/audio-and-subtitles-in-subfolders), 17) | (unverified) | Infuse 8.4 added external audio tracks | |
 | Switching tracks during a transcode | Change language mid-stream without restarting | Yes (unverified) | Yes (unverified) | Yes (unverified) | Infuse 8.5.4 added this for server transcodes | |
 | Commentary and description labels | Tell commentary and audio description apart | (unverified) | Requested ([#1206](https://features.jellyfin.org/posts/1206/commentary-support-show-subtitle-and-audio-flags-in-title), 5) | (unverified) | Netflix (unverified) | MKV has flags for this |
-| Audio-only mode for a video | Listen to a concert film with the screen off | (unverified) | Requested ([#533](https://features.jellyfin.org/posts/533/audio-only-option-on-video-playback), 34) | (unverified) | Nobody | Pairs with Gunmetal's music player |
+| Audio-only mode for a video | Listen to a concert film with the screen off | (unverified) | Requested ([#533](https://features.jellyfin.org/posts/533/audio-only-option-on-video-playback), 34) | (unverified) | Nobody | Pairs with Bytestream's music player |
 | Disable Atmos | Avoid a bad Atmos decoder in a soundbar | n/a | n/a | n/a | Infuse 8.1.7 | |
 | Filter library by audio language | Find titles with a given dub | (unverified) | Requested ([#39](https://features.jellyfin.org/posts/39/filter-videos-by-audio-stream-language), 172) | (unverified) | Nobody | Free once tracks are indexed |
 
@@ -172,7 +172,7 @@ subscription. Vote counts are from the vendors' own request boards on
 | Chapter names on the seek bar | Know which scene you are scrubbing into | (unverified) | Added to seek preview bubble in 12.0 | (unverified) | Jellyfin 12.0 | |
 | Hidden and ordered chapters | MKV editions and linked segments | (unverified) | Hidden chapters requested ([#2963](https://features.jellyfin.org/posts/2963/support-hidden-chapters-and-subchapters), 6) | (unverified) | mpv (unverified) | Niche, used in anime releases |
 | Scrub previews (pre-generated) | Thumbnails while dragging the timeline | Yes ("video preview thumbnails"); can take 10+ minutes of CPU per movie and 10–50 MB per item | Yes since 10.9; keyframe-only extraction about 100x faster since 10.10 | Yes (unverified) | Jellyfin for cost; Plex for coverage across apps | New Plex iOS preview shipped without them |
-| On-demand scrub previews | No pre-generation and no storage | No | Requested ([#4143](https://features.jellyfin.org/posts/4143/generate-trickplay-file-on-playback), 4) | No | mpv with the thumbfast script, which runs a second background mpv to grab frames as you hover | Gunmetal's segment map makes this cheap (see below) |
+| On-demand scrub previews | No pre-generation and no storage | No | Requested ([#4143](https://features.jellyfin.org/posts/4143/generate-trickplay-file-on-playback), 4) | No | mpv with the thumbfast script, which runs a second background mpv to grab frames as you hover | Bytestream's segment map makes this cheap (see below) |
 | Configurable seek steps | Choose 10 s or 30 s jumps | Yes (unverified); 10/30 s buttons missing in new iOS preview | Done for web ([#3456](https://features.jellyfin.org/posts/3456/allow-configurable-skip-intervals-forward-back-seek-in-the-web-player)) | (unverified) | mpv, Kodi | |
 | Double-tap to seek | Phone-style gesture | Missing in new app (forum) | Requested ([#131](https://features.jellyfin.org/posts/131/double-tap-to-fast-forward-or-rewind), 109) | (unverified) | YouTube-style players (unverified) | |
 | Frame-by-frame stepping | Pause on the exact frame | (unverified) | Comma and period keys in 12.0 | (unverified) | mpv, which also steps backwards | |
@@ -206,7 +206,7 @@ subscription. Vote counts are from the vendors' own request boards on
 | Autoplay next episode | Binge without touching the remote | Yes; "Pass Out Protection" customisation is Plex Pass | Yes; "stop after this episode" on Android TV requested ([#3970](https://features.jellyfin.org/posts/3970/add-stop-after-current-episode-on-android-tv), 3) | Yes | Netflix-style countdown during credits (unverified) | |
 | "Still watching?" prompt | Stops a sleeping viewer from burning a season | Plex Pass customisation | Added in 12.0 | (unverified) | Netflix (unverified) | |
 | Pre-buffer next episode | No spinner between episodes | (unverified) | Requested ([#400](https://features.jellyfin.org/posts/400/when-play-next-episode-automatically-is-selected-begin-buffering-the-next-episode), 222) | (unverified) | Nobody confirmed | Trivial with direct play and a segment map |
-| Watch history | See everything watched, when | (unverified) | Requested ([#633](https://features.jellyfin.org/posts/633), 830, planned) | (unverified) | Trakt-style services (unverified) | Gunmetal's append-only log already holds this |
+| Watch history | See everything watched, when | (unverified) | Requested ([#633](https://features.jellyfin.org/posts/633), 830, planned) | (unverified) | Trakt-style services (unverified) | Bytestream's append-only log already holds this |
 | Resume per version | 4K and 1080p copies share or keep progress | (unverified) | 12.0 tracks resume for the version actually watched | (unverified) | Jellyfin 12.0 | |
 | Sleep timer | Stop after N minutes or at episode end | Missing in new iOS preview | (unverified) | (unverified) | Unclear | |
 | Missing-episode handling | Autoplay skips gaps sensibly | (unverified) | Requested ([#341](https://features.jellyfin.org/posts/341/auto-play-next-episode-options-for-handling-missing-episodes), 27) | (unverified) | Unclear | |
@@ -232,7 +232,7 @@ subscription. Vote counts are from the vendors' own request boards on
 |---|---|---|---|---|---|---|
 | Synchronised group playback | Friends in different homes watch in step | Watch Together; dropped from the new apps in 2025 and kept only on the web app | SyncPlay, on web-wrapper clients only; transcoding can break sync | No native feature (unverified) | Apple SharePlay on Apple devices (unverified); Plex before 2025 | Plex's request to restore it has 2,878 votes |
 | TV coverage | Group watch on the living-room box | Lost with the new apps | Android TV SyncPlay started ([#2282](https://features.jellyfin.org/posts/2282/add-syncplay-for-android-tv-devices), 37) | n/a | Nobody today | |
-| Invite link | Send a link instead of creating accounts | Invited Plex friends (account needed) | Requested ([#971](https://features.jellyfin.org/posts/971/syncplay-invite-to-watch-link), 267); guests without library access ([#863](https://features.jellyfin.org/posts/863/syncplay-user-without-library-access), 27) | n/a | Nobody | Gunmetal's per-object tokens fit this exactly |
+| Invite link | Send a link instead of creating accounts | Invited Plex friends (account needed) | Requested ([#971](https://features.jellyfin.org/posts/971/syncplay-invite-to-watch-link), 267); guests without library access ([#863](https://features.jellyfin.org/posts/863/syncplay-user-without-library-access), 27) | n/a | Nobody | Bytestream's per-object tokens fit this exactly |
 | Chat and reactions | Talk without a separate call | Reactions requested (forum) | Chat requested ([#740](https://features.jellyfin.org/posts/740/add-chat-to-syncplay), 104) | n/a | Unclear; Plex users point to Hulu's watch party as a model (forum) | |
 | Ready check | Start only when everyone is ready | Requested (forum) | Requested ([#3251](https://features.jellyfin.org/posts/3251/ready-state-for-syncplay), 43) | n/a | Nobody | |
 | Group permissions | Only the host can pause or seek | (unverified) | Requested ([#747](https://features.jellyfin.org/posts/747/syncplay-playback-access-control), 13) | n/a | Nobody | |
@@ -257,7 +257,7 @@ subscription. Vote counts are from the vendors' own request boards on
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
 | Statistics overlay | Codec, bitrate, resolution, dropped frames | Old apps yes; new iOS preview had no playback info at all; new Apple TV app hides media info | Web "Playback Info" made more compact in 12.0; Android TV version planned ([#272](https://features.jellyfin.org/posts/272), 219 votes) | (unverified) | mpv's stats overlay (`i` shows, `I` pins); Infuse 8.3.6 added a real-time HUD | |
-| Reason for transcoding | "Transcoding because the TV cannot decode TrueHD" | Dashboard (unverified detail) | In playback info (unverified detail) | (unverified) | Jellyfin (unverified) | A Gunmetal differentiator if done well |
+| Reason for transcoding | "Transcoding because the TV cannot decode TrueHD" | Dashboard (unverified detail) | In playback info (unverified detail) | (unverified) | Jellyfin (unverified) | A Bytestream differentiator if done well |
 | Live sessions for the owner | Who is watching what, and how | Yes | Yes | Yes | Tie | |
 | Stop someone's stream | Owner ends a session | (unverified) | Requested ([#301](https://features.jellyfin.org/posts/301), 402) | (unverified) | Unclear | |
 | Hardware transcode self-test | Know the GPU path works before guests complain | No (unverified) | Planned ([#450](https://features.jellyfin.org/posts/450), 423 votes); transcode test ([#223](https://features.jellyfin.org/posts/223/transcode-test), 40) | (unverified) | Nobody | |
@@ -267,7 +267,7 @@ subscription. Vote counts are from the vendors' own request boards on
 
 | Feature | What the user gets | Infuse | Kodi | mpv | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Format breadth | Nearly any file plays | Very broad list, including VVC, VC-1, ISO and disc folders | Very broad (unverified) | Very broad (FFmpeg) | Tie between all three | Gunmetal inherits mpv's breadth on native clients |
+| Format breadth | Nearly any file plays | Very broad list, including VVC, VC-1, ISO and disc folders | Very broad (unverified) | Very broad (FFmpeg) | Tie between all three | Bytestream inherits mpv's breadth on native clients |
 | Renderer quality | Scaling, dithering, colour management | Own engine (unverified detail) | Own renderer (unverified) | libplacebo, default since 0.41 | mpv | |
 | Display sync and interpolation | Judder-free 24p on 60 Hz screens | Relies on Apple TV Match Content | Refresh-rate switching (unverified) | `display-resample` with interpolation | mpv | |
 | AI upscaling | Lower-resolution files look sharper | Yes (8.2) | No (unverified) | Nvidia RTX and Intel VSR via d3d11va on Windows (0.40) | Infuse on Apple; mpv on Windows | |
@@ -465,7 +465,7 @@ shows it.
     Evidence: [Jellyfin #301](https://features.jellyfin.org/posts/301),
     [Jellyfin #450](https://features.jellyfin.org/posts/450).
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain point it answers and what would have to be true.
 
@@ -574,7 +574,7 @@ Each idea names the pain point it answers and what would have to be true.
 9. **Sound fixes on the client, saved where they belong.** (Pain points 7
    and 13.) libmpv already has audio delay, pitch-corrected speed, filters
    for loudness and dynamic range, and passthrough on platforms that allow
-   it. Gunmetal can add an audio delay saved per output device (a
+   it. Bytestream can add an audio delay saved per output device (a
    soundbar's lag belongs to the soundbar, not the film), a night mode and
    dialogue lift built from mpv's filters, and a "hold for 2x" gesture.
    What has to be true: per-device settings sync with the library, and the
@@ -608,8 +608,8 @@ Each idea names the pain point it answers and what would have to be true.
     work is design, not infrastructure.
 
 13. **Honest remote quality instead of silent downgrades.** (Pain point 6.)
-    Gunmetal's design favours originals, so this is where rivals with
-    adaptive transcoding are strongest and Gunmetal is weakest. The answer
+    Bytestream's design favours originals, so this is where rivals with
+    adaptive transcoding are strongest and Bytestream is weakest. The answer
     is to measure and tell: probe the link over iroh, compare it with the
     file's real peak bitrate from the segment map, and offer choices: play
     the original with a bigger buffer, play a pre-made smaller version (made
@@ -629,7 +629,7 @@ Each idea names the pain point it answers and what would have to be true.
   platform, and Apple TV becomes a remux client for its best content.
 - **libmpv on tvOS and in app stores.** mpv has no official tvOS build
   (unverified), and GPL-licensed code in the App Store has a troubled
-  history (unverified). Gunmetal itself is AGPL and accepts contributions
+  history (unverified). Bytestream itself is AGPL and accepts contributions
   without a CLA, so App Store distribution of the whole client needs a legal
   answer early, not at release time.
 - **Browsers and TV web runtimes.** Codec support differs by browser and
@@ -661,7 +661,7 @@ Each idea names the pain point it answers and what would have to be true.
   simultaneous HEVC decodes, which Jellyfin's own pull request warns can
   exhaust GPU memory.
 - **Dolby trademarks and licensing.** Handling DV metadata in open source
-  is common (dovi_tool, mpv, Jellyfin), but Gunmetal should not claim
+  is common (dovi_tool, mpv, Jellyfin), but Bytestream should not claim
   "Dolby Vision support" in marketing without checking trademark rules
   (unverified).
 - **Third-party data and privacy.** Subtitle search, crowd-sourced intro

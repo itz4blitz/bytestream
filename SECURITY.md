@@ -8,7 +8,7 @@ before each release.
 Report vulnerabilities privately through GitHub's private vulnerability
 reporting: on this repository's **Security** tab, choose **Report a
 vulnerability**, or go straight to
-<https://github.com/itz4blitz/gunmetal/security/advisories/new>. Do not
+<https://github.com/itz4blitz/bytestream/security/advisories/new>. Do not
 open a public issue, discussion or pull request for a security problem.
 
 Reports go through GitHub only: on 2026-10-02 the owner decided not to run
@@ -25,15 +25,15 @@ what an attacker gains.
 
 In scope:
 
-- Code in this repository: the shared core (`gunmetal-core`) and, as they
+- Code in this repository: the shared core (`bytestream-core`) and, as they
   arrive, the server, the web client, the native clients and the
   compatibility adapters.
-- How Gunmetal is built and released: the workflows in `.github/`, the
+- How Bytestream is built and released: the workflows in `.github/`, the
   scripts in `scripts/`, the dependency policy (`deny.toml`,
   `supply-chain/`) and, once they exist, release artifacts, official
   container images, published compose and NAS templates, and the project
   site.
-- Vulnerabilities in a dependency that Gunmetal's use makes exploitable.
+- Vulnerabilities in a dependency that Bytestream's use makes exploitable.
   Report the dependency itself to its maintainers as well.
 
 Out of scope:
@@ -44,14 +44,14 @@ Out of scope:
   infrastructure.
 - Social engineering of maintainers or users.
 
-The security design Gunmetal is held to is in
+The security design Bytestream is held to is in
 [docs/security](docs/security/README.md). Behaviour that breaks one of its
 first principles is in scope even when the requirement behind it is not yet
 implemented.
 
 ## Supported versions
 
-Gunmetal is pre-alpha and has no releases, so no version receives security
+Bytestream is pre-alpha and has no releases, so no version receives security
 fixes yet. Fixes land on `main`.
 
 When releases begin, the planned policy is that before 1.0 only the latest

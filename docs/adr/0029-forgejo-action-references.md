@@ -7,7 +7,7 @@ Status: accepted, through the owner's direction on 2026-10-08
 ## Context
 
 [Record 17](0017-all-actions-on-own-runners.md) put every job on the
-Forgejo runners labelled `gunmetal-mutants`. Those runners resolve a
+Forgejo runners labelled `bytestream-mutants`. Those runners resolve a
 short `uses: owner/repo@sha` against `https://data.forgejo.org`. That
 mirror has `actions/checkout` and `actions/upload-artifact`. It does
 not have the other actions these workflows pin (`dtolnay/rust-toolchain`,
@@ -39,7 +39,7 @@ The runner image is `node:22-bookworm`. It has `node` and not `jq`.
    own lockfile, the same way `cargo-vet` is installed.
 5. **`apt-get` runs without `sudo` when `sudo` is not installed.** The
    job container runs as root.
-6. **`gunmetal-mutants` is declared in `.github/actionlint.yaml`.**
+6. **`bytestream-mutants` is declared in `.github/actionlint.yaml`.**
    actionlint otherwise treats that label as unknown and fails the
    workflow-lint job. The same file ignores actionlint's complaint that
    an absolute `https://github.com/...@sha` use is empty: its grammar

@@ -79,23 +79,23 @@ test('the type configuration checks every package, app and tool with the strict 
 test('the lint skips the planted-fault fixtures and nothing else', () => {
   expect(
     (lint as { name?: string; files?: unknown; ignores?: unknown }[])
-      .filter((entry) => entry.name?.startsWith('gunmetal') === true)
+      .filter((entry) => entry.name?.startsWith('bytestream') === true)
       .map(({ name, files, ignores }) => ({ name, files, ignores })),
   ).toStrictEqual([
-    { name: 'gunmetal/skipped', files: undefined, ignores: ['tools/fixtures/**'] },
-    { name: 'gunmetal/everywhere', files: ['**/*.{js,ts,tsx}'], ignores: undefined },
-    { name: 'gunmetal/tests', files: ['**/*.test.{ts,tsx}'], ignores: undefined },
+    { name: 'bytestream/skipped', files: undefined, ignores: ['tools/fixtures/**'] },
+    { name: 'bytestream/everywhere', files: ['**/*.{js,ts,tsx}'], ignores: undefined },
+    { name: 'bytestream/tests', files: ['**/*.test.{ts,tsx}'], ignores: undefined },
   ]);
   expect(
     (lint as { name?: string; ignores?: unknown }[]).filter(
-      (entry) => entry.name?.startsWith('gunmetal') !== true && entry.ignores !== undefined,
+      (entry) => entry.name?.startsWith('bytestream') !== true && entry.ignores !== undefined,
     ),
   ).toStrictEqual([]);
 });
 
 test('inline lint switches have no effect and are reported', () => {
   expect(
-    (lint as { name?: string; linterOptions?: unknown }[]).find((entry) => entry.name === 'gunmetal/everywhere')
+    (lint as { name?: string; linterOptions?: unknown }[]).find((entry) => entry.name === 'bytestream/everywhere')
       ?.linterOptions,
   ).toStrictEqual({
     noInlineConfig: true,

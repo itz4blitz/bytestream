@@ -39,7 +39,7 @@ re-headed FLAC slice, which is packaging too.
    fragmented MP4 (an initialisation segment and numbered media segments)
    and keeps the trim values that make gapless work. It never decodes or
    re-encodes audio. Its code is a sans-I/O function in the core
-   (`gunmetal-core/src/package/`, WP-056), under the parsing contract:
+   (`bytestream-core/src/package/`, WP-056), under the parsing contract:
    limits, the step budget of SEC-MED-007 and typed errors. WP-056 settles
    which codecs it carries against real browsers; whatever it carries, it
    only copies.
@@ -93,7 +93,7 @@ re-headed FLAC slice, which is packaging too.
    server process, and no setting changes that.
 8. **The server crate cannot call the packager.** The one production call
    to the packager's entry points is in
-   `gunmetal-worker/src/jobs/package.rs` (WP-105). That job's entry point
+   `bytestream-worker/src/jobs/package.rs` (WP-105). That job's entry point
    is private to the worker crate and runs only through the host loop's
    dispatch, which takes a `Confined` proof that only the sandbox entry
    can create and refuses the job unless the proof shows the whole Linux

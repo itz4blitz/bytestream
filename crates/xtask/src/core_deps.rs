@@ -1,4 +1,4 @@
-//! `xtask core-deps`: `gunmetal-core` is compiled into every client, so its
+//! `xtask core-deps`: `bytestream-core` is compiled into every client, so its
 //! normal dependencies, direct and transitive, must be exactly the reviewed
 //! allowlist (SEC-SUP-025).
 //!
@@ -6,7 +6,7 @@
 //! so a renamed or target-specific dependency cannot slip past it. It runs:
 //!
 //! ```text
-//! cargo tree --locked -p gunmetal-core -e normal --target all --all-features \
+//! cargo tree --locked -p bytestream-core -e normal --target all --all-features \
 //!   --prefix none --format '{p}' > target/core-deps.txt
 //! cargo run --locked -q -p xtask -- core-deps target/core-deps.txt
 //! ```
@@ -31,7 +31,7 @@ pub const ALLOWLIST: &str = "supply-chain/core-allowlist.toml";
 /// Something `core-deps` found wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Finding {
-    /// The input does not list `gunmetal-core` itself, so it is not the
+    /// The input does not list `bytestream-core` itself, so it is not the
     /// output of the `cargo tree` command above.
     NotATree,
     /// A crate the core depends on that the allowlist does not name.
@@ -52,7 +52,7 @@ pub fn check(tree: &str, allowlist: &str) -> Vec<Finding> {
         .lines()
         .filter_map(|line| line.split_whitespace().next())
         .collect();
-    if !crates.remove("gunmetal-core") {
+    if !crates.remove("bytestream-core") {
         return vec![Finding::NotATree];
     }
     let allowed: BTreeSet<&str> = allowlist
@@ -73,12 +73,12 @@ mod tests {
     use super::{Finding, check};
 
     /// What the gate's `cargo tree` prints for a core with no dependencies.
-    const ALONE: &str = "gunmetal-core v0.0.0 (/src/gunmetal/crates/gunmetal-core)\n";
+    const ALONE: &str = "bytestream-core v0.0.0 (/src/bytestream/crates/bytestream-core)\n";
 
     /// A core that depends on `sha2`, which brings its own dependencies; a
     /// crate seen before is printed again with `(*)`.
     const WITH_SHA2: &str = "\
-gunmetal-core v0.0.0 (/src/gunmetal/crates/gunmetal-core)
+bytestream-core v0.0.0 (/src/bytestream/crates/bytestream-core)
 sha2 v0.10.9
 cfg-if v1.0.5
 cpufeatures v0.2.17

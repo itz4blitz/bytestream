@@ -7,7 +7,7 @@ Status: accepted, through the owner's direction on 2026-10-06
 ## Context
 
 [Record 15](0015-own-runners-for-the-full-mutation-gate.md) put the full
-mutation shards on the Unraid runners labelled `gunmetal-mutants`, and
+mutation shards on the Unraid runners labelled `bytestream-mutants`, and
 left everything else on GitHub-hosted `ubuntu-latest`: the `checks` job,
 wave-branch diffs, bot and fork pull requests, and every other workflow.
 
@@ -21,7 +21,7 @@ self-hosted runners for every job.
 
 ## Decisions
 
-1. **Every workflow job runs on `[self-hosted, gunmetal-mutants]`.** There
+1. **Every workflow job runs on `[self-hosted, bytestream-mutants]`.** There
    is no GitHub-hosted `ubuntu-latest` path, including for bots, forks,
    wave-branch diffs, `checks`, CodeQL, Scorecard and the lint jobs.
 2. **Mutation shards keep a 15-hour limit on those runners.** The 75-minute

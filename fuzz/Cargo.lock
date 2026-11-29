@@ -96,7 +96,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "gunmetal-core"
+name = "bytestream-core"
 version = "0.0.0"
 dependencies = [
  "miniz_oxide",
@@ -107,17 +107,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "gunmetal-fuzz"
+name = "bytestream-fuzz"
 version = "0.0.0"
 dependencies = [
- "gunmetal-core",
+ "bytestream-core",
 ]
 
 [[package]]
-name = "gunmetal-fuzz-targets"
+name = "bytestream-fuzz-targets"
 version = "0.0.0"
 dependencies = [
- "gunmetal-fuzz",
+ "bytestream-fuzz",
  "libfuzzer-sys",
 ]
 

@@ -1,0 +1,22 @@
+[package]
+name = "bytestream-fs"
+description = "Bytestream's filesystem door: the data-root handle and the one SQLite connection opener"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+cap-std.workspace = true
+bytestream-core = { path = "../bytestream-core", version = "0.0.0" }
+rusqlite = { workspace = true, features = ["hooks", "limits"] }
+rustix = { workspace = true, features = ["fs", "process", "std"] }
+
+[dev-dependencies]
+bytestream-testkit.workspace = true
+proptest.workspace = true
+
+[lints]
+workspace = true

@@ -8,7 +8,7 @@ forum. Anything not confirmed from a source is marked "(unverified)".
 
 ## Scope
 
-This document covers everything about *who* can use a Gunmetal server and
+This document covers everything about *who* can use a Bytestream server and
 *how safely*:
 
 - accounts, households and profiles, including managed (child) profiles;
@@ -46,7 +46,7 @@ feature is good enough.
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Server usable with no vendor account | Install, sign in and play without registering with a company | No. The server is claimed with a plex.tv account and sign-in goes through plex.tv. Users report local play failing when plex.tv or the home internet is down (forum request open since 2015) | Yes, all accounts are local to the server | Yes. Emby Connect is optional | Jellyfin and Emby, because nothing outside the house can lock you out | Record 1 already commits Gunmetal to no central account |
+| Server usable with no vendor account | Install, sign in and play without registering with a company | No. The server is claimed with a plex.tv account and sign-in goes through plex.tv. Users report local play failing when plex.tv or the home internet is down (forum request open since 2015) | Yes, all accounts are local to the server | Yes. Emby Connect is optional | Jellyfin and Emby, because nothing outside the house can lock you out | Record 1 already commits Bytestream to no central account |
 | One identity across many servers | A friend signs in once and sees every server shared with them | Yes. The plex.tv account is the identity everywhere | No. Every server has its own accounts and address | Partly. Emby Connect links local users on several servers to one Emby account by email | Plex. Invites land in the app the friend already has, with no address to type | Hard to match without a central account; see Risks |
 | Administrator role | Someone can manage the server | One owner per server, plus the Home admin (unverified) | Any user can be made an administrator with a single switch, and admins have every power | Any user can be granted admin access to the dashboard | Jellyfin and Emby allow several admins | None of the three offers a scoped admin, such as one who manages users but not plugins (unverified) |
 | Delegated management rights | Trusted users can curate without being full admins | Not found (unverified) | Separate switches for collection, subtitle, lyric and Live TV recording management | Not found (unverified) | Jellyfin, for its fine-grained switches | Jellyfin's subtitle-upload right was one route into a critical 2026 remote code execution flaw |
@@ -72,7 +72,7 @@ feature is good enough.
 | Per-item exception to a rating limit | Let a child watch one PG-13 film without raising the whole limit | No | No. Requests #4035 (7 votes) and #2737 (26 votes) | No (unverified) | None | Clear gap |
 | Access schedule | A user can only sign in during set hours | No (unverified) | Yes, by day and hour | Yes, by day and hour, but not on admin accounts | Jellyfin and Emby | Emby's error message for a schedule block was confusing enough to start a forum thread |
 | Daily screen-time allowance | "Two hours a day", not only "between 4 and 7" | No | No. Request #699 has 29 votes | No (unverified) | None | Gap |
-| Controls on the vendor's own online content | Kids cannot reach the free streaming catalogue | Yes. Plex online content can be on for all, off for all, or off for managed users | Live TV access switch per user | Not checked (unverified) | Plex | Not relevant to Gunmetal, which has no catalogue of its own |
+| Controls on the vendor's own online content | Kids cannot reach the free streaming catalogue | Yes. Plex online content can be on for all, off for all, or off for managed users | Live TV access switch per user | Not checked (unverified) | Plex | Not relevant to Bytestream, which has no catalogue of its own |
 | Restrictions also hide folder view | Folder browsing cannot be used to get round the restrictions | Folder view is removed while restrictions are on, because folder names cannot be filtered | Not checked (unverified) | Not checked (unverified) | Plex, for closing the hole explicitly | A reminder that every browse path must apply the same filter |
 | Rating systems from many countries | Ratings make sense wherever you live | Ratings by country (unverified) | Many country systems; 12.0 fixed the Swedish, Italian, Norwegian and Greek ones | Not checked (unverified) | Jellyfin, for breadth | Mapping between systems is a constant source of bugs |
 | Explicit-lyrics filter for music | Kids' profiles skip explicit tracks | Not found (unverified) | Only by tags or ratings (unverified) | Not found (unverified) | None verified | A music-first gap; see the ideas section |
@@ -85,12 +85,12 @@ feature is good enough.
 | Access per library | Each person sees only the libraries chosen for them | Yes, per share | Yes | Yes | All three | Navidrome added per-library access in 0.58.0, then fixed many places that ignored it in 2026 |
 | Allow-list of devices per user | An account works only on approved devices | No (unverified) | Yes. 12.1 fixed revoking a device without ending its open sessions | Not checked (unverified) | Jellyfin | The 12.1 fix shows how easy revocation is to get wrong |
 | Remote access on or off per user | Grandparents only on the home network, friends remote | Home or friend status decides this (unverified) | Yes, a switch per user | Not checked (unverified) | Jellyfin | |
-| Playback-mode rights | Choose whether a user may trigger transcodes or remuxes | No per-user control (unverified) | Separate switches for audio transcoding, video transcoding, remuxing and forced remote transcoding | Similar (unverified) | Jellyfin | Maps directly onto Gunmetal's direct, remux and transcode ladder |
+| Playback-mode rights | Choose whether a user may trigger transcodes or remuxes | No per-user control (unverified) | Separate switches for audio transcoding, video transcoding, remuxing and forced remote transcoding | Similar (unverified) | Jellyfin | Maps directly onto Bytestream's direct, remux and transcode ladder |
 | Download for offline use | Allow or deny offline copies per person | Downloads need Plex Pass; per-share download switch (unverified) | Yes, free, per user | Offline downloads need Emby Premiere | Jellyfin | |
 | Delete from library | Trusted users can remove media | Server-wide setting (unverified) | Per user, and per library folder | Not checked (unverified) | Jellyfin | |
 | Remote control of other people's sessions | Cast to, or control, someone else's player | Not checked (unverified) | Per user; off by default for other users, on for shared devices | Not checked (unverified) | Jellyfin, for defaulting to off | Jellyfin published a broken-access-control advisory for this API in September 2026 |
 | Watch-together rights | Who may create or join group playback | Watch Together (current status unverified) | SyncPlay access level per user | Not checked (unverified) | Jellyfin | |
-| Live TV and DVR rights | Who may watch and who may schedule recordings | Plex Pass DVR (unverified detail) | Separate switches for watching and managing recordings | DVR needs Premiere | Jellyfin | Relevant once Gunmetal's live TV module lands |
+| Live TV and DVR rights | Who may watch and who may schedule recordings | Plex Pass DVR (unverified detail) | Separate switches for watching and managing recordings | DVR needs Premiere | Jellyfin | Relevant once Bytestream's live TV module lands |
 | Scoped API keys | A script or third-party app gets only the rights it needs | Tokens carry the whole account (unverified) | Admin-created keys with no scopes (unverified) | No scopes (unverified) | Immich, which gives each key a list of permissions | Immich's January 2026 flaw let a key raise its own permissions (CVE-2026-23896) |
 | Authorization on every object | User A cannot fetch user B's items by guessing IDs | Not checked (unverified) | No. Issue #5415 (2021) found unauthenticated stream, image and subtitle endpoints; item IDs are said to be derived from file paths (unverified) | Not checked (unverified) | None proven | Record 1 requires random IDs and authorization on every object |
 
@@ -127,7 +127,7 @@ feature is good enough.
 |---|---|---|---|---|---|---|
 | Username and password | The basic sign-in | Yes, held at plex.tv, which was breached in 2022 and again in 2025 | Yes, held on the server | Yes, held on the server | Not ranked | Passwords held centrally are a single target for every Plex user |
 | Two-factor codes (TOTP) | A code from an authenticator app | Yes | Not built in. Request #26 has 1,103 votes and is marked Planned; third-party plugins exist | No. Requested since January 2018; in May 2025 staff said it is still on the list | Plex | Emby staff cite the cost of making every app aware of it |
-| Passkeys (WebAuthn) | Phishing-resistant sign-in with no password | No. Forum request from June 2023 has 27 votes and no staff reply | No. Request #4174 has 5 votes; a third-party plugin claims passkeys (unverified) | No | None among media servers | Record 1 makes passkeys the default for Gunmetal |
+| Passkeys (WebAuthn) | Phishing-resistant sign-in with no password | No. Forum request from June 2023 has 27 votes and no staff reply | No. Request #4174 has 5 votes; a third-party plugin claims passkeys (unverified) | No | None among media servers | Record 1 makes passkeys the default for Bytestream |
 | Single sign-on (OIDC) | Use the household identity provider | Not for the server; Google or Apple sign-in to plex.tv | Plugin only, web UI only. The main SSO plugin (1.5k stars) was archived on 2026-05-12. Request #230 has 1,191 votes and is marked Planned | Not found (unverified) | Immich: built in, with auto-registration, role and quota claims, and mobile redirects | |
 | LDAP | Use an existing directory | No | Plugin (details unverified) | Plugin (unverified) | Jellyfin | Navidrome LDAP issue #141 has 148 reactions and has been open since 2020 |
 | Reverse-proxy header sign-in | Authelia or Authentik in front of the server | No | No (unverified) | No (unverified) | Navidrome, with an explicit list of trusted sources | Dangerous if the proxy lets clients set the header |
@@ -150,7 +150,7 @@ feature is good enough.
 | Live sessions dashboard | See who is playing what, and how | Yes | Yes | Yes | All three | |
 | Stop a stream with a message | End a stream and tell the viewer why | Plex Pass (unverified) | Playback can be stopped through remote control; a dedicated kill-stream and idle-stream option is request #301 with 402 votes | Not checked (unverified) | Plex | |
 | Simultaneous streams per user | Stop one account being shared across a whole street | Not built in (unverified) | Counts every session, including browsing, so the limit misfires | Per user; enforcement needs Emby Premiere (unverified) | Emby, for counting streams | Infuse users report Jellyfin treating each open device as a stream |
-| Vendor limit on devices | No cap on how many devices a household uses | No device cap found (unverified) | None | Emby Premiere allows 30 devices per household | Jellyfin | Not something Gunmetal should copy |
+| Vendor limit on devices | No cap on how many devices a household uses | No device cap found (unverified) | None | Emby Premiere allows 30 devices per household | Jellyfin | Not something Bytestream should copy |
 | Sign-in and admin audit log | Who signed in, from where, and what admins changed | Not checked (unverified) | Activity log (unverified detail) | Not checked (unverified) | None verified as complete | |
 | New-device alert | "A new TV signed in to your account" | Not checked (unverified) | No (unverified) | No (unverified) | None verified | Cheap to build and useful against shared credentials |
 
@@ -196,7 +196,7 @@ feature is good enough.
 | Watch history shared with friends | Friends never see what you watched unless you choose | November 2023 "Week in Review" emails and Discover Together exposed viewing to friends and caused a large backlash; Plex says history is private by default | No social features | No (unverified) | Jellyfin, by having none | |
 | Watch history held by the vendor | History stays on your server | Watch state can sync to plex.tv, depending on account settings | Local only | Local (unverified) | Jellyfin | Record 1 keeps history in a local, exportable log |
 | Email preferences respected | Opt-outs stay opted out | Users reported unsubscribed preferences being switched back on | Not applicable | Not checked (unverified) | Not ranked | |
-| Users can see what the admin can see | "Your server admin can see your history and devices" | No (unverified) | No (unverified) | No (unverified) | None | A gap Gunmetal can fill cheaply |
+| Users can see what the admin can see | "Your server admin can see your history and devices" | No (unverified) | No (unverified) | No (unverified) | None | A gap Bytestream can fill cheaply |
 | Private listening session | Play something without it entering history | No (unverified) | No (unverified) | No (unverified) | None among servers (streaming apps have it, unverified) | A music-first feature |
 | Third-party scrobbling | Last.fm and similar, chosen per user | Not checked (unverified) | Plugins | Not checked (unverified) | Navidrome links Last.fm per user, but its link callback had an unauthenticated flaw until September 2026 | Record 2 puts this behind plugins with network grants |
 
@@ -216,7 +216,7 @@ feature is good enough.
 This table lists the notable incidents found, newest first. It is a log, not
 a list of features.
 
-| Date | Product | What happened | Lesson for Gunmetal |
+| Date | Product | What happened | Lesson for Bytestream |
 |---|---|---|---|
 | 2026-09 | Navidrome | 19 advisories published between 11 and 21 September. They include unauthenticated brute force through the Subsonic API, share creation that trusted a client-supplied user ID, SQL injection, share endpoints with no ownership checks, shared stream URLs that kept working after deletion, a rate-limit bypass through forged forwarding headers, symlink file reads, and an unauthenticated Last.fm callback flaw. Fixed in releases from July to September 2026 (0.63.0 to 0.64.2) | Adapters and share links are where authorization goes wrong. Test every route against every other user |
 | 2026-09 | Jellyfin | Advisories for path traversal in library-folder management (Critical), broken access control in the session remote-control API, an IDOR in playlist management, HLS segment path traversal, and SVG memory exhaustion and SSRF | Library management and session control need object-level checks |
@@ -353,7 +353,7 @@ a list of features.
     terms reserve the right to limit video served without paid products
     ([terms](https://www.cloudflare.com/service-specific-terms-application-services/)).
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain point it answers and what would have to be true
 technically. All of them fit records 1 and 2.
@@ -418,7 +418,7 @@ technically. All of them fit records 1 and 2.
    code with an expiry, a use count, a policy preset and an optional end
    date for membership. Its landing page tells the invitee which app to
    install. For this to be true, the invite secret should travel in the URL
-   fragment of a static page on gunmetal.tv, so it never reaches any server
+   fragment of a static page on bytestream.sh, so it never reaches any server
    log before the app takes it. Redeeming the invite creates the device key
    at that moment. No central account is involved.
 9. **Share links for music, then for video** (pain point 10). Share an
@@ -491,7 +491,7 @@ technically. All of them fit records 1 and 2.
   cannot be rebuilt by rescanning files. They need the same backup and
   export treatment as the history log, which probably needs a new record.
 - **One identity across servers without a central account.** Plex's best
-  sharing feature comes from plex.tv. Gunmetal can get close by letting the
+  sharing feature comes from plex.tv. Bytestream can get close by letting the
   client hold many server memberships, each with its own device key, and add
   them through invite links. Moving to a new phone then needs a
   client-to-client transfer or a fresh invite from each server.
@@ -501,11 +501,11 @@ technically. All of them fit records 1 and 2.
   must sit behind the same policy layer and the same tests, and should be
   off by default.
 - **Per-user caps conflict with direct play.** A cap below a file's bitrate
-  means transcoding, which is what Gunmetal is designed to avoid. The honest
+  means transcoding, which is what Bytestream is designed to avoid. The honest
   options are to refuse the stream, offer a download, use a lower version
   that already exists, or let the admin allow transcoding for that user.
 - **Rating systems are a long tail.** Jellyfin is still fixing country
-  rating systems in its 12.0 release. Gunmetal needs a data source for
+  rating systems in its 12.0 release. Bytestream needs a data source for
   ratings and their equivalences, whose licence has not been checked
   (unverified).
 - **Account recovery with no central account.** If the only admin loses
@@ -517,7 +517,7 @@ technically. All of them fit records 1 and 2.
   path in 2026.
 - **Volume of scrutiny.** Even small projects received 10 to 20 advisories
   a year in 2026, apparently because security researchers and automated
-  tools now look harder. Gunmetal must plan for steady advisory triage from
+  tools now look harder. Bytestream must plan for steady advisory triage from
   the first release.
 - **Shared credentials and abuse.** Free remote access with no per-viewer
   fee will invite account sharing well beyond friends and family. Limits on
@@ -527,7 +527,7 @@ technically. All of them fit records 1 and 2.
 
 1. Will the project run default iroh relays, and if so, who pays and what
    metadata do they log?
-2. Should gunmetal.tv issue per-server HTTPS names (like plex.direct) so
+2. Should bytestream.sh issue per-server HTTPS names (like plex.direct) so
    that browsers can use passkeys and connect directly, and does that break
    the spirit of "no central account"?
 3. Does identity data need a new architecture record that sets it apart
@@ -538,14 +538,14 @@ technically. All of them fit records 1 and 2.
    sessions, or only totals? Is private listening on by default for music?
 6. No telemetry at all, or opt-in anonymous counts like Navidrome's? The
    benchmark claims in the README might benefit from real-world numbers.
-7. Will Gunmetal support LDAP and reverse-proxy header sign-in, both of
+7. Will Bytestream support LDAP and reverse-proxy header sign-in, both of
    which users request and both of which carry risk, or only OIDC?
 8. On a shared living-room TV, is the TV a household device with a profile
    picker, or a personal device? Who approves its sign-in?
 9. Should public share links cover video, given the bandwidth and the
    copyright exposure of sharing films with people outside the household
    (unverified legal analysis)?
-10. How should the Jellyfin adapter map Gunmetal policies onto the
+10. How should the Jellyfin adapter map Bytestream policies onto the
     Jellyfin-shaped user policy that existing clients expect?
 11. Which tags in FLAC, MP3, MP4 and Ogg files reliably mark explicit
     content, and how do we treat files with no flag?

@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Gunmetal: music, movies and TV from your own server. Play the original." width="100%">
+  <img src="docs/banner.svg" alt="Bytestream: music, movies and TV from your own server. Play the original." width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/itz4blitz/gunmetal"><img src="https://img.shields.io/badge/source-itz4blitz%2Fgunmetal-3fb950" alt="Source: itz4blitz/gunmetal"></a>
+  <a href="https://github.com/itz4blitz/bytestream"><img src="https://img.shields.io/badge/source-itz4blitz%2Fbytestream-3fb950" alt="Source: itz4blitz/bytestream"></a>
   <img src="https://img.shields.io/badge/status-pre--alpha-d98f2b" alt="Status: pre-alpha">
   <img src="https://img.shields.io/badge/coverage-100%25-3fb950" alt="Coverage: 100%">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-9aa7b4" alt="License: AGPL-3.0-or-later"></a>
 </p>
 
-**Gunmetal is an open-source media server and player for music, movies and
+**Bytestream is an open-source media server and player for music, movies and
 TV.** It is built on one idea: your devices are fast enough to play your
 files as they are, so the server should send the original and get out of the
 way.
@@ -32,10 +32,10 @@ something a weak player can handle. That costs a big CPU or GPU, it costs
 quality, and it puts a large, privileged video toolchain in the path of every
 file you own.
 
-Gunmetal ships its own player on every platform it can, so the common case
+Bytestream ships its own player on every platform it can, so the common case
 is the cheap one: the server reads a file and sends the bytes.
 
-| | The usual approach | Gunmetal's approach |
+| | The usual approach | Bytestream's approach |
 |---|---|---|
 | **Playback** | Convert the file to suit the player | Ship a player that handles the file |
 | **Server hardware** | Sized for transcoding | Sized for reading disks |
@@ -52,7 +52,7 @@ is the cheap one: the server reads a file and sends the bytes.
 flowchart LR
     files[(Your files)] --> index
 
-    subgraph server [Gunmetal server]
+    subgraph server [Bytestream server]
         index[Index and segment map]
         index --> direct[Send original bytes]
         index --> remux[Remux in a jailed worker]
@@ -85,7 +85,7 @@ flowchart LR
 | **Server** | Rust, single binary, SQLite | Indexes the library, serves bytes, remuxes in a jailed worker, supervises the transcode sandbox. |
 | **Client** | React 19, TypeScript, Vite | The web client you open, on a desktop or a phone. No native shell. react-native-web keeps one interface that can carry to phones and TVs. |
 | **Mobile app** | React Native, TypeScript | Phones and tablets, with offline downloads and background playback. |
-| **Site** | Cloudflare | Docs and landing page at [gunmetal.tv](https://gunmetal.tv). |
+| **Site** | Cloudflare | Docs and landing page at [bytestream.sh](https://bytestream.sh). |
 
 The reasoning behind each choice is in the
 [architecture records](docs/adr).
@@ -136,7 +136,7 @@ You need Rust 1.85 or newer, plus
 [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov).
 
 ```bash
-git clone https://github.com/itz4blitz/gunmetal.git
+git clone https://github.com/itz4blitz/bytestream.git
 ```
 
 ```bash
@@ -160,7 +160,7 @@ pnpm test      # vitest; playwright drives the e2e suite
 
 `pnpm dev` is the client. It loads `/library.json` and `/media/library/{id}`
 from the same origin. In development those two paths are proxied to
-`http://127.0.0.1:4875`, where `gunmetal serve` listens. A missing library
+`http://127.0.0.1:4875`, where `bytestream serve` listens. A missing library
 falls back to the fixture catalogue. The built client uses the relative
 paths only. There is no Electron or Tauri shell: desktops use this page
 ([record 23](docs/adr/0023-web-client-is-the-player.md)).
@@ -171,25 +171,25 @@ paths only. There is no Electron or Tauri shell: desktops use this page
 
 ```
 crates/                  the Rust workspace
-  gunmetal-core          parsers, protocol types, domain logic (pure, no I/O)
-  gunmetal-server        sessions, the sign-in verifier, access policy, routes
-  gunmetal-egress        the outbound gate: address classes, grants, limits
-  gunmetal-plugins       plugin host decisions; no runtime is linked
-  gunmetal-worker        the jailed worker: sandbox profile, IPC, limits
-  gunmetal-secrets       AEAD, key derivation, nonces
-  gunmetal-store         the SQLite catalog
-  gunmetal-durable       the durable identity store
-  gunmetal-http          request, routing, paging and credential plumbing
-  gunmetal-fs            the SQLite pool, fingerprints, data roots
-  gunmetal-wasm          plugin-component groundwork
-  gunmetal-testkit       shared test helpers
-  gunmetal-fuzz          fuzz targets
+  bytestream-core          parsers, protocol types, domain logic (pure, no I/O)
+  bytestream-server        sessions, the sign-in verifier, access policy, routes
+  bytestream-egress        the outbound gate: address classes, grants, limits
+  bytestream-plugins       plugin host decisions; no runtime is linked
+  bytestream-worker        the jailed worker: sandbox profile, IPC, limits
+  bytestream-secrets       AEAD, key derivation, nonces
+  bytestream-store         the SQLite catalog
+  bytestream-durable       the durable identity store
+  bytestream-http          request, routing, paging and credential plumbing
+  bytestream-fs            the SQLite pool, fingerprints, data roots
+  bytestream-wasm          plugin-component groundwork
+  bytestream-testkit       shared test helpers
+  bytestream-fuzz          fuzz targets
   xtask                  the supply-chain checks the gate runs
 clients/                 the React workspace: the web client you open, a deprecated
                          demo whose tests still prove the player, the fake
                          server, shared UI and port packages
 docs/                    research, feature maps, plans, ADRs, security baseline
-site/                    the gunmetal.tv pages
+site/                    the bytestream.sh pages
 scripts/gate.sh          every quality gate, in one script
 ```
 

@@ -16,7 +16,7 @@ const listed: StoreListing = {
 function catalog(extensions: readonly StoreListing[]): string {
   return JSON.stringify({
     extensions,
-    id: 'gunmetal.extensions',
+    id: 'bytestream.extensions',
     version: '1',
   });
 }
@@ -31,13 +31,13 @@ describe('parseStoreCatalog', () => {
     expect(parseStoreCatalog('[]')).toBeUndefined();
     expect(parseStoreCatalog(JSON.stringify({ id: 'other', version: '1', extensions: [listed] }))).toBeUndefined();
     expect(
-      parseStoreCatalog(JSON.stringify({ id: 'gunmetal.extensions', version: '2', extensions: [listed] })),
+      parseStoreCatalog(JSON.stringify({ id: 'bytestream.extensions', version: '2', extensions: [listed] })),
     ).toBeUndefined();
     expect(
-      parseStoreCatalog(JSON.stringify({ id: 'gunmetal.extensions', version: '1', extensions: [listed], extra: true })),
+      parseStoreCatalog(JSON.stringify({ id: 'bytestream.extensions', version: '1', extensions: [listed], extra: true })),
     ).toBeUndefined();
     expect(
-      parseStoreCatalog(JSON.stringify({ id: 'gunmetal.extensions', version: '1', extensions: [] })),
+      parseStoreCatalog(JSON.stringify({ id: 'bytestream.extensions', version: '1', extensions: [] })),
     ).toBeUndefined();
     expect(parseStoreCatalog(catalog([{ ...listed, id: 'Bad' }]))).toBeUndefined();
     expect(parseStoreCatalog(catalog([{ ...listed, grants: ['*'] }]))).toBeUndefined();

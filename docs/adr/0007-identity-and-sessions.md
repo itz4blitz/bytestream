@@ -38,7 +38,7 @@ release R1.2. The release placements below follow that.
 
 ### 1. No passwords
 
-Gunmetal offers no account passwords, security questions, emailed or
+Bytestream offers no account passwords, security questions, emailed or
 texted codes or links, and no TOTP, for sign-in or for recovery, in any
 release (SEC-IAM-025). ACC-052, ACC-053 and API-AUTH-05 are No.
 SEC-TM-013, SEC-HIS-045 and SEC-STD-009 stay withdrawn. Bringing any of
@@ -114,7 +114,7 @@ Authorisation is one deny-by-default pure function in the core
 - **Not built without a record of its own:** federation between servers
   (SEC-IAM-081), LDAP or any directory sign-in (SEC-STD-010), sign-in from
   proxy identity headers, Tailscale's included (SEC-NET-023), and
-  delegated access for third-party apps; Gunmetal is not an OAuth
+  delegated access for third-party apps; Bytestream is not an OAuth
   authorisation server or an OpenID Provider (SEC-STD-026).
 
 Every authentication pathway goes through the one credential verifier,
@@ -224,7 +224,7 @@ SEC-IAM-092, SEC-IAM-106).
    members and guests, the owner for administrators, and nobody for the
    owner. A link is redeemed in person or on a device the person already
    approved.
-5. **Host recovery, for the owner only.** `gunmetal admin recover` on the
+5. **Host recovery, for the owner only.** `bytestream admin recover` on the
    host talks to the server over a local socket only the service user can
    open, prints an enrolment link valid for 15 minutes, and alerts every
    administrator (SEC-IAM-092, SEC-OPS-009). The command takes the name
@@ -244,7 +244,7 @@ or a vendor (SEC-IAM-025).
 
 - **The identity store** is `durable/identity.db`, an SQLite file in the
   durable store that [record 3](0003-durable-user-state.md) defines,
-  opened only through the one connection opener in `gunmetal-fs` (WP-126).
+  opened only through the one connection opener in `bytestream-fs` (WP-126).
   It holds accounts, credentials' public material, session token hashes,
   devices, grants, invitations, recovery-code hashes, settings and the
   public-ID mapping (register D-04). Cache rebuilds never touch it

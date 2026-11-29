@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "gunmetal-fuzz-targets"
+name = "bytestream-fuzz-targets"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",

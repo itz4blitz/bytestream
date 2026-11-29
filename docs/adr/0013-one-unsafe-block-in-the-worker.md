@@ -47,8 +47,8 @@ What we found when looking for a maintained safe route (2026-10-04):
 
 ## Decision
 
-`gunmetal-worker` carries exactly one `unsafe` block, in
-`crates/gunmetal-worker/src/sandbox/descriptors.rs`. Before it starts a
+`bytestream-worker` carries exactly one `unsafe` block, in
+`crates/bytestream-worker/src/sandbox/descriptors.rs`. Before it starts a
 worker, the launcher lists `/proc/self/fd` (the listing's own descriptor
 is skipped) and, for each number from 3 up, borrows it with
 `BorrowedFd::borrow_raw` for one `rustix::io::fcntl_setfd(.., CLOEXEC)`
@@ -75,7 +75,7 @@ Why the borrow is sound:
 How the gate keeps it to one block:
 
 - The workspace still sets `unsafe_code = "forbid"`, and no attribute can
-  lift a `forbid`. `gunmetal-worker` alone repeats the workspace's lint
+  lift a `forbid`. `bytestream-worker` alone repeats the workspace's lint
   tables with that one line changed to `"deny"`, and an `#[expect]` on the
   one statement allows it. A second `unsafe` block anywhere in the crate
   fails to build.
@@ -83,11 +83,11 @@ How the gate keeps it to one block:
   core keeps its stricter tables, record 6), if the worker's tables differ
   from the workspace's in anything but that line, and if the lint is named
   outside `descriptors.rs` or on more than one line there.
-- `supply-chain/native-allowlist.toml` lists `gunmetal-worker` with this
+- `supply-chain/native-allowlist.toml` lists `bytestream-worker` with this
   reason, so `xtask native-code` fails if `unsafe` appears in the crate
   without it, and fails if the entry outlives the block.
 
-`gunmetal-core` stays free of `unsafe`: its own lint table forbids it, and
+`bytestream-core` stays free of `unsafe`: its own lint table forbids it, and
 its workspace-rules tests check that.
 
 ## Consequences

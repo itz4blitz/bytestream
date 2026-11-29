@@ -27,7 +27,7 @@ way than that pool.
    copies Palam's shape: Terraform, a dedicated account, ephemeral VMs
    that scale from queued jobs, and a spend fuse (budgets + halt).
 2. **The only justified differences are the agent and how it reaches the
-   forge.** Gunmetal's forge is Forgejo on the Premier tailnet, so the
+   forge.** Bytestream's forge is Forgejo on the Premier tailnet, so the
    box runs a Forgejo runner, not the GitHub runner binary, and it must
    join the tailnet (or another path the forge already has). That is
    user-data, not a different orchestrator.
@@ -41,4 +41,4 @@ way than that pool.
 
 Record 18's tenant split still holds. Mentions of "Premier ECS" in that
 record are the abandoned path. IaC for Premier burst still does not land
-in `palam-cicd` and is not a new Gunmetal crate.
+in `palam-cicd` and is not a new Bytestream crate.

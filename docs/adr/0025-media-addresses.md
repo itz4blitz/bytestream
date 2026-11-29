@@ -19,7 +19,7 @@ CLI-034 says a link carries a random object id. The owner also asked for
 unique-name slugs, and for that choice to live with the other official
 extensions rather than as a hard-coded page list. Record 22 forbids the
 client from fetching or running a plugin. Record 24 names
-`PremierStudio/gunmetal-extensions` as the review home. This build still does
+`itz4blitz/bytestream-extensions` as the review home. This build still does
 not download it.
 
 ## Decisions

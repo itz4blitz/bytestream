@@ -19,7 +19,7 @@ requirement wins: each rule names its ID so you can read the full text.
   proc-macros, `unsafe`, licence, transitive crates. `cargo deny` and
   `cargo vet` must pass (SEC-SUP-021, SEC-SUP-024). If a coding agent
   suggested the crate, check that it exists and is the project you meant.
-- `gunmetal-core` does no I/O and has no `unsafe` ([AGENTS.md](../../AGENTS.md)),
+- `bytestream-core` does no I/O and has no `unsafe` ([AGENTS.md](../../AGENTS.md)),
   and has no runtime dependency outside a reviewed allowlist, which is
   empty today (SEC-SUP-025).
 
@@ -29,7 +29,7 @@ Media files, tags, artwork, subtitles, playlists, provider responses,
 plugins, backups, other servers and our own clients are all untrusted.
 
 - Untrusted data enters as an untrusted type and becomes a validated
-  domain type in `gunmetal-core` before anything uses it. Untrusted
+  domain type in `bytestream-core` before anything uses it. Untrusted
   strings never reach a file path, a process argument, SQL, an outbound URL,
   a log format string or HTML (SEC-TM-031).
 - A parser returns `Ok` or a typed error for every possible input and never
@@ -43,7 +43,7 @@ plugins, backups, other servers and our own clients are all untrusted.
   (SEC-MED-008).
 - Regular expressions over untrusted input or user patterns use only the
   linear-time `regex` crate (SEC-STD-011).
-- Every parser entry point gets a harness in `crates/gunmetal-fuzz`, seeds
+- Every parser entry point gets a harness in `crates/bytestream-fuzz`, seeds
   in `fuzz/seeds/<harness>/` and a replay test for each seed (SEC-MED-027,
   SEC-MED-028). A fuzzing finding is fixed test first: commit the minimised
   input as a seed with a test asserting the exact typed error, watch it
@@ -110,7 +110,7 @@ The [testing rules](../../CONTRIBUTING.md#testing-rules) apply in full.
 For security code in particular:
 
 - Prove the rule where it lives: policy, parsers, token and capability
-  logic are pure functions in `gunmetal-core`, tested there with unit and
+  logic are pure functions in `bytestream-core`, tested there with unit and
   property tests and zero surviving mutants.
 - Test the refusal, not just the success: the anonymous request, another
   user's object ID, the oversized or malformed input. Assert the exact error

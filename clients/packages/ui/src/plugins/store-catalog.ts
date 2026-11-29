@@ -101,7 +101,7 @@ export function parseStoreCatalog(text: string): readonly StoreListing[] | undef
   if (keys.length !== 3 || keys[0] !== 'extensions' || keys[1] !== 'id' || keys[2] !== 'version') {
     return undefined;
   }
-  if (value.id !== 'gunmetal.extensions' || value.version !== '1') {
+  if (value.id !== 'bytestream.extensions' || value.version !== '1') {
     return undefined;
   }
   if (!Array.isArray(value.extensions) || value.extensions.length === 0 || value.extensions.length > 64) {

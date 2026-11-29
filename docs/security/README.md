@@ -17,7 +17,7 @@ ASVS 5.0.0, Top 10:2025, API Security Top 10 2023, MASVS 2.1.0 with
 MASTG 2.0.0, CWE Top 25 (2025) and NIST SP 800-218 SSDF 1.1 (1.2 is still
 a draft).
 
-Gunmetal is a media server that non-experts will put on the internet,
+Bytestream is a media server that non-experts will put on the internet,
 that holds what a household watches and listens to, and that parses huge
 amounts of untrusted input. Security is therefore designed in before the
 features, not added after them. This directory is the baseline every
@@ -92,7 +92,7 @@ This is the recommended model, and the baseline assumes it. It needs the
 identity architecture record (SEC-STD-006) before any server code stores a
 user.
 
-**There is no Gunmetal account.** Each server is its own island. Accounts
+**There is no Bytestream account.** Each server is its own island. Accounts
 live on the server, and no project service knows who uses it or what they
 play. In R1 a server uses no project service by default: HTTPS comes from
 the owner's own domain, a tailnet name or the machine itself
@@ -203,7 +203,7 @@ mutants. Security requirements are held to the same rules:
   publishes the traceability report (SEC-STD-004).
 - **Lowest layer first.** The policy function, parsers, token and
   capability logic, the address classifier, lifetime calculators and
-  lockout schedules are pure functions in `gunmetal-core`, proved by unit
+  lockout schedules are pure functions in `bytestream-core`, proved by unit
   and property tests with zero surviving mutants. Higher layers test the
   wiring: the route table, the cross-user matrix, the egress namespace.
 - **Generated suites stop gaps.** The route table generates the
@@ -433,7 +433,7 @@ having an R1 carrier.
 | SEC-API-030 | Media URL keys: at least 256 bits from a CSPRNG |
 | SEC-API-031 | Server: answer a Range header that names more |
 | SEC-API-032 | Web client served: authenticate with a single cookie named __Host-gm_session set |
-| SEC-API-033 | Cookie-authenticated API request: carry the header Gunmetal-Request |
+| SEC-API-033 | Cookie-authenticated API request: carry the header Bytestream-Request |
 | SEC-API-034 | Cookie-authenticated request whose Sec-Fetch-Site is cross-site: refused with 403 |
 | SEC-API-035 | Routes that take a body: accept only Content-Type |
 | SEC-API-036 | GET and HEAD routes: never change application state other than last-seen timestamps and audit |
@@ -532,7 +532,7 @@ having an R1 carrier.
 | SEC-NET-055 | On the reference low-end profile: play without client buffer underrun while the server receives |
 | SEC-NET-056 | Server: log network security events as structured, injection-safe records |
 | SEC-NET-057 | Project: keep a cryptographic inventory listing every key |
-| SEC-NET-058 | Web client used on the LAN: served by the Gunmetal server from the same origin |
+| SEC-NET-058 | Web client used on the LAN: served by the Bytestream server from the same origin |
 | SEC-NET-059 | Core server: never implement or open SSDP |
 | SEC-NET-068 | Peer whose address equals the default: classified "unknown" and treated as non-local |
 | SEC-NET-072 | Server: alert the owner 30 and 7 days |
@@ -567,9 +567,9 @@ having an R1 carrier.
 
 | ID | Short name |
 |---|---|
-| SEC-MED-001 | Public parsing function in gunmetal-core: return Ok or a typed error for every possible |
-| SEC-MED-002 | Non-test code in gunmetal-core: compile with the Clippy lints unwrap_used |
-| SEC-MED-003 | Gunmetal-core: never size any allocation from a declared length or count |
+| SEC-MED-001 | Public parsing function in bytestream-core: return Ok or a typed error for every possible |
+| SEC-MED-002 | Non-test code in bytestream-core: compile with the Clippy lints unwrap_used |
+| SEC-MED-003 | Bytestream-core: never size any allocation from a declared length or count |
 | SEC-MED-004 | Offset: combined with checked arithmetic and converted with fallible conversions |
 | SEC-MED-005 | Core: count nesting depth for every nested structure and return |
 | SEC-MED-006 | Core: enforce the element-count |
@@ -593,9 +593,9 @@ having an R1 carrier.
 | SEC-MED-024 | At startup and on demand: self-test each sandbox profile |
 | SEC-MED-025 | Server and worker binaries: never link C or C++ media |
 | SEC-MED-026 | Third-party crate that parses or decodes: admitted only after a recorded review |
-| SEC-MED-027 | Public parsing entry point in gunmetal-core: a fuzz harness whose body is a plain function |
+| SEC-MED-027 | Public parsing entry point in bytestream-core: a fuzz harness whose body is a plain function |
 | SEC-MED-028 | Cargo test on stable: replay the committed corpus of every harness |
-| SEC-MED-029 | Coverage-guided fuzzing: run on every pull request that changes gunmetal-core |
+| SEC-MED-029 | Coverage-guided fuzzing: run on every pull request that changes bytestream-core |
 | SEC-MED-030 | Fuzzing finding: fixed test-first |
 | SEC-MED-031 | Container format: also be fuzzed by a structure-aware generator that emits |
 | SEC-MED-033 | Library access: go through directory handles opened once per configured root |
@@ -693,7 +693,7 @@ having an R1 carrier.
 | SEC-OPS-057 | Official container image: run as a fixed non-root user and work |
 | SEC-OPS-059 | Metrics and diagnostics endpoints: off by default |
 | SEC-OPS-060 | Server: document every outbound connection it can make |
-| SEC-OPS-061 | Gunmetal doctor --security and the dashboard: report root and capability state |
+| SEC-OPS-061 | Bytestream doctor --security and the dashboard: report root and capability state |
 | SEC-OPS-064 | Besides GitHub private vulnerability reporting: accept reports at an email alias that reaches |
 | SEC-OPS-065 | Report: tracked against the response times in SECURITY.md |
 | SEC-OPS-066 | Security fix: begin with a failing regression test that reproduces |
@@ -738,7 +738,7 @@ having an R1 carrier.
 | SEC-PRV-036 | Unlinking an external service: delete its stored credential and discard queued |
 | SEC-PRV-038 | Secret-store key: generated on first start from a CSPRNG |
 | SEC-PRV-039 | Backup archive: encrypted in the age v1 format |
-| SEC-PRV-040 | Setup: issue one printable Gunmetal recovery kit holding |
+| SEC-PRV-040 | Setup: issue one printable Bytestream recovery kit holding |
 | SEC-PRV-041 | Backups: kept for a configurable period |
 | SEC-PRV-042 | Logs: never contain passwords |
 | SEC-PRV-043 | At the default log level: never contain media titles |
@@ -766,7 +766,7 @@ having an R1 carrier.
 | SEC-SUP-006 | Secret-scanning push protection: enabled for the repository |
 | SEC-SUP-007 | Private vulnerability reporting: stay enabled |
 | SEC-SUP-008 | Project site: serve /.well-known/security.txt over HTTPS with Contact |
-| SEC-SUP-009 | Fixed vulnerability in Gunmetal: published as a GitHub Security Advisory with a CVE |
+| SEC-SUP-009 | Fixed vulnerability in Bytestream: published as a GitHub Security Advisory with a CVE |
 | SEC-SUP-010 | Uses: pinned to a full commit SHA |
 | SEC-SUP-011 | Tools installed in CI: pinned to exact versions and installed with checksum verification |
 | SEC-SUP-012 | Workflow: set permissions |
@@ -782,7 +782,7 @@ having an R1 carrier.
 | SEC-SUP-022 | Ignored advisory: an entry in supply-chain/exceptions.toml giving the advisory ID |
 | SEC-SUP-023 | Vulnerable dependencies: remediated within documented times |
 | SEC-SUP-024 | Crate in the dependency graph: covered in cargo-vet by an audit |
-| SEC-SUP-025 | Gunmetal-core: no normal dependencies except those in a reviewed allowlist |
+| SEC-SUP-025 | Bytestream-core: no normal dependencies except those in a reviewed allowlist |
 | SEC-SUP-026 | Only crates on a reviewed allowlist: build scripts |
 | SEC-SUP-027 | Pull request that adds or changes: fail unless it carries an override label approved |
 | SEC-SUP-028 | Dependabot: cover the cargo |
@@ -879,7 +879,7 @@ having an R1 carrier.
 | SEC-STD-004 | SEC requirement whose release: referenced by at least one test |
 | SEC-STD-005 | Release: publish |
 | SEC-STD-006 | Before any server code stores: decide whether account passwords and TOTP exist in R1 |
-| SEC-STD-010 | Gunmetal: never include SAML |
+| SEC-STD-010 | Bytestream: never include SAML |
 | SEC-STD-011 | Regular expressions applied to untrusted input: run only in a linear-time engine |
 | SEC-STD-012 | Client: keep data keyed by untrusted strings |
 | SEC-STD-013 | API responses: JSON with Content-Type |
@@ -935,7 +935,7 @@ is due in R1.3.
 | R1.2 | OIDC sign-in (ACC-057) | SEC-IAM-032 | Server-side calls to an OIDC provider: verify TLS certificates and must not follow redirects |
 | R1.2 | OIDC sign-in (ACC-057) | SEC-IAM-033 | OIDC redirect URI: one exact registered URL on the configured origin |
 | R1.2 | OIDC sign-in (ACC-057) | SEC-IAM-034 | Authorization request: bound to the one provider it was sent |
-| R1.2 | OIDC sign-in (ACC-057) | SEC-IAM-035 | Sessions created through OIDC: lifetimes set by Gunmetal |
+| R1.2 | OIDC sign-in (ACC-057) | SEC-IAM-035 | Sessions created through OIDC: lifetimes set by Bytestream |
 | R1.2 | OIDC sign-in (ACC-057) | SEC-IAM-036 | Administrator elevation for an account: require a fresh provider sign-in |
 | R1.2 | OIDC sign-in (ACC-057) | SEC-STD-025 | OIDC authorization requests: carry exactly the scopes in the provider's configuration |
 | R1.2 | OIDC sign-in (ACC-057) | SEC-CLI-026 | When the web client signs: act as a confidential client |
@@ -959,7 +959,7 @@ These come before more code lands. Each satisfies the requirement named.
 | 1 | Expand `SECURITY.md`: scope, supported versions, response timeframes, private reporting through GitHub, and named security lead, release manager and incident lead with deputies and a 30-day succession plan | SEC-SUP-007, SEC-STD-036 |
 | 2 | Turn on private vulnerability reporting, secret scanning and push protection | SEC-SUP-006, SEC-SUP-007 |
 | 3 | A ruleset on `main`: pull request required, the gate required, no force-push or deletion, verified signatures and DCO sign-off; protected `v*` tags; a settings-drift job | SEC-SUP-002, SEC-SUP-003, SEC-SUP-004 |
-| 4 | `CODEOWNERS` for `.github/`, `scripts/`, `deny.toml`, `supply-chain/`, `rust-toolchain.toml`, `Cargo.lock`, `SECURITY.md`, `CODEOWNERS`, `docs/security/`, `docs/adr/` and the parser source in `crates/gunmetal-core`; agent-written pull requests labelled and reviewed as outside contributions (add the rule to `AGENTS.md`) | SEC-SUP-005, SEC-STD-035 |
+| 4 | `CODEOWNERS` for `.github/`, `scripts/`, `deny.toml`, `supply-chain/`, `rust-toolchain.toml`, `Cargo.lock`, `SECURITY.md`, `CODEOWNERS`, `docs/security/`, `docs/adr/` and the parser source in `crates/bytestream-core`; agent-written pull requests labelled and reviewed as outside contributions (add the rule to `AGENTS.md`) | SEC-SUP-005, SEC-STD-035 |
 | 5 | Workflow hardening: `permissions: {}` at the top of `ci.yml` (it now grants `contents: read` at the top) with read access per job; keep every action pinned by SHA; never `pull_request_target`; add zizmor, actionlint and CodeQL; no Actions cache in release workflows | SEC-SUP-010, SEC-SUP-012, SEC-SUP-013, SEC-SUP-015, SEC-SUP-018 |
 | 6 | `deny.toml`: advisories denied; bans for UPnP and port-mapping crates, backtracking regex engines, non-cryptographic randomness, SAML, LDAP, GraphQL and WebRTC crates and weak crypto; a licence allow-list; crates.io as the only source | SEC-SUP-021, SEC-SUP-029, SEC-TM-006, SEC-STD-010, SEC-STD-011, SEC-STD-019, SEC-STD-022 |
 | 7 | `supply-chain/` with cargo-vet and `exceptions.toml` | SEC-SUP-022, SEC-SUP-024 |
@@ -971,7 +971,7 @@ These come before more code lands. Each satisfies the requirement named.
 | 13 | A test-naming convention that carries requirement IDs, and a short secure-coding guide linked from `CONTRIBUTING.md` | SEC-STD-004, SEC-STD-037 |
 | 14 | REUSE licence metadata for every file, fixtures included | SEC-SUP-030 |
 | 15 | Hardware security keys required on every account that can write to the repository, publish, or change the site and domain | SEC-SUP-001 |
-| 16 | `/.well-known/security.txt` and an HSTS preload submission for gunmetal.tv | SEC-SUP-008, SEC-STD-016 |
+| 16 | `/.well-known/security.txt` and an HSTS preload submission for bytestream.sh | SEC-SUP-008, SEC-STD-016 |
 | 17 | Architecture records before server code: identity and sessions; HTTPS and naming (OD-1); remuxer placement; the crypto allow-list; client security with the MAS profiles | SEC-STD-006, SEC-NET-010, SEC-MED-081, SEC-STD-019, SEC-STD-039 |
 | 18 | A "Last reviewed" check on this threat model in the release workflow | SEC-TM-002 |
 

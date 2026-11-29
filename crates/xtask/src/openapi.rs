@@ -4,7 +4,7 @@
 //! - `openapi` writes the description to standard output. The committed
 //!   copy, [`DESCRIPTION`], is that output and is never edited by hand:
 //!   regenerate it with
-//!   `cargo run --locked -p xtask -- openapi >crates/gunmetal-server/openapi.json`.
+//!   `cargo run --locked -p xtask -- openapi >crates/bytestream-server/openapi.json`.
 //! - `openapi check` fails when the committed copy is not what the registry
 //!   generates, naming the first line that differs. This crate's tests run
 //!   it against the real repository, so the gate fails on a route added,
@@ -19,7 +19,7 @@
 //! a path item with one operation per method. An operation has the module
 //! that registered it as its tag, its path parameters, a JSON request body
 //! where the route takes one, with the route's size limits as
-//! `x-gunmetal-body`, and the route's policy as `x-gunmetal-policy`: its
+//! `x-bytestream-body`, and the route's policy as `x-bytestream-policy`: its
 //! access class and what that class needs, whether it changes state, its
 //! route tag, where its object identifiers sit and its rate class, each
 //! named as the route table names it. It does not list the fields of a
@@ -32,13 +32,13 @@
 use std::collections::BTreeMap;
 use std::fmt::Debug;
 
-use gunmetal_http::route::{Access, BodyRule, RouteSpec};
-use gunmetal_server::routes::Registered;
+use bytestream_http::route::{Access, BodyRule, RouteSpec};
+use bytestream_server::routes::Registered;
 
 use crate::tree::Tree;
 
 /// The committed description.
-pub const DESCRIPTION: &str = "crates/gunmetal-server/openapi.json";
+pub const DESCRIPTION: &str = "crates/bytestream-server/openapi.json";
 
 /// Something `openapi check` found wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -99,7 +99,7 @@ pub fn render(routes: &[Registered]) -> String {
         format!("{{\n{}\n  }}", items.join(",\n"))
     };
     format!(
-        "{{\n  \"openapi\": \"3.1.0\",\n  \"info\": {{\"title\": \"Gunmetal API\", \"version\": \"1\"}},\n  \"paths\": {paths}\n}}\n"
+        "{{\n  \"openapi\": \"3.1.0\",\n  \"info\": {{\"title\": \"Bytestream API\", \"version\": \"1\"}},\n  \"paths\": {paths}\n}}\n"
     )
 }
 
@@ -115,12 +115,12 @@ fn operation(route: &Registered) -> String {
                 .to_owned(),
         );
         members.push(format!(
-            "\"x-gunmetal-body\": {{\"bytes\": {}, \"items\": {}}}",
+            "\"x-bytestream-body\": {{\"bytes\": {}, \"items\": {}}}",
             limits.bytes, limits.items
         ));
     }
     members.push(format!(
-        "\"x-gunmetal-policy\": {{{}}}",
+        "\"x-bytestream-policy\": {{{}}}",
         policy(&route.spec)
     ));
     format!("{{{}}}", members.join(", "))
@@ -195,11 +195,11 @@ fn quoted(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use gunmetal_http::route::{
+    use bytestream_http::route::{
         Access, AdminEffect, BodyRule, Capability, CapabilityKind, Effect, ExchangeKind, IdPlace,
         JsonLimits, Method, RateClass, RouteSpec, RouteTag, Target,
     };
-    use gunmetal_server::routes::Registered;
+    use bytestream_server::routes::Registered;
 
     use super::{DESCRIPTION, Finding, check, quoted, render};
     use crate::tree::memory::Memory;
@@ -322,24 +322,24 @@ mod tests {
     /// The description of [`stand_ins`], written out by hand.
     const EXPECTED: &str = r#"{
   "openapi": "3.1.0",
-  "info": {"title": "Gunmetal API", "version": "1"},
+  "info": {"title": "Bytestream API", "version": "1"},
   "paths": {
     "/api/v1/alpha/items/{id}": {
-      "delete": {"tags": ["alpha"], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}], "x-gunmetal-policy": {"access": "User", "capability": "library.write", "mutates": true, "tag": "None", "ids": ["Path"], "rate": "Write"}},
-      "get": {"tags": ["alpha"], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}], "x-gunmetal-policy": {"access": "User", "capability": "library.read", "mutates": false, "tag": "None", "ids": ["Path"], "rate": "Read"}},
-      "patch": {"tags": ["alpha"], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object"}}}}, "x-gunmetal-body": {"bytes": 4096, "items": 8}, "x-gunmetal-policy": {"access": "User", "capability": "library.write", "mutates": true, "tag": "FreshUv", "ids": ["Path", "Body"], "rate": "Write"}}
+      "delete": {"tags": ["alpha"], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}], "x-bytestream-policy": {"access": "User", "capability": "library.write", "mutates": true, "tag": "None", "ids": ["Path"], "rate": "Write"}},
+      "get": {"tags": ["alpha"], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}], "x-bytestream-policy": {"access": "User", "capability": "library.read", "mutates": false, "tag": "None", "ids": ["Path"], "rate": "Read"}},
+      "patch": {"tags": ["alpha"], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object"}}}}, "x-bytestream-body": {"bytes": 4096, "items": 8}, "x-bytestream-policy": {"access": "User", "capability": "library.write", "mutates": true, "tag": "FreshUv", "ids": ["Path", "Body"], "rate": "Write"}}
     },
     "/api/v1/alpha/open": {
-      "get": {"tags": ["alpha"], "parameters": [], "x-gunmetal-policy": {"access": "Public", "mutates": false, "tag": "None", "ids": [], "rate": "Read"}}
+      "get": {"tags": ["alpha"], "parameters": [], "x-bytestream-policy": {"access": "Public", "mutates": false, "tag": "None", "ids": [], "rate": "Read"}}
     },
     "/api/v1/beta/accounts": {
-      "get": {"tags": ["beta"], "parameters": [], "x-gunmetal-policy": {"access": "Admin", "capability": "accounts.manage", "target": "OtherPrincipals", "mutates": false, "tag": "Elevated", "ids": ["Query"], "rate": "Expensive"}}
+      "get": {"tags": ["beta"], "parameters": [], "x-bytestream-policy": {"access": "Admin", "capability": "accounts.manage", "target": "OtherPrincipals", "mutates": false, "tag": "Elevated", "ids": ["Query"], "rate": "Expensive"}}
     },
     "/api/v1/beta/media/{id}/parts/{part}": {
-      "get": {"tags": ["beta"], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "part", "in": "path", "required": true, "schema": {"type": "string"}}], "x-gunmetal-policy": {"access": "Capability", "carries": "Media", "mutates": false, "tag": "None", "ids": ["Path"], "rate": "Read"}}
+      "get": {"tags": ["beta"], "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}, {"name": "part", "in": "path", "required": true, "schema": {"type": "string"}}], "x-bytestream-policy": {"access": "Capability", "carries": "Media", "mutates": false, "tag": "None", "ids": ["Path"], "rate": "Read"}}
     },
     "/api/v1/beta/sign-in": {
-      "post": {"tags": ["beta"], "parameters": [], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object"}}}}, "x-gunmetal-body": {"bytes": 65536, "items": 1000}, "x-gunmetal-policy": {"access": "Exchange", "exchange": "SignIn", "mutates": true, "tag": "None", "ids": [], "rate": "Exchange"}}
+      "post": {"tags": ["beta"], "parameters": [], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object"}}}}, "x-bytestream-body": {"bytes": 65536, "items": 1000}, "x-bytestream-policy": {"access": "Exchange", "exchange": "SignIn", "mutates": true, "tag": "None", "ids": [], "rate": "Exchange"}}
     }
   }
 }
@@ -365,7 +365,7 @@ mod tests {
     fn describes_no_routes_as_a_document_with_no_paths() {
         assert_eq!(
             render(&[]),
-            "{\n  \"openapi\": \"3.1.0\",\n  \"info\": {\"title\": \"Gunmetal API\", \"version\": \"1\"},\n  \"paths\": {}\n}\n"
+            "{\n  \"openapi\": \"3.1.0\",\n  \"info\": {\"title\": \"Bytestream API\", \"version\": \"1\"},\n  \"paths\": {}\n}\n"
         );
     }
 

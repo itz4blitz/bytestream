@@ -9,7 +9,7 @@ test('the demo app mounts the shell with fixture home rows and demo data', () =>
   window.history.pushState(null, '', '/');
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1600 });
   render(<App />);
-  expect(screen.getByText('Gunmetal').id).toStrictEqual('shell-wordmark');
+  expect(screen.getByText('Bytestream').id).toStrictEqual('shell-wordmark');
   expect(screen.getByText('Fixture library').id).toStrictEqual('demo-label');
   expect(document.querySelector('#destination-headline')).toBeNull();
   expect(document.querySelector('#destination-home')?.getAttribute('data-art-tone')).toStrictEqual('01');
@@ -154,10 +154,10 @@ test('pane widths persist in localStorage and come back on the next visit', () =
   const first = render(<App />);
   const shellStyle = () => (document.querySelector('#token-shell') as HTMLElement).style;
   expect(shellStyle().getPropertyValue('--gm-sidebar-w')).toStrictEqual('256px');
-  expect(window.localStorage.getItem('gunmetal.layout.v1')).toStrictEqual(null);
+  expect(window.localStorage.getItem('bytestream.layout.v1')).toStrictEqual(null);
   fireEvent.keyDown(screen.getByRole('separator', { name: 'Resize sidebar' }), { key: 'ArrowRight', shiftKey: true });
   fireEvent.keyDown(screen.getByRole('separator', { name: 'Resize queue' }), { key: 'End' });
-  expect(window.localStorage.getItem('gunmetal.layout.v1')).toStrictEqual('{"sidebar":304,"queue":560}');
+  expect(window.localStorage.getItem('bytestream.layout.v1')).toStrictEqual('{"sidebar":304,"queue":560}');
   first.unmount();
 
   render(<App />);
@@ -237,9 +237,9 @@ test('playing never opens the queue sheet; the queue control does, and it stays 
   expect(sheetOpen()).toStrictEqual('0');
 });
 
-test('playback preferences are read from gunmetal.playback and a control writes them back', () => {
+test('playback preferences are read from bytestream.playback and a control writes them back', () => {
   window.localStorage.clear();
-  window.localStorage.setItem('gunmetal.playback', '{"levelling":"album","crossfadeSeconds":8,"sinkId":""}');
+  window.localStorage.setItem('bytestream.playback', '{"levelling":"album","crossfadeSeconds":8,"sinkId":""}');
   window.history.pushState(null, '', '/settings/playback');
   Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1600 });
   render(<App />);
@@ -250,17 +250,17 @@ test('playback preferences are read from gunmetal.playback and a control writes 
     'true',
   );
   fireEvent.click(within(levelling).getByRole('radio', { name: 'Track' }));
-  expect(window.localStorage.getItem('gunmetal.playback')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.playback')).toStrictEqual(
     '{"levelling":"track","crossfadeSeconds":8,"sinkId":""}',
   );
   fireEvent.click(within(crossfade).getByRole('radio', { name: 'Off' }));
-  expect(window.localStorage.getItem('gunmetal.playback')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.playback')).toStrictEqual(
     '{"levelling":"track","crossfadeSeconds":0,"sinkId":""}',
   );
   fireEvent.click(
     within(screen.getByRole('radiogroup', { name: 'Output device' })).getByRole('radio', { name: 'Default' }),
   );
-  expect(window.localStorage.getItem('gunmetal.playback')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.playback')).toStrictEqual(
     '{"levelling":"track","crossfadeSeconds":0,"sinkId":""}',
   );
   window.localStorage.clear();
@@ -291,7 +291,7 @@ test('a blocked playback store is not remembered and does not throw', () => {
     window.history.pushState(null, '', '/settings/playback');
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1600 });
     const blockedRead = render(<App />);
-    expect(reads[0]).toStrictEqual('gunmetal.playback');
+    expect(reads[0]).toStrictEqual('bytestream.playback');
     expect(
       within(screen.getByRole('radiogroup', { name: 'Volume levelling' }))
         .getByRole('radio', { name: 'Off' })
@@ -303,7 +303,7 @@ test('a blocked playback store is not remembered and does not throw', () => {
   }
 
   const kept = new Map<string, string>([
-    ['gunmetal.playback', '{"levelling":"track","crossfadeSeconds":4,"sinkId":""}'],
+    ['bytestream.playback', '{"levelling":"track","crossfadeSeconds":4,"sinkId":""}'],
   ]);
   const writes: string[] = [];
   Object.defineProperty(window, 'localStorage', {
@@ -334,8 +334,8 @@ test('a blocked playback store is not remembered and does not throw', () => {
         .getByRole('radio', { name: 'Album' })
         .getAttribute('aria-checked'),
     ).toStrictEqual('true');
-    expect(writes).toStrictEqual(['gunmetal.playback {"levelling":"album","crossfadeSeconds":4,"sinkId":""}']);
-    expect(kept.get('gunmetal.playback')).toStrictEqual('{"levelling":"track","crossfadeSeconds":4,"sinkId":""}');
+    expect(writes).toStrictEqual(['bytestream.playback {"levelling":"album","crossfadeSeconds":4,"sinkId":""}']);
+    expect(kept.get('bytestream.playback')).toStrictEqual('{"levelling":"track","crossfadeSeconds":4,"sinkId":""}');
   } finally {
     Object.defineProperty(window, 'localStorage', { configurable: true, value: real });
   }
@@ -373,7 +373,7 @@ test('output devices are listed once and choosing one writes the sink', async ()
     expect(screen.queryByRole('radio', { name: 'Camera' })).toBeNull();
     expect(calls).toStrictEqual(['enumerate']);
     fireEvent.click(speakers);
-    expect(window.localStorage.getItem('gunmetal.playback')).toStrictEqual(
+    expect(window.localStorage.getItem('bytestream.playback')).toStrictEqual(
       '{"levelling":"off","crossfadeSeconds":0,"sinkId":"speakers"}',
     );
     expect(calls).toStrictEqual(['enumerate']);

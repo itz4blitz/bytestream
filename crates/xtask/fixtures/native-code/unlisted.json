@@ -1,9 +1,9 @@
 {
   "packages": [
     {
-      "name": "gunmetal-server",
+      "name": "bytestream-server",
       "version": "0.0.0",
-      "id": "gunmetal-server@0.0.0",
+      "id": "bytestream-server@0.0.0",
       "links": null,
       "manifest_path": "native-code/crates/server/Cargo.toml",
       "targets": [
@@ -44,12 +44,12 @@
     }
   ],
   "workspace_members": [
-    "gunmetal-server@0.0.0"
+    "bytestream-server@0.0.0"
   ],
   "resolve": {
     "nodes": [
       {
-        "id": "gunmetal-server@0.0.0",
+        "id": "bytestream-server@0.0.0",
         "deps": [
           {
             "pkg": "bindings-sys@1.0.0",

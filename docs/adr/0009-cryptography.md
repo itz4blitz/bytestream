@@ -33,10 +33,10 @@ remaining recommendations).
 
 ### 1. Where cryptography lives
 
-- `crates/gunmetal-core/src/crypto.rs` (WP-122) holds SHA-256 and nothing
+- `crates/bytestream-core/src/crypto.rs` (WP-122) holds SHA-256 and nothing
   else: the schema digest, content-identity windows, the audit hash chain
   and the backup payload hash.
-- `crates/gunmetal-secrets/src/crypto/` (WP-047) holds every other
+- `crates/bytestream-secrets/src/crypto/` (WP-047) holds every other
   algorithm, keyed or keyless, and the constructors of the rustls provider
   and of the server and client TLS configurations. The listener and the
   egress client receive ready-made configurations and never choose a
@@ -87,7 +87,7 @@ Three conditions in that table:
 - `tough` verifies signatures itself. If it is admitted, its signature
   backend is counted as an allow-listed implementation and must be the
   same one as the rustls provider, and it is called only from a
-  `verify_feed` function in `gunmetal-secrets/src/crypto/`, so the door
+  `verify_feed` function in `bytestream-secrets/src/crypto/`, so the door
   stays in two files.
 - RSA is on the list only inside the TLS provider, for TLS. Both
   candidate providers verify RSA signatures, PKCS#1 v1.5 and PSS, and
@@ -97,8 +97,8 @@ Three conditions in that table:
   provider also signs TLS handshakes with an RSA key when the owner
   supplies an RSA certificate. These operations are reachable only
   through rustls's handshake and certificate verification, which the
-  configurations built in `gunmetal-secrets/src/crypto/` drive. No
-  Gunmetal function calls an RSA operation, and no `rsa` crate is linked.
+  configurations built in `bytestream-secrets/src/crypto/` drive. No
+  Bytestream function calls an RSA operation, and no `rsa` crate is linked.
 - RS256 outside TLS waits for a recorded review, as D-08 asks. That covers
   ID tokens (R1.2) and passkeys, and the provider's RSA verifier is not
   used for them before the review. The review covers the `rsa` crate,
@@ -114,7 +114,7 @@ Never allowed: MD5 or SHA-1 for any security purpose (a value a format
 carries, such as FLAC's MD5 signature, is opaque bytes in a non-security
 type, and R1 links no MD5 or SHA-1 implementation); unauthenticated
 encryption (ECB, CBC or CTR without a MAC, MAC-then-encrypt); RSA
-encryption with PKCS#1 v1.5; AES-GCM with random nonces in Gunmetal's own
+encryption with PKCS#1 v1.5; AES-GCM with random nonces in Bytestream's own
 server code; OpenSSL or any C cryptography other than the one TLS
 provider; JWT libraries; non-cryptographic or seeded generators outside
 tests (SEC-STD-019, SEC-STD-022). The `ctr` ban in `deny.toml` keeps no
@@ -155,7 +155,7 @@ after review or names another bundled root source.
 
 ### 4. Discipline
 
-- **AEAD only.** The one AEAD in Gunmetal's own server code is
+- **AEAD only.** The one AEAD in Bytestream's own server code is
   XChaCha20-Poly1305 with 192-bit nonces drawn from the one CSPRNG
   function by one nonce function (SEC-STD-020). No key in R1 uses counter
   nonces. age chooses its own nonces (a fresh file key per backup) and TLS
@@ -170,9 +170,9 @@ after review or names another bundled root source.
   implementations' verification functions or the `Secret` type's
   constant-time comparison, never with `==` (SEC-OPS-013).
 - **Domain separation and agility.** Every MAC, hash-chain and signature
-  input starts with a fixed label of the form `gunmetal/v1/<purpose>`, and
-  HKDF's info is `gunmetal/v1/<purpose>/<key id>`. Every token, ciphertext
-  and signature Gunmetal constructs carries a version, so an algorithm can
+  input starts with a fixed label of the form `bytestream/v1/<purpose>`, and
+  HKDF's info is `bytestream/v1/<purpose>/<key id>`. Every token, ciphertext
+  and signature Bytestream constructs carries a version, so an algorithm can
   change without breaking stored data. For values the secrets crate stores
   or sends on their own (session tokens, capability tags, vault
   ciphertexts, audit checkpoints), that version is a single leading byte,
@@ -195,7 +195,7 @@ after review or names another bundled root source.
 - **Key sizes.** Every symmetric key has at least 256 bits from the OS
   CSPRNG (SEC-OPS-011).
 - **Fingerprints.** A public key's fingerprint is SHA-256 over the label
-  `gunmetal/v1/fingerprint` followed by the key. It is shown as 64
+  `bytestream/v1/fingerprint` followed by the key. It is shown as 64
   hexadecimal digits in groups of four, and as a QR code where the medium
   allows. A typed fingerprint is compared in full, never by prefix.
 
@@ -205,7 +205,7 @@ This is the first inventory SEC-STD-018 and SEC-NET-057 ask for. WP-047's
 xtask reads the first column of the first table, and every key wrapper
 type in the code must name one of those rows; WP-136 publishes the tables
 as CycloneDX cryptographic assets in each release's SBOM. Unless a row
-says otherwise, its operations live in `gunmetal-secrets/src/crypto/`.
+says otherwise, its operations live in `bytestream-secrets/src/crypto/`.
 
 **Keys and secrets the server holds.** Lifetimes and sizes that the
 security parameters table owns are cited by its key.
@@ -223,7 +223,7 @@ security parameters table owns are cited by its key.
 | `backup_signing` | Ed25519 | Backup headers (record 10, SEC-OPS-043) | Seed by HKDF from `root` | Derived; the public key of every epoch kept, each with its certificate from `identity` | With `root`. `identity` certifies each new epoch's public key when the epoch begins, and every backup carries that certificate (record 10, decision 6). Earlier public keys are kept to verify earlier backups | Public keys and certificates | R1 | Classical signature |
 | `backup_recipient` | X25519, as an age recipient | The server's own recipient for every backup (SEC-OPS-042) | HKDF from `root` | Derived | With `root`; retained backups are re-encrypted to the new key | Through `root` | R1 | Classical key agreement (decision 6) |
 | `recovery_recipient` | X25519, as an age recipient | The owner's recipient for every backup (SEC-OPS-042, SEC-PRV-040) | At setup, preferably in the owner's browser (operations OD-4) | Public key in `secrets/recovery.pub`; the private half in the recovery kit, on the server only wrapped by `root` if kept at all, and optionally wrapped in the browser under a passkey PRF key | When the owner makes a new kit | Public key | R1 | Classical key agreement |
-| `identity` | Ed25519 | The server's identity key: shown in pairing QR codes (SEC-IAM-057), and the iroh endpoint key from R2. It is also the trust anchor for backups: it certifies each `backup_signing` epoch under the label `gunmetal/v1/backup-signing-key`, and the recovery kit prints its fingerprint (SEC-PRV-040; record 10, decision 6). The label keeps these signatures apart from the handshake signatures the key makes from R2 | First start, OS CSPRNG | `secrets/identity.key`, 0600 | Only after compromise, with a continuity statement signed by the old key (SEC-NET-062, R2). The rotate-every-key action leaves it alone, and a restore brings back the one in the backup. A new key needs a new kit page with its fingerprint | Sealed export, so clients reconnect without pairing (register D-61) | R1 | Classical signature |
+| `identity` | Ed25519 | The server's identity key: shown in pairing QR codes (SEC-IAM-057), and the iroh endpoint key from R2. It is also the trust anchor for backups: it certifies each `backup_signing` epoch under the label `bytestream/v1/backup-signing-key`, and the recovery kit prints its fingerprint (SEC-PRV-040; record 10, decision 6). The label keeps these signatures apart from the handshake signatures the key makes from R2 | First start, OS CSPRNG | `secrets/identity.key`, 0600 | Only after compromise, with a continuity statement signed by the old key (SEC-NET-062, R2). The rotate-every-key action leaves it alone, and a restore brings back the one in the backup. A new key needs a new kit page with its fingerprint | Sealed export, so clients reconnect without pairing (register D-61) | R1 | Classical signature |
 | `tls` | Built-in ACME: ECDSA P-256. A supplied certificate: the owner's key, ECDSA P-256 or P-384, or RSA of at least 2048 bits; any other type is refused at load ([record 8](0008-https-and-naming.md), decision 5) | The HTTPS listener's certificate. The provider signs handshakes with it: ECDSA, or RSA-PSS (and RSA PKCS#1 v1.5 under TLS 1.2) | On the server for built-in ACME; the owner's file for a supplied certificate | `secrets/tls/`, 0600 (SEC-NET-006) | A new key at every renewal (built-in ACME); the owner's choice otherwise | No; re-issued | R1 | Classical signature; key exchange is the TLS group |
 | `acme_account` | ECDSA P-256 (ES256 request signatures) | The ACME account for own-domain certificates (record 8) | On the server, OS CSPRNG | `secrets/tls/`, 0600 (SEC-NET-006) | ACME key rollover, only after compromise | No; a new account is registered | R1 | Classical signature |
 | `claim_code` | 128-bit secret, compared in constant time | Claiming the server (claim_code, SEC-IAM-007) | OS CSPRNG while unclaimed | `secrets/claim-code`, 0600 | Single use; 24 hours | No | R1 | Not a key |
@@ -293,7 +293,7 @@ the differences were previously unspoken:
 | Server backup key | `backup_recipient` | Same role |
 | Audit and backup signing keys | `audit_signing`, `backup_signing` | Split into two keys with separate labels, as SEC-OPS-015 requires one key per purpose |
 | Recovery key | `recovery_recipient` | Adds the optional passkey-PRF wrap (SEC-PRV-040) |
-| Third-party secrets | `vault` | XChaCha20-Poly1305 only. The baseline offers AES-256-GCM as well; decision 4 forbids AES-GCM with random nonces in Gunmetal's own server code |
+| Third-party secrets | `vault` | XChaCha20-Poly1305 only. The baseline offers AES-256-GCM as well; decision 4 forbids AES-GCM with random nonces in Bytestream's own server code |
 | Setup (claim) code | `claim_code` | Single-use, 24 hours, never rotated by failed attempts (SEC-IAM-007). The baseline table's "every restart" does not apply |
 | Project feed trust root | Update feed root (public-keys table) | Same role; it is a trust anchor, not a key the server holds |
 
@@ -304,7 +304,7 @@ Rows this inventory adds, which the baseline table does not name:
 ### 6. The post-quantum plan
 
 SEC-STD-018 asks for a migration plan for the classical algorithms
-Gunmetal relies on.
+Bytestream relies on.
 
 | What | Today | Risk | Plan |
 |---|---|---|---|

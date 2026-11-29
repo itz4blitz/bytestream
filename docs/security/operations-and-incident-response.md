@@ -2,7 +2,7 @@
 
 ## Summary
 
-This document sets the security rules for running a Gunmetal server and for
+This document sets the security rules for running a Bytestream server and for
 the project's own response to vulnerabilities. It covers the first run,
 secrets and keys, the audit log and diagnostic logs, owner alerts, internet
 exposure, backups, upgrades and migrations, least privilege on the host, and
@@ -31,7 +31,7 @@ The key decisions:
    rotate on their own. One action rotates everything and signs everyone out.
 3. **A separate, tamper-evident audit log.** Security events go to an
    append-only, hash-chained log. Events use OWASP Logging Vocabulary names,
-   records carry signed checkpoints, and `gunmetal audit verify` checks the
+   records carry signed checkpoints, and `bytestream audit verify` checks the
    chain. Each backup carries a checkpoint from R1. From R2, admins' native
    apps keep checkpoints too, so a rewritten log is detected outside the
    server. An admin action whose audit record cannot be written does not
@@ -171,7 +171,7 @@ SQLite file and a real process, not a mock.
 | ID | Requirement | Standards | Release | Verified by |
 |---|---|---|---|---|
 | SEC-OPS-001 | The server must not ship, generate or accept any default, shared or hard-coded credential, and while unclaimed it must accept no sign-in at all. | ASVS 6.3.2, 13.2.3; Top 10 A07, A02; CWE-1392, CWE-1393, CWE-798; CISA Secure by Design alert on default passwords (2023-12-15) | R1 | Integration test: a fresh state directory holds no credentials, and every sign-in surface (native API, adapters, share links) rejects attempts before the claim. CI secret-scanner run over the release binary and image layers |
-| SEC-OPS-002 | **Withdrawn 2026-10-02: merged into SEC-IAM-007.** The claim code definition, including `gunmetal claim-code` and the canary crawl, lives in one place. | ASVS 6.4.1, 6.5.3, 11.5.1; NIST SP 800-63B-4 §4.1.2.2; CWE-330, CWE-338, CWE-200 | Withdrawn | Proved by the tests of SEC-IAM-007 |
+| SEC-OPS-002 | **Withdrawn 2026-10-02: merged into SEC-IAM-007.** The claim code definition, including `bytestream claim-code` and the canary crawl, lives in one place. | ASVS 6.4.1, 6.5.3, 11.5.1; NIST SP 800-63B-4 §4.1.2.2; CWE-330, CWE-338, CWE-200 | Withdrawn | Proved by the tests of SEC-IAM-007 |
 | SEC-OPS-003 | While unclaimed, the server must answer only the setup page and its assets, the claim and restore-at-setup endpoints and a health endpoint (SEC-IAM-006). It must accept setup only as SEC-IAM-008 allows (loopback, or a secure context on a configured origin, never through pairing or the edge), with a Host header the server recognises (SEC-IAM-010). | ASVS 15.2.3, 2.3.1; Top 10 A01, A02; API5:2023; CWE-306, CWE-1188 | R1 | Route-table enumeration test: every registered route outside the allowlist returns 503 while unclaimed, and an unclassified new route fails the build. Integration tests per path class, and with DNS-rebinding-style Host values |
 | SEC-OPS-004 | Setup code attempts must be compared in constant time and limited as SEC-IAM-008 requires (10 a minute, server-wide), and each failed attempt must be reported on the host console with its source address and time. | ASVS 6.3.1, 6.5.4; NIST SP 800-63B-4 §3.2.2; CWE-307, CWE-208 | R1 | Integration test: the eleventh attempt in a minute is refused, and the console shows every failure. A clippy `disallowed-methods` lint bans `==` on secret types |
 | SEC-OPS-005 | The claim must be a single atomic transaction (SEC-IAM-009). It binds the owner's first credential, records the claim in both the identity store and a marker file in the secrets directory, and consumes the code, so that concurrent claims produce exactly one owner. | ASVS 2.3.4, 6.4.1; CWE-362, CWE-367 | R1 | Integration test: 64 concurrent claims with the valid code give exactly one success and 63 typed "already claimed" errors; a claim after a restart also fails |
@@ -192,8 +192,8 @@ SQLite file and a real process, not a mock.
 | SEC-OPS-020 | The server must keep a security audit log separate from diagnostic logs and from the rebuildable cache, recording every event in the catalogue in Design guidance under its OWASP Logging Vocabulary name. Every state-changing admin route must declare the audit event it emits, and the action must not take effect if that record cannot be written. Each record carries UTC time, principal, device, source address, action, target and outcome, with every field encoded against log injection and no credential or token. A pre-allocated reserve must let a fixed list of recovery actions (lowering retention, deleting old backups, the host CLI) write their records when the disk is full. | ASVS 16.1.1, 16.3.1, 16.3.2, 16.3.3, 16.3.4, 16.5.3; Top 10 A09; CWE-778, CWE-223 | R1 | Route-table test: a mutating route without a declared event fails the build. Integration test per catalogue entry: the action produces exactly one record with the expected contents, compared as a whole value. Fault-injection test: with the audit writer failing, the action is refused; full-disk fault-injection test: the recovery actions succeed and are recorded, every other admin action is refused |
 | SEC-OPS-021 | Each audit record must carry a sequence number, a UTC RFC 3339 timestamp, the event name, the actor (account, profile, device and credential IDs), the source (resolved address and transport), target object IDs, the outcome and a reason code. It must not carry secrets, tokens, setup codes, media titles or file paths. | ASVS 16.2.1, 16.2.2, 16.2.5, 14.2.6; RFC 3339; CWE-532, CWE-359 | R1 | Unit tests on the record type, whose fields are typed IDs with no field that accepts a title, path or secret type. Property test of serialisation |
 | SEC-OPS-022 | All log output must be one JSON object per line with every value escaped, so that attacker-controlled text (user names, tags, file names, user agents) cannot create, split or alter records. The logging path must never evaluate lookups or format directives found in data. | ASVS 16.4.1, 16.2.4; Top 10 A09, A05; CWE-117; CVE-2021-44228 | R1 | Property test: any Unicode, including CR, LF, NUL, U+2028 and ANSI escapes, in any field produces exactly one line that parses back to the same values. Fuzz target on the encoder |
-| SEC-OPS-023 | The audit log must be tamper-evident. Each record commits to its predecessor by hash (SEC-IAM-094), the server periodically signs checkpoints with a dedicated audit key, and `gunmetal audit verify` reports the first record at which any modification, deletion, reordering or insertion occurred. | ASVS 16.4.2; Crosby and Wallach (USENIX Security 2009); RFC 9162 (consistency proofs, by analogy); CWE-353, CWE-354 | R1 | Property tests: any random set of edits to a valid log makes verification fail with a typed error naming the first bad sequence number. Unit test vectors. Zero surviving mutants on the verifier |
-| SEC-OPS-024 | Every backup must include the latest signed audit checkpoint, and both restore and `gunmetal audit verify --against <backup>` must check that the live log extends that checkpoint. | ASVS 16.4.2, 16.4.3 | R1 | Integration test: rewriting history after a backup makes verification against the backup fail; an untouched log passes |
+| SEC-OPS-023 | The audit log must be tamper-evident. Each record commits to its predecessor by hash (SEC-IAM-094), the server periodically signs checkpoints with a dedicated audit key, and `bytestream audit verify` reports the first record at which any modification, deletion, reordering or insertion occurred. | ASVS 16.4.2; Crosby and Wallach (USENIX Security 2009); RFC 9162 (consistency proofs, by analogy); CWE-353, CWE-354 | R1 | Property tests: any random set of edits to a valid log makes verification fail with a typed error naming the first bad sequence number. Unit test vectors. Zero surviving mutants on the verifier |
+| SEC-OPS-024 | Every backup must include the latest signed audit checkpoint, and both restore and `bytestream audit verify --against <backup>` must check that the live log extends that checkpoint. | ASVS 16.4.2, 16.4.3 | R1 | Integration test: rewriting history after a backup makes verification against the backup fail; an untouched log passes |
 | SEC-OPS-025 | Native clients signed in as an admin must keep the last audit checkpoint they saw. On each sync they must require proof that the server's new head extends it, and raise a critical alert if it does not. | ASVS 16.4.3; MASVS-STORAGE-1; Crosby and Wallach 2009 | R2 | Core-crate unit and property tests of consistency verification. Integration test against a server whose log was rewritten |
 | SEC-OPS-026 | Retention must be enforced automatically on the schedule of SEC-PRV-005, and each prune is recorded as a signed checkpoint so that verification still works. | ASVS 14.2.7, 16.1.1; CWE-779; GDPR Art. 5(1)(e) (not legal advice) | R1 | Integration test with a controlled clock: expired records are removed, a prune checkpoint exists and verification passes. Size-cap test |
 | SEC-OPS-027 | Only the owner and holders of the audit capability may read the full audit log, and they see other people's source addresses only truncated (/24 for IPv4, /48 for IPv6, or a country); a security-investigation mode that reveals full addresses must itself be audited and alerted to each person affected. Every user must see the records about their own account, devices and credentials with full addresses, including any admin viewing or exporting their history or reading their live sessions (SEC-IAM-077). | ASVS 16.4.2; Top 10 A01; API1:2023, API5:2023; CWE-284, CWE-359 | R1 | Cross-user authorization tests replaying every audit route as every role; response-type test per audience asserting truncation; integration test that investigation mode alerts the subject |
@@ -230,7 +230,7 @@ SQLite file and a real process, not a mock.
 | SEC-OPS-058 | **Withdrawn 2026-10-02: merged into SEC-IAM-041, SEC-OPS-020.** Route tags (elevated or fresh-uv) and the audit record each mutating route declares. | ASVS 7.5.3, 16.3.3; Top 10 A01 | Withdrawn | Proved by the tests of SEC-IAM-041, SEC-OPS-020 |
 | SEC-OPS-059 | Metrics and diagnostics endpoints must be off by default. When on, they must require a dedicated scoped token and expose no per-user data. Release builds must contain no debug or profiling endpoints. | ASVS 13.4.2, 13.4.5, 15.2.3; API9:2023; CWE-489, CWE-215 | R1 | Route-table test on the release build. Integration test of the token's scope |
 | SEC-OPS-060 | The server must document every outbound connection it can make (an egress inventory) and must make no connection outside it. | ASVS 13.1.1, 13.2.4, 13.2.5, 16.2.3; API10:2023 | R1 | Integration harness with an egress recorder: runs the full suite and compares every destination with the inventory file |
-| SEC-OPS-061 | `gunmetal doctor --security` and the dashboard must report root and capability state, file permissions, writable media or binary, internet exposure, trusted proxies, backup age and encryption, audit verification, version support and clock skew, and the command must exit non-zero on any failure. | SSDF 1.1 PW.9.2; ASVS 16.2.2 | R1 | Integration test per check: each failure mode produces its typed finding and exit code |
+| SEC-OPS-061 | `bytestream doctor --security` and the dashboard must report root and capability state, file permissions, writable media or binary, internet exposure, trusted proxies, backup age and encryption, audit verification, version support and clock skew, and the command must exit non-zero on any failure. | SSDF 1.1 PW.9.2; ASVS 16.2.2 | R1 | Integration test per check: each failure mode produces its typed finding and exit code |
 | SEC-OPS-062 | Transcode workers and other helper processes must run with strictly fewer privileges than the server. A feature that needs them must report itself unavailable rather than run without the sandbox. | ADR 1 decision 3; ASVS 15.2.5; CWE-250, CWE-636 | R2 | Integration test on a host where sandbox setup fails: transcoding is refused with a typed error (the sibling sandboxing design covers the rest) |
 | SEC-OPS-063 | Live TV recordings must be written only to a dedicated recordings root with a quota, separate from the read-only media roots and the state directory, so that filling it cannot corrupt server state. | ASVS 5.2.4; CWE-400, CWE-770 | R3 | Integration test: fill the recordings quota while the server keeps writing audit and state records |
 | SEC-OPS-064 | Besides GitHub private vulnerability reporting and `security.txt` (SEC-SUP-007, SEC-SUP-008), the project must accept reports at an email alias that reaches at least two people, and must list that alias in both `SECURITY.md` and `security.txt`. | RFC 9116; SSDF 1.1 RV.1.1, RV.1.3; OpenSSF vulnerability disclosure guide | R1 | CI check that `SECURITY.md` and the site's `security.txt` name the alias; a manual test message during each release rehearsal |
@@ -288,7 +288,7 @@ transaction. The rule that keeps setup closed: **if either says
 "claimed", the server is never Unclaimed.** If the identity store has an
 owner but the marker is missing, the server repairs the marker and writes
 an audit event. If the marker exists but the owner is gone, the server is
-Locked. The only way back to Fresh is `gunmetal reset --everything`, run on
+Locked. The only way back to Fresh is `bytestream reset --everything`, run on
 the host as the service account, which asks the operator to type the
 server's name.
 
@@ -313,8 +313,8 @@ server's name.
   (`http://localhost:<port>/setup#code=…`, plus the server's HTTPS name if
   it has one), and the same URL as a terminal QR code for a phone. Also
   write the code to `secrets/claim-code` (0600) and print it on demand with
-  `gunmetal claim-code` (for example
-  `docker exec gunmetal gunmetal claim-code`). Delete the file when the
+  `bytestream claim-code` (for example
+  `docker exec bytestream bytestream claim-code`). Delete the file when the
   server is claimed.
 - Put the code in the URL fragment because browsers never send fragments to
   the server. The setup page moves the code into the POST body and removes
@@ -339,7 +339,7 @@ server's name.
 
 **After the claim.** Print on the console: "Claimed by 'Sam's laptop
 passkey' from 192.0.2.10 at 18:02. If this wasn't you, stop the server and
-run `gunmetal owner recover`." The owner sees in one place that the claim was
+run `bytestream owner recover`." The owner sees in one place that the claim was
 theirs. From R2, native clients can claim with a PAKE instead
 (SEC-OPS-010): the setup code is the PAKE password, so watching traffic
 reveals nothing, and the client pins the server's key in the same exchange.
@@ -354,7 +354,7 @@ reveals nothing, and the client pins the server's key in the same exchange.
 - Ask the update-check question, as a neutral choice (SEC-OPS-047).
 - Write the claim to the audit log and the console.
 
-**Recovery.** `gunmetal owner recover`, run on the host, talks to the
+**Recovery.** `bytestream owner recover`, run on the host, talks to the
 server over a local socket open only to the service account (SEC-IAM-092).
 It prints a single-use enrolment link valid for 15 minutes, which binds a
 new owner credential to the existing server and leaves all data intact. It
@@ -366,8 +366,8 @@ SMS reset.
 
 | Product | How the first administrator is established | Verdict |
 |---|---|---|
-| Jenkins | Writes a generated password to `secrets/initialAdminPassword` and prints it in the log; the "Unlock Jenkins" page requires it | Closest to the Gunmetal model |
-| Jupyter Server | Generates a token at start, prints it to the terminal inside a ready-made URL, and requires it by default | Good, but the token sits in a query string, which ends up in browser history and logs; Gunmetal uses the fragment |
+| Jenkins | Writes a generated password to `secrets/initialAdminPassword` and prints it in the log; the "Unlock Jenkins" page requires it | Closest to the Bytestream model |
+| Jupyter Server | Generates a token at start, prints it to the terminal inside a ready-made URL, and requires it by default | Good, but the token sits in a query string, which ends up in browser history and logs; Bytestream uses the fragment |
 | Portainer | No code. If no admin is created within 5 minutes of the first start, the instance stops, to stop someone else taking over a fresh install | Narrows the window but authenticates nobody, and annoys people who are slow |
 | Home Assistant | Whoever reaches onboarding creates the owner account; the docs say the owner's credentials cannot be recovered | First visitor wins |
 | Immich | The first user to register becomes the admin | First visitor wins |
@@ -392,7 +392,7 @@ asks for.
 | Secret | Purpose | Generated | Stored | Rotation | In backup | After restore |
 |---|---|---|---|---|---|---|
 | Root secret (32 bytes) | Source for all derived keys | First start, OS RNG | `secrets/root.key`, 0600, or a systemd credential | By the owner (SEC-OPS-018) or after compromise | Yes, encrypted | Kept; derived keys move to a new epoch |
-| Stream-URL and CSRF keys | Signing short-lived URLs and tokens | HKDF from root, info `gunmetal/v1/<purpose>/<kid>` | Derived on demand; key IDs in `secrets/keys.json` | Automatic every 24 hours; the previous key is kept only for the longest URL lifetime | No | New epoch |
+| Stream-URL and CSRF keys | Signing short-lived URLs and tokens | HKDF from root, info `bytestream/v1/<purpose>/<kid>` | Derived on demand; key IDs in `secrets/keys.json` | Automatic every 24 hours; the previous key is kept only for the longest URL lifetime | No | New epoch |
 | Session tokens | Signed-in sessions | 256-bit random | HMAC-SHA-256 of the token (keyed with a derived key) in the identity store | Expire per the authentication design | No | All invalid |
 | Server identity key (Ed25519, RFC 8032) | The iroh endpoint key (SEC-NET-*) | First start | `secrets/identity.key` | Only after compromise (clients must re-pin) | Yes, encrypted (open decision 5) | Kept, so clients reconnect without re-pairing |
 | TLS private key | HTTPS listener | ACME or the owner's certificate (per `network-and-remote-access.md`) | `secrets/tls/`, 0600 | With certificate renewal | No (re-issued) | Re-issued |
@@ -406,7 +406,7 @@ asks for.
 **Layout:**
 
 ```
-/var/lib/gunmetal/                 0700 gunmetal:gunmetal
+/var/lib/bytestream/                 0700 bytestream:bytestream
   secrets/                         0700  root.key, identity.key, tls/,
                                          keys.json, claimed, recovery.pub,
                                          claim-code
@@ -419,7 +419,7 @@ asks for.
 
 The server checks modes and owners at start, the way OpenSSH's StrictModes
 does, and refuses to run with a message such as "secrets/root.key is
-readable by group 'users': run `chmod 600 …`". `gunmetal doctor --fix-perms`
+readable by group 'users': run `chmod 600 …`". `bytestream doctor --fix-perms`
 applies the fix.
 
 **Secret types.** Use one `Secret<T>` wrapper, for which the `secrecy` and
@@ -441,8 +441,8 @@ and base64 encodings.
 version byte, and record algorithms in `keys.json`, so that an algorithm
 can be replaced without breaking stored data (ASVS 11.2.2).
 
-**Environment and child processes.** Accept `GUNMETAL_<NAME>_FILE` and
-systemd credentials (`LoadCredential=`). When a plain `GUNMETAL_<NAME>`
+**Environment and child processes.** Accept `BYTESTREAM_<NAME>_FILE` and
+systemd credentials (`LoadCredential=`). When a plain `BYTESTREAM_<NAME>`
 secret variable is set, refuse to start with a message that shows the
 `_FILE` form and the Docker Compose `secrets:` stanza. Spawn every child
 with `env_clear()`.
@@ -477,7 +477,7 @@ ADR 1 treats that cache as rebuildable.
  "prev":"9f2c…","hash":"41ab…"}
 ```
 
-The hash is SHA-256 over the domain separator `gunmetal-audit-v1`, the
+The hash is SHA-256 over the domain separator `bytestream-audit-v1`, the
 previous hash, and the canonical record without its `hash` field. Every
 1,000 records, or every hour if sooner, write a `gm_audit_checkpoint` record
 holding the sequence number, the head hash and an Ed25519 signature by the
@@ -501,7 +501,7 @@ untrusted logger, and the auditors are:
   check. That is why client anchoring waits for R2's native apps.
 
 **Event catalogue.** Names come from the OWASP Logging Vocabulary where one
-fits; Gunmetal-specific events use a `gm_` prefix.
+fits; Bytestream-specific events use a `gm_` prefix.
 
 | Event | When | Alert (SEC-OPS-032) |
 |---|---|---|
@@ -546,7 +546,7 @@ that refers to that user ages out.
   to standard output and let journald or the engine store it; otherwise
   write to rotating files in `LogsDirectory`. Emit no ANSI colour codes
   unless writing to a terminal.
-- Log at info by default. `gunmetal log-level debug --for 2h` raises the
+- Log at info by default. `bytestream log-level debug --for 2h` raises the
   level and then reverts on its own, with a 24-hour maximum. Debug output
   still never contains secrets, because the types prevent it, but it may
   contain IDs and paths, so it is time-limited.
@@ -682,7 +682,7 @@ has turned port mapping on (SEC-OPS-040); iroh 1.3.0 enables it by default.
 
 **Format.**
 
-- `gunmetal-<server-id>-<UTC timestamp>.gmb`: a signed manifest (format
+- `bytestream-<server-id>-<UTC timestamp>.gmb`: a signed manifest (format
   version, server ID, creation time, audit checkpoint, SHA-256 of each
   entry) followed by an age v1 payload with two recipients: the server's
   backup key and the owner's recovery key (SEC-PRV-039).
@@ -721,7 +721,7 @@ has turned port mapping on (SEC-OPS-040); iroh 1.3.0 enables it by default.
 2. Enter the setup code (SEC-OPS-008).
 3. Upload the file and enter or scan the recovery key. On the same server
    after corruption, the server's own backup key is enough, from the
-   dashboard or with `gunmetal backup restore`.
+   dashboard or with `bytestream backup restore`.
 4. The server checks the signature, then decrypts and parses in a stream,
    within the limits in SEC-OPS-043.
 5. It shows the result, for example: "Backup of 'Basement server', made
@@ -749,13 +749,13 @@ is zeroised afterwards.
 **The feed.**
 
 - `supply-chain-and-release.md` designs the feed (SEC-SUP-049 to 051):
-  static TUF metadata on gunmetal.tv, which ADR 1 decision 9 puts on
+  static TUF metadata on bytestream.sh, which ADR 1 decision 9 puts on
   Cloudflare. The root, release-targets and advisory roles are signed with
   offline hardware keys (threshold 2 once two keyholders exist). Only
   snapshot and timestamp are signed online. The targets carry releases,
   advisories in OSV form, and end-of-support dates.
 - The server polls once a day with random jitter, using a plain `GET` with
-  the fixed `User-Agent: gunmetal`. It sends no version, cookie or query
+  the fixed `User-Agent: bytestream`. It sends no version, cookie or query
   string, and verifies TLS.
 - It stores the highest versions it has seen, to defeat rollback. When it
   has had no fresh, valid feed for 7 days, it shows "Can't confirm you're up
@@ -775,7 +775,7 @@ is zeroised afterwards.
   3. Check invariants (an owner exists; the marker and identity store
      agree; every security setting is valid).
   4. Commit and write the audit event.
-- `gunmetal migrate --check` prints the plan. `gunmetal migrate` runs it and
+- `bytestream migrate --check` prints the plan. `bytestream migrate` runs it and
   exits, the equivalent of Jellyfin 12.0's `--mode MigrateSystem`. A normal
   start migrates automatically after taking the snapshot, and serves the
   version-free maintenance page meanwhile (SEC-OPS-050).
@@ -787,7 +787,7 @@ is zeroised afterwards.
   a migration switched it off on existing installs too.
 
 **Rollback.** An older binary refuses newer durable formats
-(SEC-OPS-051) and prints `gunmetal snapshot restore <id>`. The snapshot is
+(SEC-OPS-051) and prints `bytestream snapshot restore <id>`. The snapshot is
 the pre-migration files, so the older binary can use them as they are.
 
 **Release-notes block (SEC-OPS-052):**
@@ -801,7 +801,7 @@ Upgrade notes
 
 ### 9. Least privilege on the host
 
-**Account.** Create a system account named `gunmetal`, with no shell and
+**Account.** Create a system account named `bytestream`, with no shell and
 its home in the state directory, through `sysusers.d` or the package
 scripts. The server checks `geteuid()` and its capability sets (`capget`)
 before it opens any listener. Its default port is above 1024. People who
@@ -815,13 +815,13 @@ want port 443 put a reverse proxy in front, or set the
 ```ini
 [Service]
 Type=notify
-ExecStart=/usr/bin/gunmetal serve
-User=gunmetal
-Group=gunmetal
-StateDirectory=gunmetal
+ExecStart=/usr/bin/bytestream serve
+User=bytestream
+Group=bytestream
+StateDirectory=bytestream
 StateDirectoryMode=0700
-CacheDirectory=gunmetal
-LogsDirectory=gunmetal
+CacheDirectory=bytestream
+LogsDirectory=bytestream
 UMask=0077
 NoNewPrivileges=yes
 CapabilityBoundingSet=
@@ -861,7 +861,7 @@ access, inet sockets and no IP allowlist.
 Notes for whoever packages it:
 
 - `ProtectHome=yes` hides `/home`, and desktop users often keep music
-  there. When `gunmetal library add` finds a path it cannot read, it prints
+  there. When `bytestream library add` finds a path it cannot read, it prints
   the exact drop-in to add (`BindReadOnlyPaths=/home/sam/Music`). That keeps
   the strict default without stranding anyone.
 - `PrivateUsers=yes` maps foreign users and groups to `nobody`. Whether
@@ -871,7 +871,7 @@ Notes for whoever packages it:
 - `MemoryDenyWriteExecute=yes` breaks JIT compilers. If plugins run in a
   JIT-based WebAssembly runtime, run them in a separate helper unit or
   process with its own profile, not inside the server.
-- `LoadCredential=root-key:/etc/gunmetal/credentials/root-key` is the
+- `LoadCredential=root-key:/etc/bytestream/credentials/root-key` is the
   alternative to a key file in the state directory. `LoadCredentialEncrypted=`
   with TPM2 is SEC-OPS-073 (Later).
 - R2 GPU access (`/dev/dri`) belongs only to the transcode worker's unit,
@@ -881,7 +881,7 @@ Notes for whoever packages it:
 
 - Ship a static binary on a `scratch` or distroless static base with
   `USER 10001:10001` and one volume, `/data`.
-- The image has no shell, so `gunmetal claim-code` and `gunmetal doctor`
+- The image has no shell, so `bytestream claim-code` and `bytestream doctor`
   are subcommands of the binary itself.
 - Unraid-style `PUID`/`PGID` setups run it with `--user 99:100`; any
   non-zero UID works.
@@ -890,20 +890,20 @@ Reference compose file:
 
 ```yaml
 services:
-  gunmetal:
-    image: <registry>/gunmetal:1
+  bytestream:
+    image: <registry>/bytestream:1
     user: "10001:10001"
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     tmpfs: ["/tmp:size=64m"]
     volumes:
-      - gunmetal-data:/data
+      - bytestream-data:/data
       - /srv/music:/media/music:ro
     ports: ["<port>:<port>"]
     restart: unless-stopped
 volumes:
-  gunmetal-data:
+  bytestream-data:
 ```
 
 **Media access.**
@@ -929,7 +929,7 @@ with the same startup checks. The platform specifics have not been checked
 - The owner is the security lead until there is a second maintainer, and
   should name a backup.
 - Reports arrive through GitHub private vulnerability reporting (already
-  named in `SECURITY.md`), an email alias such as `security@gunmetal.tv`
+  named in `SECURITY.md`), an email alias such as `security@bytestream.sh`
   (open decision 9), and `security.txt`.
 - The report template asks for the affected version, steps, a
   proof-of-concept against a released build, and the impact.
@@ -989,8 +989,8 @@ compromised":
 
 1. Return to the home posture: remove public proxies and turn remote
    access off.
-2. Run `gunmetal audit verify --against <your newest off-host backup>`.
-3. Run `gunmetal keys rotate --sign-out-everyone`.
+2. Run `bytestream audit verify --against <your newest off-host backup>`.
+3. Run `bytestream keys rotate --sign-out-everyone`.
 4. Review devices, admins, plugins and shares.
 5. Update.
 6. If the binary or host may have been touched, reinstall and restore from
@@ -1003,7 +1003,7 @@ CI runs these commands against a test server, so the runbook cannot rot.
 September 2026, and the main obligations apply from 11 December 2027. Free
 and open-source software developed outside commercial activity gets
 special treatment, and "open-source software stewards" have a lighter role.
-Whether Gunmetal is in scope depends on whether the project ever has
+Whether Bytestream is in scope depends on whether the project ever has
 commercial activity, such as paid builds or hosted relays. This is not
 legal advice; see open decision 10.
 
@@ -1045,7 +1045,7 @@ legal advice; see open decision 10.
   in. A mandatory "plugin installed" alert would have shown every owner.
 - **A vendor kill switch.** In 2023 Emby pushed an update that shut down
   compromised servers. It helped that time, but a switch that can stop
-  everyone's server is a target and a liability. Gunmetal informs owners
+  everyone's server is a target and a liability. Bytestream informs owners
   and never acts on their servers (SEC-OPS-068). CWE-912.
 - **Logging frameworks that interpret what they log.** Log4Shell
   (CVE-2021-44228) ran attacker-supplied lookups found in log messages.
@@ -1092,7 +1092,7 @@ legal advice; see open decision 10.
    R1.**
    - Context: `identity-and-access.md` proposes passkeys reached over
      HTTPS on a name, or on `localhost`. The deciding question, shared with
-     `network-and-remote-access.md`, is whether gunmetal.tv runs a naming
+     `network-and-remote-access.md`, is whether bytestream.sh runs a naming
      and certificate service like plex.direct.
    - What operations needs either way:
      - A setup path for headless boxes. The SSH tunnel to `localhost` works
@@ -1161,7 +1161,7 @@ legal advice; see open decision 10.
    - Recommendation: none. Offer credit in advisories and a hall of fame.
    - Trade-off: fewer professional researchers, far less triage load.
 9. **Reporting channels and the embargo list.**
-   - Recommendation: add `security@gunmetal.tv` (an alias forwarding to
+   - Recommendation: add `security@bytestream.sh` (an alias forwarding to
      two people) alongside GitHub reporting, and sign `security.txt`
      (RFC 9116 recommends an OpenPGP signature). Use a private packager list
      before considering the linux-distros list.

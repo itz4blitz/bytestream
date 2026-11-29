@@ -14,7 +14,7 @@ checked), TUF specification 1.0.36, SLSA v1.2, RFC 9700 (BCP 240, January
 
 ## Summary
 
-This document covers everything that lets code or systems Gunmetal did not
+This document covers everything that lets code or systems Bytestream did not
 write reach into the server: WebAssembly plugins (metadata providers,
 scrobblers and later others), outbound webhooks, scoped API keys for
 third-party tools, and the OpenSubsonic and Jellyfin compatibility adapters.
@@ -42,7 +42,7 @@ The key decisions are:
    calls have epoch deadlines and fuel budgets, and the host links only the
    narrow interfaces the plugin's world declares.
 3. **Plugins are principals with scopes, not admins.** A plugin declares
-   exact network hosts, the Gunmetal scopes it needs (the same scope
+   exact network hosts, the Bytestream scopes it needs (the same scope
    vocabulary as API keys), the data it receives and its resources. Absence
    means denied. The person affected sees all of it in plain language
    before anything runs, and an update that asks for more is held until
@@ -61,7 +61,7 @@ The key decisions are:
 6. **Adapters never see the user's real credentials.** The OpenSubsonic
    adapter uses the `apiKeyAuthentication` extension with per-app keys and
    refuses username, password, token and salt by default. The Jellyfin
-   adapter signs devices in with Quick Connect, approved in Gunmetal's own
+   adapter signs devices in with Quick Connect, approved in Bytestream's own
    app, or with a generated per-device app password. Neither stores
    anything reversible except one narrowly scoped legacy option that the
    owner must approve (see Open decisions).
@@ -69,7 +69,7 @@ The key decisions are:
    their listener does not exist until enabled; they run on their own port,
    ignore cookies, accept only their own credential kinds, call the same
    service layer and authorisation checks as the native API, expose only an
-   allowlisted set of endpoints, and use Gunmetal's random IDs rather than
+   allowlisted set of endpoints, and use Bytestream's random IDs rather than
    Jellyfin's path-derived ones. A CI job runs the native security suite
    with adapters on and off and fails on any difference.
 8. **Webhooks are signed, minimal and private by default.** Deliveries
@@ -170,7 +170,7 @@ playlist sources; 076 future capabilities.
 | SEC-EXT-029 | Each plugin must act as its own principal (kind `plugin`) whose host calls are authorised by the same policy layer as the native API against the scopes granted at install, and for per-user calls also against that user's current permissions. | ASVS 8.2.1, 8.2.2, 8.3.1, 8.3.3; API1:2023, API5:2023; CWE-863 | R2 | Integration tests: a plugin calling a host function outside its scopes is refused; a per-user call for a user without access to a library returns nothing from it. |
 | SEC-EXT-030 | Plugins must receive only the data passed for the call they implement: the plugin world must offer no general database, library-wide, file-path or cross-user query; per-user events (plays, ratings) go only to plugins the user turned on for themselves, never for private-listening sessions; file names are passed without directories. | ASVS 8.2.3, 14.2.6, 15.3.1; API3:2023; CWE-200, CWE-359 | R2 | Integration test with two users, one opted in and one private session: the scrobbler receives exactly the opted-in, non-private events (literal expected list); test asserting the world's import list equals a reviewed literal. |
 | SEC-EXT-031 | Plugins must not register HTTP routes or receive inbound requests; linking a third-party account must use a host-owned callback that binds `state` to the user's session, uses PKCE where the provider supports it, checks `iss` where provided, is single-use and expires after 10 minutes. | ASVS 10.1.2, 10.2.1, 10.2.2; RFC 7636; RFC 9700 §4.7; CWE-352 | R2 | Integration tests: callback with no state, a state from another session, a replayed state and an expired state are each refused. |
-| SEC-EXT-032 | Plugins must not deliver code or markup to any client; plugin settings and UI are a typed form schema rendered by Gunmetal's own components, and the web client's Content Security Policy must not include any plugin-controlled source. | ASVS 3.4.3, 3.2.2; CWE-79, CWE-829 | R2 | Unit tests on the schema renderer; integration test asserting the exact CSP header with plugins installed. |
+| SEC-EXT-032 | Plugins must not deliver code or markup to any client; plugin settings and UI are a typed form schema rendered by Bytestream's own components, and the web client's Content Security Policy must not include any plugin-controlled source. | ASVS 3.4.3, 3.2.2; CWE-79, CWE-829 | R2 | Unit tests on the schema renderer; integration test asserting the exact CSP header with plugins installed. |
 | SEC-EXT-033 | Each plugin must have host-enforced quotas: outbound requests per minute (default 60, plus provider-specific limits such as MusicBrainz's one per second), two concurrent calls, a 1 MiB key-value store (16 MiB maximum if declared) and a log-line rate. | ASVS 2.4.1, 15.2.2; API4:2023; CWE-770 | R2 | Integration tests driving a test plugin past each quota and asserting the typed `quota` error. |
 | SEC-EXT-034 | A plugin package must be one WebAssembly component with the manifest embedded in a custom section plus a detached signature; the server must never unpack an archive for a plugin; the package, manifest and IPC message parsers must be fuzzed in CI with no panics. | ASVS 5.2.3, 5.3.3, 1.5.2; SP 800-218 PW.8; CWE-22, CWE-20 | R2 | Unit tests with literal package fixtures; `cargo-fuzz` targets run for a fixed time in CI and nightly. |
 | SEC-EXT-035 | The server must install a plugin only if its signature verifies against the publisher key that a trusted index delegates for that plugin and its length, hash and version match the index's signed targets; any failure must leave the installed version untouched. | ASVS 15.2.4; SP 800-218 PS.2; A08:2025; CWE-347, CWE-494 | R2 | Integration tests with a tampered package, a wrong key, a hash mismatch, an unsigned package and a publisher signing a plugin it is not delegated for. |
@@ -195,10 +195,10 @@ playlist sources; 076 future capabilities.
 | SEC-EXT-054 | Adapters must be translation layers that call the same internal service API and per-object authorisation checks as the native API, with no direct database or filesystem access; every adapter route must pass a cross-user test replaying user A's identifiers with user B's credential. | ASVS 8.2.2, 8.3.1; API1:2023; A01:2025; CWE-639 | R2 | CI check on the crate graph (adapter crates may not depend on storage crates); generated integration tests from the route allowlist, one per route, asserting denial. |
 | SEC-EXT-055 | Each adapter must implement only the endpoints in its reviewed allowlist file and return the protocol's not-found or not-authorised error for everything else; administrative, user-management, configuration, plugin, filesystem-browsing, log, restart, scheduled-task, remote-control, jukebox, chat and share-management endpoints must not exist. | ASVS 4.1.4, 8.2.1, 15.2.3; API5:2023, API9:2023; CWE-749 | R2 | Route-table test comparing registered routes with the allowlist file; integration tests for a literal list of dangerous paths. |
 | SEC-EXT-056 | Adapter credentials must grant at most: browsing the libraries the user may see, streaming and (if the user's policy allows) downloading, playback reporting and scrobbling, and the user's own playlists, ratings and favourites; role and policy fields the protocol reports must show exactly that; history writes honour private listening; "now playing" lists show only the caller's own sessions. | ASVS 8.2.1, 8.2.3; API3:2023, API5:2023; CWE-269, CWE-359 | R2 | Integration tests: Subsonic `getUser` and Jellyfin `/Users/Me` policy fields match literals; `getNowPlaying` with two active users returns only the caller's. |
-| SEC-EXT-057 | Adapters must never accept, request or store the user's Gunmetal sign-in secrets (passkey, OIDC session, device key or account password); they authenticate only with adapter credentials created in Gunmetal's own clients. | ASVS 6.3.4; NIST SP 800-63B-4 §3.1.1.2; CWE-522, CWE-257 | R2 | Integration tests: an account password (where password accounts exist) sent as Subsonic `p`, as Jellyfin `Pw`, or as an `apiKey` is refused. |
+| SEC-EXT-057 | Adapters must never accept, request or store the user's Bytestream sign-in secrets (passkey, OIDC session, device key or account password); they authenticate only with adapter credentials created in Bytestream's own clients. | ASVS 6.3.4; NIST SP 800-63B-4 §3.1.1.2; CWE-522, CWE-257 | R2 | Integration tests: an account password (where password accounts exist) sent as Subsonic `p`, as Jellyfin `Pw`, or as an `apiKey` is refused. |
 | SEC-EXT-058 | Adapter credentials, including Jellyfin device tokens, must hold at least 128 bits from a CSPRNG, use a case-insensitive alphabet suitable for typing on a remote, be shown once, and be stored as HMAC-SHA-256 (the only exception is SEC-EXT-069). | ASVS 11.5.1, 11.4.1; CWE-330, CWE-256 | R2 | Unit tests on generation and encoding; integration test inspecting the database. |
-| SEC-EXT-059 | Every identifier an adapter exposes (items, users, server, playlists, devices) must come from Gunmetal's random IDs or a random per-install value, never from paths, names, content hashes or counters. | ASVS 11.5.1; API1:2023; CWE-340, CWE-639 | R2 | Property test: the same library scanned on two installs yields disjoint adapter IDs; unit test that the mapping function has no path input. |
-| SEC-EXT-060 | Adapter responses must not reveal server filesystem paths, internal hostnames, the Gunmetal version or other users' names; fields the protocols require (Subsonic `path`, Jellyfin `Path` and media-source paths) must carry synthetic values. | ASVS 13.4.6, 15.3.1, 14.2.6; CWE-200, CWE-497 | R2 | Integration test that drives every allowlisted route and scans responses for the library root, the host name and the Gunmetal version string. |
+| SEC-EXT-059 | Every identifier an adapter exposes (items, users, server, playlists, devices) must come from Bytestream's random IDs or a random per-install value, never from paths, names, content hashes or counters. | ASVS 11.5.1; API1:2023; CWE-340, CWE-639 | R2 | Property test: the same library scanned on two installs yields disjoint adapter IDs; unit test that the mapping function has no path input. |
+| SEC-EXT-060 | Adapter responses must not reveal server filesystem paths, internal hostnames, the Bytestream version or other users' names; fields the protocols require (Subsonic `path`, Jellyfin `Path` and media-source paths) must carry synthetic values. | ASVS 13.4.6, 15.3.1, 14.2.6; CWE-200, CWE-497 | R2 | Integration test that drives every allowlisted route and scans responses for the library root, the host name and the Bytestream version string. |
 | SEC-EXT-061 | Unauthenticated adapter endpoints (OpenSubsonic `getOpenSubsonicExtensions`; Jellyfin `/System/Info/Public`, `/QuickConnect/Enabled`, branding) must return only the fields clients need and the emulated protocol version, and Jellyfin's public user list must be empty. | ASVS 13.4.6, 6.3.8; CWE-200, CWE-204 | R2 | Integration tests comparing each response with a literal minimal fixture. |
 | SEC-EXT-062 | Adapter numeric and list parameters must be validated against documented ranges before use (for example cover size 1 to 2048, counts up to 500, offsets of zero or more, bit rates from an allowlist), and transcodes requested through adapters must count against the same per-user stream and transcode limits as native clients. | ASVS 2.2.1, 2.4.1, 15.2.2; API4:2023; CWE-1284, CWE-400; Navidrome GHSA-f22h-6qxh-rqq2 | R2 | Property tests generating out-of-range and negative values for every numeric parameter (typed error, no allocation); integration test that adapter and native streams share the limit. |
 | SEC-EXT-063 | Credentials that adapter clients send in query strings must be removed from the request line before any logging or tracing layer sees it, and replaced in logs by the credential ID. | ASVS 16.2.5, 14.2.1; CWE-598, CWE-532 | R2 | Integration test with a canary key in `apiKey`, `ApiKey` and `p` across every allowlisted route, scanning access logs and traces. |
@@ -209,10 +209,10 @@ playlist sources; 076 future capabilities.
 | SEC-EXT-068 | The OpenSubsonic adapter must support the `formPost` extension so that clients able to use it keep keys out of URLs. | OpenSubsonic formPost v1; ASVS 14.2.1; CWE-598 | R2 | Integration test: a request with the key in a form body succeeds and nothing of the key appears in the request line. |
 | SEC-EXT-069 | Legacy sign-in for older Subsonic apps must be per credential and off by default: once the user marks one app key as legacy, that key alone may be sent as `p` (plain or `enc:`) and is verified against its stored MAC; token-and-salt (`t`, `s`, MD5) must stay refused unless the owner approves the written exception, and then only for keys separately flagged for it, whose secret is stored under SEC-EXT-050. A legacy-marked key may be used only on local-direct path classes (SEC-NET-024) and is refused on internet-posture paths; it lives at most 90 days by default; and its first use from a new address class raises an alert. | ASVS 11.4.1 (exception required for MD5), 6.3.4, 14.2.1; CWE-328, CWE-257, CWE-598 | R2 | Integration tests: legacy off gives error 42; legacy on accepts `p` only; `t` and `s` refused unless the exception flag is compiled in and set; database inspection for each mode; matrix test of the legacy flag across path classes, lifetime and alert |
 | SEC-EXT-070 | The Jellyfin adapter must accept tokens only in the `Authorization: MediaBrowser … Token="…"` header, and in the `ApiKey` query parameter only on GET routes that return media bytes, images, subtitles or HLS playlists and segments; it must ignore `api_key`, `X-Emby-Token`, `X-MediaBrowser-Token`, `X-Emby-Authorization` and the `/emby/` and `/mediabrowser/` prefixes, matching Jellyfin 12, which turns legacy authorisation off by default and removed those prefixes. A key used through the `ApiKey` query parameter is subject to the same location narrowing, 90-day default lifetime and new-address-class alert as a legacy key (SEC-EXT-069). | ASVS 14.2.1, 4.1.4; RFC 9700 §4.3.2; CWE-598 | R2 | Route-table test that `ApiKey` is refused on every non-media route; integration tests for each legacy form; fuzz target for the `MediaBrowser` header parser; matrix test of `ApiKey` use across path classes |
-| SEC-EXT-071 | Jellyfin sign-in must offer Quick Connect as the default path, approved only in Gunmetal's own clients after the user types the code shown on the device and sees its client name, device name and whether it is on the local network; codes must be single-use, expire within 10 minutes, be bound to the initiating request and be rate-limited; `AuthenticateByName` must accept only a Gunmetal-generated app password for that user. | ASVS 6.5.5, 6.6.2, 6.6.3; RFC 8628 §5.1, §5.4; MASVS-AUTH-3; CWE-287, CWE-307 | R2 | Integration tests for expiry, reuse, guessing (throttled), approval binding to the initiating secret; component test of the approval screen with literal text. |
+| SEC-EXT-071 | Jellyfin sign-in must offer Quick Connect as the default path, approved only in Bytestream's own clients after the user types the code shown on the device and sees its client name, device name and whether it is on the local network; codes must be single-use, expire within 10 minutes, be bound to the initiating request and be rate-limited; `AuthenticateByName` must accept only a Bytestream-generated app password for that user. | ASVS 6.5.5, 6.6.2, 6.6.3; RFC 8628 §5.1, §5.4; MASVS-AUTH-3; CWE-287, CWE-307 | R2 | Integration tests for expiry, reuse, guessing (throttled), approval binding to the initiating secret; component test of the approval screen with literal text. |
 | SEC-EXT-072 | Quick Connect requests started from a non-local address must be refused unless the admin has allowed remote device sign-in, and approving one must show a distinct warning. | RFC 8628 §5.4; A07:2025; CWE-451 | R2 | Integration tests from a LAN and a public source address, with the setting off and on. |
 | SEC-EXT-073 | Jellyfin device tokens must be bound to the user and the client's `DeviceId`, appear in that user's device list, be revoked when the device is removed, and be replaced when the same `DeviceId` signs in again. | ASVS 7.2.4, 7.4.1, 7.5.2; CWE-613 | R2 | Integration tests: re-sign-in invalidates the old token; removing the device invalidates its token. |
-| SEC-EXT-074 | Where the Jellyfin adapter returns stream URLs (`PlaybackInfo` transcoding and direct-stream URLs), it must embed Gunmetal's short-lived, object-scoped signed URLs rather than the device token. | ASVS 14.2.1; RFC 6750 §5.3; CWE-598 | R2 | Integration test asserting no device token appears anywhere in a `PlaybackInfo` response and that the URL expires. |
+| SEC-EXT-074 | Where the Jellyfin adapter returns stream URLs (`PlaybackInfo` transcoding and direct-stream URLs), it must embed Bytestream's short-lived, object-scoped signed URLs rather than the device token. | ASVS 14.2.1; RFC 6750 §5.3; CWE-598 | R2 | Integration test asserting no device token appears anywhere in a `PlaybackInfo` response and that the URL expires. |
 | SEC-EXT-075 | Remote M3U playlists, XMLTV guides and any provider login must be source integrations: each source URL is an admin grant in the egress client, entries inside a source are fetched only if their host is inside that source's grant or separately approved, and provider credentials are integration secrets. | ASVS 1.3.6, 13.2.4; API7:2023, API10:2023; CWE-918, CWE-441 | R3 | Integration tests with a playlist whose entries point at 127.0.0.1, a private address and an ungranted host; database inspection of provider credentials. |
 | SEC-EXT-076 | Any new plugin capability (home rows, search providers, inbound webhooks, DLNA or others) must arrive as a new versioned interface with its own permission name and consent text through an architecture record, and no existing grant may imply it. | A06:2025; SP 800-218 PW.1; CWE-276 | Later | Manual review of the record; integration test that a plugin installed under an older grant cannot import the new interface. |
 
@@ -230,7 +230,7 @@ flowchart LR
         index[(Plugin index, TUF)]
         recv[Webhook receivers]
     end
-    subgraph server [Gunmetal server process]
+    subgraph server [Bytestream server process]
         native[Native API]
         policy[Policy layer]
         services[Service layer]
@@ -257,8 +257,8 @@ has a shortcut to storage.
 
 ### The egress client
 
-Put it in its own crate (for example `gunmetal-egress`) with the address
-classifier in `gunmetal-core`, because classification is pure logic and gets
+Put it in its own crate (for example `bytestream-egress`) with the address
+classifier in `bytestream-core`, because classification is pure logic and gets
 the core's unit, property and mutation testing for free.
 
 - **Interface.** `Egress::send(grant: &Grant, request) -> Result<Response,
@@ -289,7 +289,7 @@ the core's unit, property and mutation testing for free.
   Loopback, link-local and metadata addresses can never be granted.
 - **Limits.** Defaults: connect 5 s, total 30 s, response 8 MiB (artwork may
   ask for more under its own limit), at most 3 redirects when opted in.
-- **Headers.** `User-Agent: Gunmetal/<major>`; a plugin may append its own
+- **Headers.** `User-Agent: Bytestream/<major>`; a plugin may append its own
   token when an API's terms require contact details (MusicBrainz asks for a
   meaningful one), and the consent screen shows it. No `Referer`, no cookie
   jar shared across grants.
@@ -346,7 +346,7 @@ with the child's restrictions on every request.
 
 ### Plugin host
 
-**Process model.** The server spawns `gunmetal-plugin-host` once per enabled
+**Process model.** The server spawns `bytestream-plugin-host` once per enabled
 plugin, lazily on first call, and lets it exit after a period of idleness.
 The process applies the transcode worker's sandbox profile before loading
 anything (on Linux: a fresh mount namespace with only its own binary, no
@@ -383,7 +383,7 @@ libraries; revisit once the hooks (`WasiHttpHooks::send_request`) are
 proven.
 
 ```wit
-package gunmetal:plugin@1.0.0;
+package bytestream:plugin@1.0.0;
 // Sketch only: supporting types (kv-error, level, album-evidence and so on) are elided.
 
 interface egress {
@@ -412,7 +412,7 @@ world scrobbler {
 and file base names, never directories. `play-event` is built per user and
 only for users who turned the plugin on.
 
-**Manifest example**, embedded in the component's `gunmetal-manifest`
+**Manifest example**, embedded in the component's `bytestream-manifest`
 custom section:
 
 ```toml
@@ -427,7 +427,7 @@ mode = "per-user"            # each person turns it on for themselves
 host = "api.listenbrainz.org"
 why = "Send the tracks you play to your ListenBrainz account"
 
-[permissions.gunmetal]
+[permissions.bytestream]
 scopes = ["events:self"]
 
 [[permissions.secrets]]
@@ -443,7 +443,7 @@ memory_mib = 32
 plugin supplies beyond the short `why` strings (which are length-limited and
 rendered as text):
 
-> **ListenBrainz**, published by Gunmetal (signature verified)
+> **ListenBrainz**, published by Bytestream (signature verified)
 >
 > If you turn this on, it will:
 > - send the title, artist, album and time of each track **you** play to
@@ -470,7 +470,7 @@ read.
 
 - **Package**: one `.wasm` component plus a detached signature file. Nothing
   to unpack, so no path traversal and no archive bombs.
-- **Index**: a static TUF repository on gunmetal.tv. Root metadata is signed
+- **Index**: a static TUF repository on bytestream.sh. Root metadata is signed
   by a threshold of offline keys (recommendation: 2 of 3 maintainers on
   hardware tokens); `targets` delegates each plugin ID to its publisher's
   key; `snapshot` and `timestamp` are signed online with short expiry (for
@@ -557,7 +557,7 @@ user's "Connect an app" page offers:
   marked legacy (SEC-EXT-069) and the page explains in one sentence that
   anyone who can see this app's traffic could reuse the key, and that the
   key can only play music. In legacy mode the username field takes their
-  Gunmetal username; with an API key no username is sent.
+  Bytestream username; with an API key no username is sent.
 - *Jellyfin-compatible app or TV*: "On your TV, choose Quick Connect, then
   type the code here." The approval screen shows the code being approved,
   the app and device names, and "on your home network" or a red "not on
@@ -629,7 +629,7 @@ is why they are absent rather than guarded.
 
 **Jellyfin identifiers.** Jellyfin computes item IDs as an MD5 of the item
 type's name and its path, which anyone who knows a file's location can
-predict. The adapter instead formats Gunmetal's random 128-bit IDs as the
+predict. The adapter instead formats Bytestream's random 128-bit IDs as the
 32-hex GUIDs Jellyfin clients expect, and generates a random server ID and
 random user IDs per install. Jellyfin access tokens are 32 hex characters
 in Jellyfin itself (unverified); if any client validates token shape, issue
@@ -637,13 +637,13 @@ in Jellyfin itself (unverified); if any client validates token shape, issue
 
 **Version reporting.** `/System/Info/Public` reports the Jellyfin API
 version the adapter emulates (clients gate features on it) and a random
-server ID, never the Gunmetal version or host name.
+server ID, never the Bytestream version or host name.
 
 **Streaming URLs.** Many Jellyfin and Subsonic clients build media URLs
 themselves with the token in the query string and hand them to players and
 cast devices, so the long-lived credential will appear in some URLs no
 matter what. The mitigations are layered: the credential can only read and
-play; it is redacted from Gunmetal's own logs; it is per app and revocable
+play; it is redacted from Bytestream's own logs; it is per app and revocable
 with last-used shown; it expires when idle; and wherever the server rather
 than the client builds the URL (Jellyfin `PlaybackInfo`), it substitutes a
 short-lived signed URL.
@@ -728,7 +728,7 @@ short-lived signed URL.
   (GHSA-f22h-6qxh-rqq2).
 - **Plugins that change the web client.** Several popular Jellyfin plugins
   work by injecting script into the web UI (unverified in detail). In
-  Gunmetal that would hand every plugin the user's session. Plugins
+  Bytestream that would hand every plugin the user's session. Plugins
   describe forms; clients render them.
 - **Silent updates with new powers.** The Cyberhaven Chrome extension
   compromise of December 2024 pushed a malicious version through a
@@ -781,7 +781,7 @@ short-lived signed URL.
    keys readable by anyone on the Wi-Fi.
 5. **Who runs the plugin index and holds its keys, and are third-party
    indexes allowed?** *Recommendation:* the project runs a static TUF
-   repository on gunmetal.tv with 2-of-3 offline root keys on hardware
+   repository on bytestream.sh with 2-of-3 offline root keys on hardware
    tokens; admins may add third-party indexes after confirming a
    fingerprint. *Trade-off:* a curated index is a soft central dependency
    and needs reviewers; refusing third-party indexes would be safer but
@@ -819,7 +819,7 @@ short-lived signed URL.
 
 ## Sources
 
-Gunmetal records and research read first:
+Bytestream records and research read first:
 
 - README.md, CONTRIBUTING.md, AGENTS.md, SECURITY.md
 - docs/adr/0001-architecture.md, docs/adr/0002-music-is-first-class.md

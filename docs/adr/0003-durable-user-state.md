@@ -47,9 +47,9 @@ This record takes these inputs as settled:
   records no source context; "Continue listening" uses the context IDs the
   queue already stores (D-05; MUS-050, LAT-009).
 - **The crate layout** (D-02): the durable stores live in
-  `gunmetal-durable`; every data-directory file goes through the
+  `bytestream-durable`; every data-directory file goes through the
   data-root handle and every SQLite file through the one connection opener
-  in `gunmetal-fs` (WP-126); protocol and record bodies are encoded with
+  in `bytestream-fs` (WP-126); protocol and record bodies are encoded with
   `serde` and `postcard` in the core.
 - **R1 servers are Linux only**, and untrusted files are parsed in a
   jailed worker (D-09). This record relies on Linux rename and `fsync`
@@ -212,7 +212,7 @@ in the rebuildable cache".
   data and is not a rewrite.
 - **Damage elsewhere** is never repaired in place. Replay skips the damaged
   range and resynchronises at the next good record, and the startup page
-  and `gunmetal doctor` report the stream, the byte range and the sequence
+  and `bytestream doctor` report the stream, the byte range and the sequence
   numbers lost, so the owner can fill the gap from a backup (ADM-078).
 
 **The envelope.** WP-034 fixes the types; the payload is the envelope
@@ -495,7 +495,7 @@ expire (SEC-PRV-041), and the deletion screen says so with the date
 
 The cache is rebuilt when its schema digest differs from the binary's
 (after an upgrade, or when an older binary meets a newer cache), when the
-owner asks (API-LIB-06, `gunmetal rebuild`), and after a restore. In order
+owner asks (API-LIB-06, `bytestream rebuild`), and after a restore. In order
 (WP-095):
 
 1. The rebuild never touches the identity store, the user log, the

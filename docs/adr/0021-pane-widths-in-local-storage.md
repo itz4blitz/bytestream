@@ -19,7 +19,7 @@ at sign-out (SEC-CLI-009).
 ## Decisions
 
 1. **The sidebar and queue widths are stored in `localStorage`** under the
-   single key `gunmetal.layout.v1`, as `{"sidebar":<px>,"queue":<px>}`.
+   single key `bytestream.layout.v1`, as `{"sidebar":<px>,"queue":<px>}`.
    Two pixel counts are layout, not Activity, Identity or Secret data, so
    SEC-PRV-019's personal-device condition does not apply to them.
 2. **Nothing else goes under that key, and no other key is added by this

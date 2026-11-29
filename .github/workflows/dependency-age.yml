@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   age:
-    runs-on: [self-hosted, gunmetal-mutants]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
@@ -81,7 +81,7 @@ jobs:
           if [ -s target/dependency-age/requests ]; then
             curl --fail --silent --show-error --proto '=https' --tlsv1.2 \
               --retry 3 --rate 1/s \
-              --user-agent 'gunmetal-ci (https://github.com/PremierStudio/gunmetal)' \
+              --user-agent 'bytestream-ci (https://github.com/itz4blitz/bytestream)' \
               --create-dirs --output-dir target/dependency-age/records \
               --config target/dependency-age/requests
           fi

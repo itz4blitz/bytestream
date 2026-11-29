@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { acceptsScriptUrl, installGunmetalLoader, scriptUrl } from './policy.ts';
+import { acceptsScriptUrl, installBytestreamLoader, scriptUrl } from './policy.ts';
 
-const origin = 'https://gunmetal.example';
+const origin = 'https://bytestream.example';
 
 function decision(url: string): boolean {
   return acceptsScriptUrl(url, origin);
@@ -21,12 +21,12 @@ test('only same-origin URLs under the asset prefix pass', () => {
     `${origin}/assets`,
     `${origin}/Assets/index.js`,
     'https://evil.example/assets/index.js',
-    'http://gunmetal.example/assets/index.js',
-    'https://gunmetal.example:4443/assets/index.js',
+    'http://bytestream.example/assets/index.js',
+    'https://bytestream.example:4443/assets/index.js',
     '//evil.example/assets/index.js',
     ['java', 'script:alert(1)'].join(''),
     'data:text/javascript,alert(1)',
-    'blob:https://gunmetal.example/assets/index.js',
+    'blob:https://bytestream.example/assets/index.js',
     '',
     'not a url \x00',
   ];
@@ -61,11 +61,11 @@ test('every random path under the prefix on this origin is accepted and every ot
 });
 
 // Verifies: SEC-API-045
-test('the one Trusted Types policy is gunmetal-loader and is skipped when the engine has none', () => {
+test('the one Trusted Types policy is bytestream-loader and is skipped when the engine has none', () => {
   const created: { name: string; url: string | null }[] = [];
-  installGunmetalLoader(undefined, () => 'x');
+  installBytestreamLoader(undefined, () => 'x');
   expect(created).toStrictEqual([]);
-  installGunmetalLoader(
+  installBytestreamLoader(
     {
       createPolicy: (name, rules) => {
         created.push({ name, url: rules.createScriptURL(`${origin}/assets/index.js`) });
@@ -73,5 +73,5 @@ test('the one Trusted Types policy is gunmetal-loader and is skipped when the en
     },
     (url) => scriptUrl(url, origin),
   );
-  expect(created).toStrictEqual([{ name: 'gunmetal-loader', url: `${origin}/assets/index.js` }]);
+  expect(created).toStrictEqual([{ name: 'bytestream-loader', url: `${origin}/assets/index.js` }]);
 });

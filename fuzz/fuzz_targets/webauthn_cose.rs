@@ -3,5 +3,5 @@
 #![no_main]
 
 libfuzzer_sys::fuzz_target!(|data: &[u8]| {
-    let _ = gunmetal_fuzz::webauthn_cose::run(data);
+    let _ = bytestream_fuzz::webauthn_cose::run(data);
 });

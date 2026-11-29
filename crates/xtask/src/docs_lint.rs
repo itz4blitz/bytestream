@@ -1360,7 +1360,7 @@ Last reviewed: 2026-10-02 (v0.1.0, the R1 baseline).
     pub const ACCOUNTS: &str = "\
 # Accounts
 
-| ID | Feature | What the user gets | Rivals today | Demand | Release | How Gunmetal does it better | Server needs | UI surfaces | Security |
+| ID | Feature | What the user gets | Rivals today | Demand | Release | How Bytestream does it better | Server needs | UI surfaces | Security |
 |---|---|---|---|---|---|---|---|---|---|
 | ACC-001 | Passkeys | Sign in | Rare | High | R1 | Better | WebAuthn | Sign-in | SEC-IAM-025 |
 | ACC-052 | Password sign-in as a fallback | Passwords | All | High | No | Never | None | None | SEC-TM-013 |

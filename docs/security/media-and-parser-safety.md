@@ -2,12 +2,12 @@
 
 Date: 2026-10-02
 Status: proposed. Nothing here is implemented yet, except where a section
-says the existing `gunmetal-core` code already does it.
-Scope: every byte Gunmetal reads that someone else wrote. That covers media
+says the existing `bytestream-core` code already does it.
+Scope: every byte Bytestream reads that someone else wrote. That covers media
 files, embedded tags and pictures, sidecar files (artwork, lyrics, playlists,
 CUE sheets, subtitles, NFO), uploads, provider downloads, live streams, and
-the output of the transcoder. The requirements bind `gunmetal-core` (today
-`crates/gunmetal-core/src/ebml.rs`), the server, the transcode sandbox and
+the output of the transcoder. The requirements bind `bytestream-core` (today
+`crates/bytestream-core/src/ebml.rs`), the server, the transcode sandbox and
 the players inside the clients.
 
 Standards and incidents were checked against primary sources on 2026-10-02
@@ -33,10 +33,10 @@ The design rests on seven decisions:
 
 1. **The Rule of 2 holds by construction.** Chromium's rule says code may
    combine at most two of untrusted input, an unsafe implementation language
-   and high privilege. Gunmetal links no C or C++ media, image, font or
+   and high privilege. Bytestream links no C or C++ media, image, font or
    subtitle library into the server or the scan worker. FFmpeg runs only as
    an external program inside a sandbox, and a CI check enforces both rules.
-2. **A strict parsing contract for `gunmetal-core`.** Every parser returns
+2. **A strict parsing contract for `bytestream-core`.** Every parser returns
    a typed error for malformed input and never panics, aborts or overflows
    the stack. Allocation is bounded by the bytes actually present, never by
    the size a file declares. Nesting depth, element counts and string
@@ -80,7 +80,7 @@ The design rests on seven decisions:
    `afl.rs` builds on stable for local runs. The project applies to
    OSS-Fuzz once it qualifies.
 
-Most of this is invisible to the people using Gunmetal. It surfaces in
+Most of this is invisible to the people using Bytestream. It surfaces in
 only three places, all for admins:
 
 - a list of problem files, each with a plain-language reason and a retry
@@ -103,7 +103,7 @@ This document has 82 live requirements: 55 R1, 2 R1.1, 0 R1.2, 0 R1.3, 22 R2, 2 
 | T-MED-02 | A parser crashes, aborts, overflows the stack or hangs on malformed input, and does it again on every scan | Corrupt or truncated files (common), or a deliberate file | Server outage, a scan that never finishes, a crash loop after every restart | High | SEC-MED-001 to 008, 017, 018, 019, 021, 027 to 032, 079 |
 | T-MED-03 | Allocation driven by a size or count declared in the file, such as a Vorbis comment count, MP4 sample count, ID3 tag size or EBML size | Malicious file | The process aborts on allocation failure or the kernel's OOM killer ends it | High | SEC-MED-003, 006, 010, 021 |
 | T-MED-04 | Decompression and expansion bombs. Sources: zlib-compressed tag frames, PNG pixel floods, Matroska content compression, compressed MP4 headers, subtitle archives, and short files that decode to hours of audio | Malicious file or provider download | Memory, disk or CPU exhaustion | Medium | SEC-MED-007, 009, 021, 045, 055, 067 |
-| T-MED-05 | A symlink or path escapes a library folder, so system files or Gunmetal's own files are served as tracks (Navidrome GHSA-r5qr-m328-qcf4, September 2026) | Anyone who can write into a library folder: a household member on an SMB share, a download client, an rsync or FTP user | Disclosure of the database, keys, configuration or other users' libraries | High | SEC-MED-012, 020, 033, 034, 036, 037, 038, 042, 043, 080 |
+| T-MED-05 | A symlink or path escapes a library folder, so system files or Bytestream's own files are served as tracks (Navidrome GHSA-r5qr-m328-qcf4, September 2026) | Anyone who can write into a library folder: a household member on an SMB share, a download client, an rsync or FTP user | Disclosure of the database, keys, configuration or other users' libraries | High | SEC-MED-012, 020, 033, 034, 036, 037, 038, 042, 043, 080 |
 | T-MED-06 | A name taken from media or a request is used as a path. Examples: Matroska attachment names (CVE-2026-49246), the subtitle upload format field (CVE-2026-35031), playlist cover paths (GHSA-vwq6-xrw5-phpg) | A malicious file, or a user with upload or playlist rights | Arbitrary file write or read, chained to code execution | Medium | SEC-MED-039, 050, 051, 053, 054, 055, 061 |
 | T-MED-07 | FFmpeg argument injection from file names, metadata or request parameters (CVE-2023-49096, its bypass CVE-2025-31499, CVE-2026-35033, CVE-2026-48793) | An unauthenticated or low-privilege requester, or anyone who can name a file in a library | File read through filters, file write, code execution | Medium from R2 | SEC-MED-063, 064, 065 |
 | T-MED-08 | A compromised FFmpeg process reads files, opens the network, starts programs, persists, or attacks the server through its output | An attacker who has exploited an FFmpeg bug (T-MED-01) | Escape from the transcode path to the host | Medium from R2 | SEC-MED-023, 024, 066 to 070, 072, 073 |
@@ -131,9 +131,9 @@ operations from inside a sandbox and reports each result.
 
 | ID | Requirement | Standards | Release | Verified by |
 |---|---|---|---|---|
-| SEC-MED-001 | Every public parsing function in `gunmetal-core` must return `Ok` or a typed error for every possible input, and must not panic, abort or exhaust the stack. | OWASP Top 10:2025 A10; ASVS 5.0 16.5.3; CWE-248, CWE-617, CWE-674 | R1 | A property test per entry point over arbitrary bytes, run on a thread with a 256 KiB stack; corpus replay in `cargo test`; coverage-guided fuzzing (any crash fails CI). |
-| SEC-MED-002 | Non-test code in `gunmetal-core` must compile with the Clippy lints `unwrap_used`, `expect_used`, `panic`, `unreachable`, `todo`, `unimplemented`, `indexing_slicing` and `arithmetic_side_effects` denied. The only allowed exception is an `#[expect(lint, reason = "...")]` that states the invariant, and a test must cover that invariant. | ASVS 5.0 1.4.1, 1.4.2; CWE-129, CWE-190; NIST SP 800-218 (SSDF 1.1) PW.5 | R1 | The gate's Clippy step (CI); review of every `#[expect]` in the pull request. |
-| SEC-MED-003 | `gunmetal-core` must not size any allocation from a declared length or count except through one helper. The helper caps capacity at the smallest of: the declared value, the remaining input bytes divided by the minimum encoded size of one item, and the ceiling in the limits table. `Vec::with_capacity`, `Vec::reserve`, `String::with_capacity`, `Vec::resize` and `vec![x; n]` must be banned in the core, outside that helper, through Clippy `disallowed-methods` and `disallowed-macros`. | ASVS 5.0 5.2.1, 15.2.2; API4:2023; CWE-789, CWE-770, CWE-130, CWE-1284 | R1 | Clippy configuration (CI). Unit tests per format declare `u32::MAX` or `u64::MAX` counts inside inputs under 64 bytes, and assert both the exact error and a peak allocation under 1 MiB, measured by a counting allocator in tests. Fuzzing with an RSS limit. |
+| SEC-MED-001 | Every public parsing function in `bytestream-core` must return `Ok` or a typed error for every possible input, and must not panic, abort or exhaust the stack. | OWASP Top 10:2025 A10; ASVS 5.0 16.5.3; CWE-248, CWE-617, CWE-674 | R1 | A property test per entry point over arbitrary bytes, run on a thread with a 256 KiB stack; corpus replay in `cargo test`; coverage-guided fuzzing (any crash fails CI). |
+| SEC-MED-002 | Non-test code in `bytestream-core` must compile with the Clippy lints `unwrap_used`, `expect_used`, `panic`, `unreachable`, `todo`, `unimplemented`, `indexing_slicing` and `arithmetic_side_effects` denied. The only allowed exception is an `#[expect(lint, reason = "...")]` that states the invariant, and a test must cover that invariant. | ASVS 5.0 1.4.1, 1.4.2; CWE-129, CWE-190; NIST SP 800-218 (SSDF 1.1) PW.5 | R1 | The gate's Clippy step (CI); review of every `#[expect]` in the pull request. |
+| SEC-MED-003 | `bytestream-core` must not size any allocation from a declared length or count except through one helper. The helper caps capacity at the smallest of: the declared value, the remaining input bytes divided by the minimum encoded size of one item, and the ceiling in the limits table. `Vec::with_capacity`, `Vec::reserve`, `String::with_capacity`, `Vec::resize` and `vec![x; n]` must be banned in the core, outside that helper, through Clippy `disallowed-methods` and `disallowed-macros`. | ASVS 5.0 5.2.1, 15.2.2; API4:2023; CWE-789, CWE-770, CWE-130, CWE-1284 | R1 | Clippy configuration (CI). Unit tests per format declare `u32::MAX` or `u64::MAX` counts inside inputs under 64 bytes, and assert both the exact error and a peak allocation under 1 MiB, measured by a counting allocator in tests. Fuzzing with an RSS limit. |
 | SEC-MED-004 | Every offset, length and count derived from input must be combined with checked arithmetic and converted with fallible conversions (no `as` casts from `u64` to `usize`), and the core's tests must pass on a 32-bit target. | ASVS 5.0 1.4.2; CWE-190, CWE-681, CWE-197 | R1 | A CI job runs the core tests on `i686-unknown-linux-gnu` or `wasm32-wasip1`; property tests with sizes near `u64::MAX` and `usize::MAX`. |
 | SEC-MED-005 | The core must count nesting depth for every nested structure and return a typed error past the maximum in the limits table: 32 for EBML master elements (including the recursive SimpleTag and ChapterAtom) and ISOBMFF boxes, 4 for ID3v2 CHAP and CTOC sub-frames, 64 for XML. It must use iteration or an explicit depth counter, never unbounded recursion. | ASVS 5.0 15.2.2; CWE-674 | R1 | Unit tests at the maximum depth (`Ok`) and at the maximum plus one (the exact error, with depth and offset); a property test that generates trees deeper than the limit on a small-stack thread. |
 | SEC-MED-006 | The core must enforce the element-count, string-length, embedded-object-size and total-output limits in the limits table, and must report each breach as a typed error or as an explicit truncation flag on the result. | ASVS 5.0 2.2.1, 5.2.1; API4:2023; CWE-770, CWE-400 | R1 | Boundary unit tests at each limit and one past it. Mutation testing must kill every off-by-one mutant. |
@@ -156,13 +156,13 @@ operations from inside a sandbox and reports each result.
 | SEC-MED-023 | The server must treat messages from workers and sandboxes as untrusted. It must cap the frame size at 32 MiB, decode with the core's limits, and revalidate every string, number and enum before storing it. | ASVS 5.0 1.5.2; CWE-502, CWE-20 | R1 | A fuzz harness for the IPC decoder; property tests. |
 | SEC-MED-024 | At startup and on demand, the server must self-test each sandbox profile, show the resulting isolation tier in plain language on the admin health page and in `doctor`, and apply this table. Memory-safe core parsing (scanning, artwork re-encoding, loudness) requires process separation, rlimits and `no_new_privs`, adds seccomp, Landlock and namespaces where available, and shows a "reduced isolation" notice when any of those is missing. Native decoders and FFmpeg require the full jail and are otherwise off. No setting may run jailed work unconfined, and ARMv7 is claimed as supported only once its seccomp answer (open decision 8) is recorded. | ASVS 5.0 16.5.3; OWASP Top 10:2025 A02; CWE-1188, CWE-693 | R1 | Probe-injection integration tests per table row asserting that the feature stays on or goes off and the exact health-page text; CI matrix job on a kernel without Landlock |
 | SEC-MED-025 | The server and worker binaries must not link C or C++ media, image, font or subtitle libraries: FFmpeg or libav*, libwebp, libpng, libjpeg-turbo, libtiff, libheif, dav1d, ImageMagick, GraphicsMagick, librsvg, GStreamer, TagLib, FreeType, HarfBuzz or libass. Such code may run only as an external program inside the sandbox. | Chromium Rule of 2; ASVS 5.0 15.2.5; OWASP Top 10:2025 A03; CWE-1395 | R1 | A `cargo-deny` bans list in CI covering the binding and `-sys` crates; a CI check of the release binary's dynamic dependencies (`ldd` or `otool -L`) against an allowlist. |
-| SEC-MED-026 | A third-party crate that parses or decodes media must be admitted only after a recorded review. The review must show that the crate forbids `unsafe` or confines it to reviewed SIMD or FFI code, that it is fuzzed, and that it exposes resource limits, which Gunmetal must configure. The crate must be pinned in `Cargo.lock` and wrapped by a Gunmetal function that is itself fuzzed. | ASVS 5.0 15.1.4, 15.2.1; SSDF 1.1 PW.4; CWE-1104, CWE-1357 | R1 | A review record in the pull request that adds the dependency; `cargo-deny` for sources, licences and advisories in CI; fuzz harnesses for the wrappers. |
-| SEC-MED-027 | Every public parsing entry point in `gunmetal-core` must have a fuzz harness whose body is a plain function callable from stable `cargo test`. The same applies to the IPC decoder, the HTTP Range parser and the lyrics, playlist and CUE parsers. CI must fail when a parser module has no registered harness. | SSDF 1.1 PW.8; CWE-20 | R1 | A CI check, or a unit test, that compares the harness registry with the parser modules. |
+| SEC-MED-026 | A third-party crate that parses or decodes media must be admitted only after a recorded review. The review must show that the crate forbids `unsafe` or confines it to reviewed SIMD or FFI code, that it is fuzzed, and that it exposes resource limits, which Bytestream must configure. The crate must be pinned in `Cargo.lock` and wrapped by a Bytestream function that is itself fuzzed. | ASVS 5.0 15.1.4, 15.2.1; SSDF 1.1 PW.4; CWE-1104, CWE-1357 | R1 | A review record in the pull request that adds the dependency; `cargo-deny` for sources, licences and advisories in CI; fuzz harnesses for the wrappers. |
+| SEC-MED-027 | Every public parsing entry point in `bytestream-core` must have a fuzz harness whose body is a plain function callable from stable `cargo test`. The same applies to the IPC decoder, the HTTP Range parser and the lyrics, playlist and CUE parsers. CI must fail when a parser module has no registered harness. | SSDF 1.1 PW.8; CWE-20 | R1 | A CI check, or a unit test, that compares the harness registry with the parser modules. |
 | SEC-MED-028 | `cargo test` on stable must replay the committed corpus of every harness and every reproducer from past findings, inside `scripts/gate.sh`. | SSDF 1.1 PW.8 | R1 | The gate run; the coverage report shows the harness code executed. |
-| SEC-MED-029 | Coverage-guided fuzzing must run on every pull request that changes `gunmetal-core` (at least 10 minutes per affected harness) and every night (at least one CPU-hour per harness), with a 5 s per-input timeout and a 1 GiB RSS limit. Any crash, timeout or out-of-memory finding must fail the job. | SSDF 1.1 PW.8, RV.1; CWE-400 | R1 | Review of the CI workflow; a canary harness with a planted bug in a test-only crate proves that the job fails. |
+| SEC-MED-029 | Coverage-guided fuzzing must run on every pull request that changes `bytestream-core` (at least 10 minutes per affected harness) and every night (at least one CPU-hour per harness), with a 5 s per-input timeout and a 1 GiB RSS limit. Any crash, timeout or out-of-memory finding must fail the job. | SSDF 1.1 PW.8, RV.1; CWE-400 | R1 | Review of the CI workflow; a canary harness with a planted bug in a test-only crate proves that the job fails. |
 | SEC-MED-030 | Each fuzzing finding must be fixed test-first. The minimised reproducer is committed to the corpus, and a named unit test asserting the exact typed error must be seen failing before the fix lands. | SSDF 1.1 RV.2, RV.3 | R1 | The pull request review checklist; corpus replay (SEC-MED-028). |
 | SEC-MED-031 | Each container format must also be fuzzed by a structure-aware generator that emits valid framing around mutated fields: FLAC, ID3v2, MP4 audio and Ogg in R1; Matroska and MP4 video when they arrive. | SSDF 1.1 PW.8 | R1 | Entries in the harness registry; manual review of the code that fuzz coverage reports reach. |
-| SEC-MED-032 | Wherever Gunmetal writes a format (remuxer output, WebVTT, IPC messages), a property test must show that parsing the output reproduces the typed model, and the writer must be fuzzed from arbitrary typed models. | SSDF 1.1 PW.8; RFC 9559 section 26 | R2 | Property tests and fuzz harnesses. |
+| SEC-MED-032 | Wherever Bytestream writes a format (remuxer output, WebVTT, IPC messages), a property test must show that parsing the output reproduces the typed model, and the writer must be fuzzed from arbitrary typed models. | SSDF 1.1 PW.8; RFC 9559 section 26 | R2 | Property tests and fuzz harnesses. |
 | SEC-MED-033 | All library access must go through directory handles opened once per configured root (`cap-std` `Dir`, which uses `openat2` with `RESOLVE_BENEATH` on Linux 5.6 and later). Path-based `std::fs` functions must be banned outside the filesystem module through Clippy `disallowed-methods`. | ASVS 5.0 5.3.2; OWASP Top 10:2025 A01; CWE-22, CWE-73 | R1 | The Clippy configuration (CI); integration tests with `..`, absolute-path and escaping-symlink fixtures. |
 | SEC-MED-034 | A symlink must be followed only when its whole chain resolves beneath the same library root, or beneath an extra target root the admin has approved for that library. A link into another library's root, or anywhere else, must be skipped and listed with its reason. The problem list must group skipped links by target root and offer one-click approval of that target root for the library, followed by a rescan. | ASVS 5.0 5.3.2; CWE-59, CWE-61 | R1 | Integration tests: `passwd.wav` linking to `/etc/passwd`; a link to the database; a chain whose intermediate link has an audio name; an absolute link into an approved root (followed); a link into another library (skipped); integration test of the one-click approval and rescan |
 | SEC-MED-035 | The server must open files with `O_NONBLOCK`, `O_NOCTTY` and `O_CLOEXEC` (or the platform equivalents), check the file type on the open handle, and skip anything that is not a regular file. | CWE-400, CWE-67 | R1 | Integration tests with a FIFO named `track.flac` and a Unix socket named `cover.jpg`: the scan finishes and lists both as skipped. |
@@ -230,7 +230,7 @@ flowchart LR
         http[HTTP API and<br/>byte serving]
     end
     subgraph worker [Scan worker: no files, no network]
-        core[gunmetal-core parsers<br/>image and audio decoders]
+        core[bytestream-core parsers<br/>image and audio decoders]
     end
     subgraph jail [Transcode sandbox, R2]
         ff[FFmpeg minimal build]
@@ -252,7 +252,7 @@ Four rules follow from the diagram:
   input from an untrusted peer.
 - Anything a client renders is data, never markup.
 
-### 2. The parsing contract for `gunmetal-core`
+### 2. The parsing contract for `bytestream-core`
 
 **Shape of the API.** The core stays pure and does no I/O, as AGENTS.md
 requires. Each format exposes a sans-I/O parser. It is fed byte windows and
@@ -362,7 +362,7 @@ and save the attack surface. Header stripping (algorithm 3) is a bounded
 prefix copy and is fine.
 
 **Lints for the core** (SEC-MED-002, 003). Add them to
-`crates/gunmetal-core/Cargo.toml` under `[lints.clippy]`, set to deny:
+`crates/bytestream-core/Cargo.toml` under `[lints.clippy]`, set to deny:
 `unwrap_used`, `expect_used`, `panic`, `unreachable`, `todo`,
 `unimplemented`, `indexing_slicing`, `arithmetic_side_effects` and
 `large_stack_arrays`. Add a `clippy.toml` with `disallowed-methods` for the
@@ -477,7 +477,7 @@ image bytes, and per-part problem reasons.
    final list by running the full corpus under the filter in audit mode in
    CI, then switch to kill.
 
-None of these steps needs `unsafe` in Gunmetal's own code: `rustix`, the
+None of these steps needs `unsafe` in Bytestream's own code: `rustix`, the
 `landlock` crate and `seccompiler` expose safe interfaces.
 
 **Kernel support.** Landlock arrived in Linux 5.13, but it must also be
@@ -539,7 +539,7 @@ else (SEC-MED-033).
 by the name of the directory entry, so `passwd.wav` pointing at
 `/etc/passwd` became a playable "track" that served the target's bytes.
 Its first fix then broke libraries built from symlinks, until a later
-release restored them. Gunmetal's rules:
+release restored them. Bytestream's rules:
 
 - Links whose whole chain stays inside the same root are followed. This
   is what `RESOLVE_BENEATH` gives for relative links.
@@ -550,7 +550,7 @@ release restored them. Gunmetal's rules:
   confined by the kernel, so a race on the link cannot redirect it.
 - The approved target roots for a library start empty. When a scan finds
   links that point outside, the admin sees one grouped prompt: "1,204
-  files in Music are links into /mnt/debrid. Let Gunmetal read
+  files in Music are links into /mnt/debrid. Let Bytestream read
   /mnt/debrid for this library?" One click approves the folder. This keeps
   setups that use download-client or debrid symlinks working without
   hand-written configuration.
@@ -586,9 +586,9 @@ security boundary and must never authorise access.
 `/sys` and `/usr`. On macOS: `/`, `/System`, `/Library`, `/private` and
 `/usr`. On Windows: drive roots, `%WINDIR%`, `Program Files` and
 `%APPDATA%`. Also refuse any directory equal to, containing or inside
-Gunmetal's own data, cache, configuration or log directories, compared by
+Bytestream's own data, cache, configuration or log directories, compared by
 canonical path and by device and inode. The folder picker explains the
-refusal: "This folder contains Gunmetal's own database, so other people
+refusal: "This folder contains Bytestream's own database, so other people
 could download it."
 
 **No writes** (SEC-MED-038). R1 never writes to libraries. Should NFO,
@@ -600,7 +600,7 @@ it must use the same root handles. Research question 3 in
 every library with `:ro`, runs as a non-root UID, sets `cap_drop: [ALL]`,
 `security_opt: [no-new-privileges:true]` and `read_only: true`, and gives a
 tmpfs for scratch space. The server also detects writable library roots at
-startup and shows an informational hint, not an error: "Gunmetal only
+startup and shows an informational hint, not an error: "Bytestream only
 needs to read this folder; mounting it read-only adds protection."
 
 **File names** (SEC-MED-039, 040). Keep names as `OsString` or raw bytes
@@ -634,19 +634,19 @@ other reparse points like symlinks under the policy above.
   area. Then decode with `image::Limits` set. Its documentation says the
   `max_alloc` limit (default 512 MiB) is not strict and that some decoders
   may ignore it, and width and height are unlimited by default. So
-  Gunmetal's own header check is the real control and `Limits` is the
+  Bytestream's own header check is the real control and `Limits` is the
   backstop.
 - **Sniff once, from an allowlist** (SEC-MED-011, 044). Project Zero's
   analysis of FORCEDENTRY showed a file that had to end in `.gif` being
   sniffed and parsed as a PDF with JBIG2 data, which exposed more than 20
-  decoders. Gunmetal checks the magic bytes against four formats and
+  decoders. Bytestream checks the magic bytes against four formats and
   refuses everything else.
 - **Rebuild** (SEC-MED-046). Decode, resize to a fixed ladder (for example
   64, 128, 256, 512 and 1024 px on the long side), and re-encode as JPEG,
   or as PNG when there is alpha. Write no metadata. ICC profiles are
   ignored and pixels are treated as sRGB (open decision 13). Clients never
   see the original bytes, so a libwebp-style bug in a TV's image decoder
-  cannot be reached through Gunmetal artwork. Uploaded photos also lose
+  cannot be reached through Bytestream artwork. Uploaded photos also lose
   their EXIF location.
 - **No SVG.** SVG is never decoded or served in R1. Jellyfin's September
   2026 advisory (GHSA-cf3c-8m59-2vhx) showed an SVG renderer following
@@ -657,7 +657,7 @@ other reparse points like symlinks under the policy above.
 - **Sizes are an enum** (SEC-MED-047). Navidrome's CVE-2026-25579 let a
   `size` parameter allocate without bound, and the clamp added to fix it
   missed negative values (GHSA-f22h-6qxh-rqq2: about 40 GB from one
-  request). Gunmetal accepts only the names of the ladder steps.
+  request). Bytestream accepts only the names of the ladder steps.
 - **Cache** (SEC-MED-048). Derivatives are content-addressed, bounded by
   total bytes and evicted least-recently-used. Regeneration happens in the
   worker, under the same limits.
@@ -722,7 +722,7 @@ other reparse points like symlinks under the policy above.
   allowlist names. Never derive it from the file name. Always send
   `X-Content-Type-Options: nosniff` and `Content-Security-Policy: sandbox`,
   so that a polyglot file opened directly in a tab cannot run script on
-  Gunmetal's origin. Download names are generated ("Artist - Title.flac")
+  Bytestream's origin. Download names are generated ("Artist - Title.flac")
   from sanitised text and encoded with `filename*` as RFC 6266 describes.
 - **Ranges** (SEC-MED-060). RFC 9110 allows a server to ignore or reject
   range sets that overlap or arrive as many small out-of-order ranges, and
@@ -732,7 +732,7 @@ other reparse points like symlinks under the policy above.
   else with the whole representation.
 - **Rendering** (SEC-MED-057, 058). Navidrome's CVE-2026-25578 was a FLAC
   comment rendered through React's `dangerouslySetInnerHTML`, with the API
-  token in local storage to steal. Gunmetal's clients render
+  token in local storage to steal. Bytestream's clients render
   media-derived strings as text nodes only: React DOM text, or React Native
   `<Text>`. Every such string sits in a bidi isolate (`<bdi>`, or
   `unicode-bidi: isolate`), so a U+202E in a title cannot reorder the text
@@ -745,7 +745,7 @@ other reparse points like symlinks under the policy above.
 Development happens on stable Rust only (rustc 1.98.1 on the owner's
 machine). Coverage-guided fuzzing still has to happen. The options:
 
-| Tool | Toolchain | Engines | Platforms | Role in Gunmetal |
+| Tool | Toolchain | Engines | Platforms | Role in Bytestream |
 |---|---|---|---|---|
 | `cargo-fuzz` with `libfuzzer-sys` | Nightly: the Rust Fuzz Book says it needs nightly for its `-Z` sanitizer flags | libFuzzer | x86-64 Linux, x86-64 and Apple Silicon macOS, Windows | The CI engine. Its layout is what OSS-Fuzz and ClusterFuzzLite build, and the nightly toolchain lives only inside their build container |
 | `afl.rs` (`cargo-afl`) | Stable by default: its build sets only stable `-C passes=sancov-module` and `-C llvm-args` flags, and uses nightly only for the optional LLVM-plugin mode (read from the `cargo-afl` source) | AFL++, with CMPLOG on by default | x86-64 Linux, x86-64 and ARM64 macOS; needs a C compiler and `make` | Local, long-running fuzzing on a stable-only machine |
@@ -756,7 +756,7 @@ machine). Coverage-guided fuzzing still has to happen. The options:
 
 **Recommendation.**
 
-1. Write each harness as a plain function in a `gunmetal-fuzz` workspace
+1. Write each harness as a plain function in a `bytestream-fuzz` workspace
    crate, for example `pub fn ebml_elements(data: &[u8])`. Each one calls
    the parser with default `Limits` and a fresh `Budget`, then asserts the
    invariants: the call terminates; it returns `Ok` or an error whose
@@ -777,9 +777,9 @@ machine). Coverage-guided fuzzing still has to happen. The options:
    test-only encoder, like the reference `encode_vint` in `ebml.rs`, and
    fuzz the parser with the encoded bytes. Random bytes rarely get past a
    FLAC `fLaC` marker or an `ftyp` box; generated trees do.
-6. Fuzz Gunmetal's wrappers rather than the third-party crates directly.
+6. Fuzz Bytestream's wrappers rather than the third-party crates directly.
    The artwork harness (bytes in, derivative out) exercises `zune-jpeg`,
-   `png`, `image-webp` and `gif` with Gunmetal's limits applied, which is
+   `png`, `image-webp` and `gif` with Bytestream's limits applied, which is
    the configuration that ships.
 7. Later, differential fuzzing (R2): run a reference tool (`ffprobe` or
    `mkvinfo`) in a CI container over the same inputs, and flag any
@@ -797,7 +797,7 @@ library research already notes for filename corpora.
 
 ### 10. The FFmpeg sandbox (R2)
 
-FFmpeg is the largest piece of untrusted-input C code Gunmetal will ever
+FFmpeg is the largest piece of untrusted-input C code Bytestream will ever
 run. Its security page lists CVE fixes in every release series, up to 9.0,
 the newest series it showed in October 2026. Its filters can also read
 files, as Jellyfin's CVE-2026-35033 showed with `drawtext=textfile=` used to
@@ -838,7 +838,7 @@ from a process that may be compromised (SEC-MED-069).
 building argv only from types: CVE-2023-49096, then a bypass of its fix in
 CVE-2025-31499, then CVE-2026-35033 through a different parameter, then
 CVE-2026-48793 through a subtitle path. Each fix sanitised strings, and each
-time another string got through. Gunmetal's builder takes enums (`Codec`,
+time another string got through. Bytestream's builder takes enums (`Codec`,
 `Container`, `Filter`) and integers, renders each to a fixed token, and has
 no API that accepts a `String`. No path ever appears, because inputs are
 descriptors. Every run includes `-nostdin`, `-protocol_whitelist fd,pipe`,
@@ -884,7 +884,7 @@ suite.
 deny-by-default profiles written in Apple's sandbox profile language and
 applied through the `sandbox(7)` interfaces. Apple has long marked the
 public `sandbox_init` call deprecated, although it still works (unverified
-for the current SDK). A Gunmetal profile would deny file reads except the
+for the current SDK). A Bytestream profile would deny file reads except the
 FFmpeg binary and the system libraries it needs, deny network access and
 deny process creation. Calling these interfaces needs FFI (open decision
 7). Until it exists, transcoding on a native macOS server is off by
@@ -901,7 +901,7 @@ mechanisms:
   Code Integrity Guard;
 - AppContainer or LPAC tokens, which deny network access by default.
 
-Gunmetal needs only a subset:
+Bytestream needs only a subset:
 
 - an AppContainer or LPAC token with no capabilities;
 - a job object with process-count 1, a memory limit and kill-on-close;
@@ -924,7 +924,7 @@ review before support is added (unverified which nodes NVENC requires).
 `--disable-everything --disable-network --disable-autodetect --disable-doc`
 and only the components the decision engine can ask for:
 
-- demuxers for the containers Gunmetal indexes;
+- demuxers for the containers Bytestream indexes;
 - decoders and encoders for the codecs it will output;
 - the `scale`, `format`, `aresample` and tone-mapping filters it uses;
 - the `fd` and `pipe` protocols, and nothing else.
@@ -950,7 +950,7 @@ component has been out longer than the agreed window (open decision 15).
   - `sub-auto` loads nearby subtitle files;
   - `load-scripts` and `config` run user scripts and configuration.
 
-  Gunmetal's player turns all of these off. Ordered chapters and external
+  Bytestream's player turns all of these off. Ordered chapters and external
   subtitles are resolved by the server instead. The player also keeps
   `load-unsafe-playlists` at its safe default of `no`.
 - **Updates** (SEC-MED-071). Ship an SBOM per client build and rebuild
@@ -1087,7 +1087,7 @@ component has been out longer than the agreed window (open decision 15).
 7. **`unsafe` for platform sandboxes.** The workspace forbids `unsafe`.
    Linux needs none, because the crates expose safe interfaces. macOS
    Seatbelt and Windows AppContainer need FFI. Recommendation: one small
-   `gunmetal-sandbox-platform` crate as the only place `unsafe` is allowed,
+   `bytestream-sandbox-platform` crate as the only place `unsafe` is allowed,
    with every block reviewed, documented and covered by platform
    integration tests, recorded in an ADR. Trade-off: it is an exception to
    a headline rule. The alternative is third-party wrappers, which move the
@@ -1106,7 +1106,7 @@ component has been out longer than the agreed window (open decision 15).
     for local stable runs, and an OSS-Fuzz application after R1 has users.
     The alternative is `bolero` as the single harness API, which gains Kani
     proofs and plain `cargo test` corpus replay but adds a dependency and
-    an extra layer between Gunmetal and OSS-Fuzz. Either way, nightly never
+    an extra layer between Bytestream and OSS-Fuzz. Either way, nightly never
     builds a shipped binary.
 11. **More image formats** (AVIF, HEIC, JPEG XL, SVG). Recommendation:
     none in R1. If they are added later, decode them only inside the
@@ -1258,4 +1258,4 @@ Repository:
   `docs/research/library-and-metadata.md`,
   `docs/research/video-playback.md`, `docs/research/live-tv-and-dvr.md`,
   `docs/research/setup-migration-and-operations.md`
-- `crates/gunmetal-core/src/ebml.rs`, `CONTRIBUTING.md`, `AGENTS.md`
+- `crates/bytestream-core/src/ebml.rs`, `CONTRIBUTING.md`, `AGENTS.md`

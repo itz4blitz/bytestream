@@ -7,8 +7,8 @@ Status: accepted, through the owner's direction on 2026-10-06
 ## Context
 
 Until this record, every clone URL, pull request and Cursor cloud-agent
-remote named GitHub (`https://github.com/PremierStudio/gunmetal`). The
-owner directed on 2026-10-06 that Gunmetal cut over to the Premier Studio
+remote named GitHub (`https://github.com/itz4blitz/bytestream`). The
+owner directed on 2026-10-06 that Bytestream cut over to the Premier Studio
 Forgejo that already runs on the Unraid host and is reached over
 Tailscale. That forge has hosted the `PremierStudio` organisation since
 2026-08-08, at `https://git.taild1bbf.ts.net`.
@@ -30,7 +30,7 @@ there.
 ## Decisions
 
 1. **The canonical repository is the Premier Studio Forgejo copy:**
-   `https://git.taild1bbf.ts.net/PremierStudio/gunmetal`. Agents and
+   `https://git.taild1bbf.ts.net/itz4blitz/bytestream`. Agents and
    people on the tailnet clone, push and open pull requests there.
 2. **GitHub is not the working forge.** Pull requests, reviews and merges
    belong on Forgejo. A GitHub copy, if one still exists, is leftover

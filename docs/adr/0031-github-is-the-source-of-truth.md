@@ -20,7 +20,7 @@ full parity on GitHub, off the Forgejo, enforced everywhere.
 ## Decisions
 
 1. **GitHub is the source of truth:**
-   `https://github.com/itz4blitz/gunmetal`. Everything clones, pushes and
+   `https://github.com/itz4blitz/bytestream`. Everything clones, pushes and
    opens pull requests there, and nowhere else. This supersedes
    [record 16](0016-forgejo-source-of-truth.md) (D-89).
 2. **Actions run only on the project's own runners**, registered with
@@ -38,7 +38,7 @@ full parity on GitHub, off the Forgejo, enforced everywhere.
    had dropped (16 to 20 and 23), renumbers the two records that had
    collided with the store records to 29 and 30, and keeps the decision
    register rows D-89 to D-95 as history.
-5. **The extensions review home stays `itz4blitz/gunmetal-extensions`**
+5. **The extensions review home stays `itz4blitz/bytestream-extensions`**
    ([record 27](0027-extensions-review-on-personal-github.md)).
 
 ## Consequences

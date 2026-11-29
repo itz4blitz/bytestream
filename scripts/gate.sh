@@ -93,8 +93,8 @@ checks() {
   # itself. Only the workspace's file and the core's may exist; the core's
   # tests check that the core's repeats every workspace rule.
   clippy_configs=$(git ls-files --cached --others --exclude-standard -- '*clippy.toml' | LC_ALL=C sort)
-  if [[ "$clippy_configs" != $'clippy.toml\ncrates/gunmetal-core/clippy.toml' ]]; then
-    printf 'only clippy.toml and crates/gunmetal-core/clippy.toml may exist; found:\n%s\n' "$clippy_configs" >&2
+  if [[ "$clippy_configs" != $'clippy.toml\ncrates/bytestream-core/clippy.toml' ]]; then
+    printf 'only clippy.toml and crates/bytestream-core/clippy.toml may exist; found:\n%s\n' "$clippy_configs" >&2
     exit 1
   fi
 
@@ -106,7 +106,7 @@ checks() {
   # forwarding headers; everything else takes the ClientContext they produce.
   # Tests may send the headers, to prove they are ignored.
   status=0
-  git grep --untracked -n -i -E '"(forwarded|x-forwarded-[a-z-]+|x-real-ip|x-client-ip|true-client-ip|cf-connecting-ip)"|header::FORWARDED' -- 'crates/*.rs' ':!crates/*/tests/*' ':!crates/gunmetal-server/src/listener.rs' ':!crates/gunmetal-core/src/http/forwarded.rs' || status=$?
+  git grep --untracked -n -i -E '"(forwarded|x-forwarded-[a-z-]+|x-real-ip|x-client-ip|true-client-ip|cf-connecting-ip)"|header::FORWARDED' -- 'crates/*.rs' ':!crates/*/tests/*' ':!crates/bytestream-server/src/listener.rs' ':!crates/bytestream-core/src/http/forwarded.rs' || status=$?
   if ((status == 0)); then
     echo "forwarding headers are read outside the listener (SEC-OPS-037)" >&2
     exit 1
@@ -137,7 +137,7 @@ checks() {
   # matters: another member can turn on an optional dependency of the core
   # through one of the core's features.
   mkdir -p target
-  cargo tree "$locked" -p gunmetal-core -e normal --target all --all-features --prefix none --format '{p}' >target/core-deps.txt
+  cargo tree "$locked" -p bytestream-core -e normal --target all --all-features --prefix none --format '{p}' >target/core-deps.txt
   cargo run "$locked" -q -p xtask -- core-deps target/core-deps.txt
 
   echo "==> native and unsafe code that ships is on the allow-list"

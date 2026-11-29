@@ -1,4 +1,4 @@
-# Gunmetal: notes for coding agents
+# Bytestream: notes for coding agents
 
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) before writing any code. The
   testing rules there are mandatory: test first, deep assertions, 100%
@@ -17,11 +17,11 @@
   Grok reads `.grok/hooks/qodana.json` after this folder is trusted.
 - Architecture decisions live in `docs/adr`. Add a new record when you make
   one; do not rewrite old records.
-- `gunmetal-core` is pure logic: no I/O, no `unsafe`, no panics on any input.
+- `bytestream-core` is pure logic: no I/O, no `unsafe`, no panics on any input.
   Malformed media must come back as a typed error.
 - Do not add a code directory, crate or dependency until a test needs it.
 - The source of truth is GitHub:
-  `https://github.com/itz4blitz/gunmetal`
+  `https://github.com/itz4blitz/bytestream`
   ([D-96](docs/decisions.md#d-96-source-of-truth-github),
   [record 31](docs/adr/0031-github-is-the-source-of-truth.md)). Clone,
   push and open pull requests there, and nowhere else. The Premier

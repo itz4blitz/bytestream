@@ -35,7 +35,7 @@ catalogues, and TV Everywhere logins, except where they explain a rival's
 strengths. Internet radio overlaps with the music research and is mentioned
 only where live TV products touch it.
 
-Gunmetal's position: record 2 makes "M3U and live TV" the first module after
+Bytestream's position: record 2 makes "M3U and live TV" the first module after
 the first version, and the README roadmap lists it last. The decisions that
 constrain this module are the libmpv player on every client, pure-Rust
 parsing with FFmpeg only in a network-less sandbox, a segment map built from
@@ -85,7 +85,7 @@ replaced and the header says so.
 | Several provider URLs for one account | Fall back to a mirror host when the main one fails | No | No | No | Nobody yet. Dispatcharr request has 25 reactions, open since October 2025. | Clear unmet demand. |
 | Several logins for one provider | Combine accounts to raise the connection limit | No | No | No | Dispatcharr account profiles (URL search and replace) and server groups | |
 | M3U attributes honoured | Channel numbers, logos, groups, time shift and IDs come through intact | Through a proxy only | tvg-id, number and logo (exact set unverified) | tvg-name, tvg-id, tvg-chno, tvg-shift, group and logo documented | Kodi IPTV Simple: the broadest set, including catch-up, radio and multi-group | Channels DVR adds its own tvc-guide-* attributes. |
-| Radio channels in a playlist | Audio-only stations appear as radio, not broken video | No | No; "Live radio tab" request has 12 votes | Unverified | Kodi IPTV Simple: radio="true" marks a channel as radio | Natural link to Gunmetal's music player. |
+| Radio channels in a playlist | Audio-only stations appear as radio, not broken video | No | No; "Live radio tab" request has 12 votes | Unverified | Kodi IPTV Simple: radio="true" marks a channel as radio | Natural link to Bytestream's music player. |
 | Large playlists | Thousands of channels stay usable | Partial; a 480-channel DVR limit is widely reported (unverified) | No documented cap | No documented cap (unverified) | Dispatcharr, by filtering before export | Channels DVR documents a 750-channel limit per M3U. |
 | Compressed XMLTV (.gz, .xz, .zip) | Large guide files download faster | Unverified | Request for xml.gz (4 votes) open | Unverified | Dispatcharr (gz, zip, xz) and Kodi (gz, xz) | |
 
@@ -109,7 +109,7 @@ replaced and the header says so.
 
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Bundled guide data | A working guide with no extra subscription | Yes, with Plex Pass, for many countries; an older forum notice said a provider change removed data for a few countries (unverified, the notice no longer loads) | No | Yes, free for the US, Canada and the UK | Plex and Channels DVR, for breadth of commercial data (Channels detail unverified) | Gunmetal has no central account, so it cannot bundle this. |
+| Bundled guide data | A working guide with no extra subscription | Yes, with Plex Pass, for many countries; an older forum notice said a provider change removed data for a few countries (unverified, the notice no longer loads) | No | Yes, free for the US, Canada and the UK | Plex and Channels DVR, for breadth of commercial data (Channels detail unverified) | Bytestream has no central account, so it cannot bundle this. |
 | Schedules Direct | Paid, accurate US and Canadian listings | Only through an XMLTV grabber | Yes, but Schedules Direct says Jellyfin ignores rate limits and blocks the IPs | Deprecated in June 2021 per its docs | TVHeadend and other open clients through grabbers (unverified) | $35 a year. Jellyfin issue #13147 had 23 reactions and 146 comments. |
 | XMLTV file or URL | Use any guide from any source | Yes, but it replaces Plex's data for that DVR, and switching means deleting the DVR | Yes | Yes | All three are adequate; Dispatcharr adds priority between sources | |
 | Several guide sources merged per channel | Fill gaps from a second source, or mix markets | No. "Multiple EPG sources" is the top Plex Live TV request: 611 votes, 279 posts, 19,148 views, open since 2017. | Partial. Each provider can be limited to chosen tuners, though the docs say only one is active (unverified which applies). | Yes. Several guides, chosen per tuner, and several postal codes. | Dispatcharr (priority across sources) and Emby among servers | Mixing Plex data with XMLTV is a separate request with 14 votes. |
@@ -164,7 +164,7 @@ replaced and the header says so.
 | Feature | What the user gets | Plex | Jellyfin | Emby | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
 | Live playback on many devices | Watch on TV boxes, phones and the web | Yes, a long app list | Yes | Yes, Live TV listed as free on all apps | Plex, by device count | |
-| Play the broadcast as-is | Over-the-air MPEG-2 plays without a powerful server | No. Plex's docs say Live TV needs a server that can transcode, and over-the-air MPEG-2 often needs transcoding. | Partial (a 2020 report said live TV was always transcoded; current state unverified) | Unverified | Channels DVR apps, which decode on the device (unverified) | The biggest hardware lever for Gunmetal. |
+| Play the broadcast as-is | Over-the-air MPEG-2 plays without a powerful server | No. Plex's docs say Live TV needs a server that can transcode, and over-the-air MPEG-2 often needs transcoding. | Partial (a 2020 report said live TV was always transcoded; current state unverified) | Unverified | Channels DVR apps, which decode on the device (unverified) | The biggest hardware lever for Bytestream. |
 | Tuning speed | Channel changes feel like a TV | Request for faster tuning (9 votes) | Unverified | Forum thread on slow channel changes has 61 replies | Channels DVR, which advertises tuning in under a second | |
 | Channel up, down and last channel | Zap with the remote | No; requests have 76 votes and 7 votes | Requests for direct number entry (1 vote, September 2026) and a zapping list (28 votes) | Unverified | TiviMate (unverified) and Channels DVR | |
 | Closed captions and DVB subtitles | Captions on live TV | No. Plex's live TV article (last edited March 2023) still says captions are not supported. | DVB subtitles not selectable (#10914, open, 24 comments) | A forum thread on live captions has 14 replies | Channels DVR: full captions and alternate audio | |
@@ -271,7 +271,7 @@ These rivals are proxies and DVR middleware, so the columns change.
 | Respect the provider's connection limit | Never get banned for opening too many streams | Max streams per account | "Number of tuners" setting | Stream limit per source (unverified) | Dispatcharr, because it pools limits across accounts | Jellyfin and Emby have a simple simultaneous-stream limit per M3U. |
 | One upstream for many viewers | Two people watching one channel use one connection | Yes | Re-streaming (sharing detail unverified) | Tuner sharing | Dispatcharr | Jellyfin request (3 votes); Jellyfin has a per-tuner sharing switch. |
 | Automatic failover | A buffering stream is swapped for a backup | Yes, on detected buffering | No | No | Dispatcharr | |
-| Buffering engines | Smooth over flaky streams | FFmpeg, VLC, Streamlink, yt-dlp and plain proxy profiles | FFmpeg or VLC | Unverified | Dispatcharr | These tools run FFmpeg with network access, which Gunmetal's records rule out. |
+| Buffering engines | Smooth over flaky streams | FFmpeg, VLC, Streamlink, yt-dlp and plain proxy profiles | FFmpeg or VLC | Unverified | Dispatcharr | These tools run FFmpeg with network access, which Bytestream's records rule out. |
 | HDHomeRun emulation output | Plug into Plex, Emby or Jellyfin as a tuner | Yes | Yes (its main purpose) | Not applicable | Threadfin for simplicity, Dispatcharr for depth | |
 | Live stats | See who is streaming what and at what bitrate | Real-time dashboard | Basic | Unverified | Dispatcharr | |
 | Per-user or per-client stream profiles | Different devices get suitable streams | Yes (request with 20 reactions shipped) | No | Unverified | Dispatcharr | |
@@ -289,8 +289,8 @@ These are client apps, so the columns change.
 | Catch-up in the guide | Past programmes marked and playable | Yes, with an icon | No | Yes, seven modes | TiviMate for UX, Kodi for coverage | |
 | Recording on the device | Record without a server | Yes | Server only | Through Kodi PVR (unverified) | TiviMate | |
 | Multi-view | Several channels at once | Yes | Apple TV 4K and iPad only | No (unverified) | Channels for polish, TiviMate for reach | |
-| Platform focus | Where it works well | Android TV only; the listing says it is not optimised for touch | Apple, Android and Fire TV, web (unverified detail) | Everywhere Kodi runs | Channels | Gunmetal's single React Native UI must do both TV and touch. |
-| Content-neutral stance | The app ships no channels | Explicit disclaimer in the store listing | Not applicable | Not applicable | TiviMate | A model for Gunmetal's wording. |
+| Platform focus | Where it works well | Android TV only; the listing says it is not optimised for touch | Apple, Android and Fire TV, web (unverified detail) | Everywhere Kodi runs | Channels | Bytestream's single React Native UI must do both TV and touch. |
+| Content-neutral stance | The app ships no channels | Explicit disclaimer in the store listing | Not applicable | Not applicable | TiviMate | A model for Bytestream's wording. |
 
 ### Access control and security
 
@@ -298,9 +298,9 @@ These are client apps, so the columns change.
 |---|---|---|---|---|---|---|
 | Live TV for shared users | Family and friends can watch your tuners | Partial: Plex Home members only, and they cannot schedule recordings | Per-user switches for live TV access and recording management | Unverified | Jellyfin among servers; Dispatcharr overall | |
 | Per-channel or per-tuner access | Children see only some channels | No | No; requests have 34 and 5 votes | Unverified | Dispatcharr: channel profiles, user levels, mature-content flag | |
-| Authenticated stream URLs | Nobody can watch your tuners by guessing a URL | Token based (unverified detail) | Issue #13984 (open, 18 reactions) found unauthenticated video streams; the live TV part was reported fixed in 10.8.9 | Unverified | Unverified | Gunmetal's signed, short-lived URLs address this. |
+| Authenticated stream URLs | Nobody can watch your tuners by guessing a URL | Token based (unverified detail) | Issue #13984 (open, 18 reactions) found unauthenticated video streams; the live TV part was reported fixed in 10.8.9 | Unverified | Unverified | Bytestream's signed, short-lived URLs address this. |
 | Provider credentials kept on the server | Clients never see your IPTV password | Not applicable | Unverified | Unverified | Dispatcharr in proxy mode | M3U URLs usually embed the username and password. |
-| Single sign-on | Use your identity provider | Plex account only | Through plugins (unverified) | Unverified | None; Dispatcharr's OIDC request has 21 reactions, open | Gunmetal has OIDC and passkeys by design. |
+| Single sign-on | Use your identity provider | Plex account only | Through plugins (unverified) | Unverified | None; Dispatcharr's OIDC request has 21 reactions, open | Bytestream has OIDC and passkeys by design. |
 | Remote live TV | Watch your antenna away from home | Needs Plex Pass or Remote Watch Pass since 2025 (whether this covers live TV is unverified) | Self-managed (port forwarding or a reverse proxy) | Unverified | Channels DVR ("Stream While Away" with hardware transcoding) | |
 
 ### Reliability and operations
@@ -515,7 +515,7 @@ https://github.com/jellyfin/jellyfin/issues/10914
   wake-for-recording.
 - TiviMate sets the bar for how a TV guide should feel with a remote.
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain point it answers, how it fits the architecture
 records, and what has to be true technically.
@@ -540,7 +540,7 @@ native clients do not.
 
 Threadfin, Dispatcharr and Jellyfin hand streams to FFmpeg or VLC with
 network access. Record 1 runs FFmpeg only in a sandbox with no network, so
-Gunmetal's server must fetch HTTP and HLS itself, parse MPEG-TS packets
+Bytestream's server must fetch HTTP and HLS itself, parse MPEG-TS packets
 (program tables, clock references, continuity counters) and feed bytes to a
 sandboxed FFmpeg through a pipe only when a transcode is needed. Parsing
 provider streams is untrusted-input parsing, which is exactly what the core's
@@ -570,7 +570,7 @@ connections ahead of recordings, including padding.
 
 A channel's identity is the user's channel, not the URL. Stream URLs, tokens
 and passwords are attributes that can change underneath it. Recording rules
-point at channels by Gunmetal's own random ID (record 1, decision 6) and at
+point at channels by Bytestream's own random ID (record 1, decision 6) and at
 programmes by series ID with a title fallback. Playlist and guide refreshes
 are computed as differences and never delete rules, scheduled recordings or
 favourites; at most they mark a channel as missing and alert the admin.
@@ -633,7 +633,7 @@ technically hard. It is the most-voted gap in both Plex and Jellyfin, so it
 is cheap to win.
 
 What must be true: these features are designed TV-first for the remote and
-also work by touch, since Gunmetal has one React Native UI for both.
+also work by touch, since Bytestream has one React Native UI for both.
 
 ### 9. Time-shift, start-over and catch-up on every channel (pain point 6)
 
@@ -658,8 +658,8 @@ can be imported from EDL files.
 
 What must be true: either an external detector run as a separate sandboxed
 process (Comskip's licence needs checking for compatibility with AGPL,
-unverified) or Gunmetal's own detector fed decoded frames from the sandbox.
-Channels DVR is clearly ahead here; Gunmetal should aim to match Plex's
+unverified) or Bytestream's own detector fed decoded frames from the sandbox.
+Channels DVR is clearly ahead here; Bytestream should aim to match Plex's
 non-destructive design first and not promise Channels-level accuracy.
 
 ### 11. Multi-view on more than Apple devices (pain point 10)
@@ -677,7 +677,7 @@ fallback to fewer tiles.
 
 Channels are objects with their own permissions (record 1, decision 6), so a
 household can share live TV with anyone, limit children to some channels and
-decide who may schedule. Clients receive short-lived signed Gunmetal URLs,
+decide who may schedule. Clients receive short-lived signed Bytestream URLs,
 never provider URLs, so IPTV passwords stay on the server. Each M3U, XMLTV
 or guide source is a declared outbound host, in line with record 2's rule
 that third-party network access needs an explicit grant.
@@ -698,7 +698,7 @@ to set them (unverified on each platform).
 HDHomeRun is a plain HTTP device and can be supported natively. Satellite,
 DVB cards and SAT>IP are better taken from TVHeadend as a source (through its
 M3U and XMLTV exports or its own protocol) than by writing kernel-driver
-code. Gunmetal could also export its curated lineup as M3U, XMLTV and an
+code. Bytestream could also export its curated lineup as M3U, XMLTV and an
 HDHomeRun-style device, with authenticated per-device URLs, so people can
 keep TiviMate or Kodi during a migration.
 
@@ -710,11 +710,11 @@ keep TiviMate or Kodi during a migration.
   this without panics, which needs large corpora of real captures for tests
   and fuzzing.
 - **Browsers are the expensive client.** MPEG-2, AC-3 in some browsers, and
-  interlaced video need a transcode. On the hardware Gunmetal targets,
+  interlaced video need a transcode. On the hardware Bytestream targets,
   browser live TV may be limited to one or two streams. That should be stated
   plainly rather than hidden.
 - **No bundled guide.** Plex, Emby and Channels DVR bundle commercial guide
-  data through their accounts. Gunmetal has no central account and should not
+  data through their accounts. Bytestream has no central account and should not
   run a guide service, so US users will pay Schedules Direct or rely on
   broadcast data with a short horizon. First-run experience will be weaker
   than Plex's postal-code setup.
@@ -723,7 +723,7 @@ keep TiviMate or Kodi during a migration.
   unverified), and HEVC decode varies by client.
 - **Piracy association.** IPTV players and proxies are widely used with
   unlicensed services. Supporting Xtream Codes and Stalker portals invites
-  that reputation and could affect app-store listings (unverified). Gunmetal
+  that reputation and could affect app-store listings (unverified). Bytestream
   should be content-neutral, ship no playlists, and consider leaving out
   set-top-box portal emulation.
 - **Commercial detection is a research project.** It is CPU-heavy, error-prone
@@ -754,11 +754,11 @@ keep TiviMate or Kodi during a migration.
    broadcast guide data from the start?
 3. Is the web client expected to play live TV on a low-power server, or is
    live TV a native-client feature with the browser as a best effort?
-4. Does Gunmetal accept Xtream Codes logins, given their popularity and
+4. Does Bytestream accept Xtream Codes logins, given their popularity and
    their association with unlicensed services? Stalker portals?
 5. Is TVHeadend the official answer for satellite and DVB cards, or should
-   Gunmetal ever talk to Linux DVB devices itself?
-6. Should Gunmetal expose its lineup as M3U, XMLTV and an HDHomeRun-style
+   Bytestream ever talk to Linux DVB devices itself?
+6. Should Bytestream expose its lineup as M3U, XMLTV and an HDHomeRun-style
    device for other apps, and if so, how are those URLs authenticated?
 7. Where exactly do rules, mappings and recordings live: in the watch-history
    log, or in a second log with the same guarantees?

@@ -11,8 +11,8 @@ function lint(code: string): unknown {
         {
           files: ['**/*.ts'],
           languageOptions: { parser: tseslint.parser },
-          plugins: { gunmetal: { rules: { 'message-origin-check': messageOriginCheck() } } },
-          rules: { 'gunmetal/message-origin-check': 'error' },
+          plugins: { bytestream: { rules: { 'message-origin-check': messageOriginCheck() } } },
+          rules: { 'bytestream/message-origin-check': 'error' },
         },
       ],
       'module.ts',
@@ -21,7 +21,7 @@ function lint(code: string): unknown {
 }
 function unchecked(line: number, column: number): unknown {
   return {
-    ruleId: 'gunmetal/message-origin-check',
+    ruleId: 'bytestream/message-origin-check',
     message: 'A message listener checks event.origin against an exact list before it acts (SEC-API-050).',
     line,
     column,
@@ -29,7 +29,7 @@ function unchecked(line: number, column: number): unknown {
 }
 function hidden(line: number, column: number): unknown {
   return {
-    ruleId: 'gunmetal/message-origin-check',
+    ruleId: 'bytestream/message-origin-check',
     message: 'A message listener is written inline, so that its origin check can be seen (SEC-API-050).',
     line,
     column,

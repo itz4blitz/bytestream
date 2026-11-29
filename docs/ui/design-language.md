@@ -1,6 +1,6 @@
 # Design language
 
-This document defines how Gunmetal looks, moves and reads on every screen:
+This document defines how Bytestream looks, moves and reads on every screen:
 the principles, the colour tokens for each theme, how album artwork colours
 the interface, typography, spacing and density per form factor, focus on
 keyboards and TV remotes, motion, iconography, the empty, loading and error
@@ -127,7 +127,7 @@ design rule:
 | No directive allows `data:` | Nothing | No `data:` image, font, icon or CSS background anywhere (SEC-API-044, SEC-PRV-018). Icons are SVG elements compiled into the bundle (section 10). |
 | `script-src 'self' 'wasm-unsafe-eval'` | Script files from the bundle and WebAssembly compilation | No inline script and no inline event handler, including on the server-rendered help, startup and emergency pages (section 11), which work with no script at all or with script files from the bundle (SEC-HIS-028). No script from any other origin (SEC-SUP-037). |
 | `connect-src 'self'` and `media-src 'self' blob:` | The server's own origin | Nothing on any screen is fetched from another origin: no CDN, no avatar service, no map tiles, no analytics (SEC-API-049, SEC-CLI-027). |
-| `frame-ancestors 'none'` | No framing | Gunmetal is never embedded in another page, so no design depends on it. |
+| `frame-ancestors 'none'` | No framing | Bytestream is never embedded in another page, so no design depends on it. |
 
 The end-to-end test that visits every screen in Chromium, Firefox and
 WebKit with the production build fails on any policy violation
@@ -160,12 +160,12 @@ The other rules:
 The owner asked for an interface inspired by Spotify but better. The
 research in `docs/research/music-ux.md` and
 `docs/research/discovery-home-and-search.md` shows what each reference does
-well, what its users dislike, and therefore what Gunmetal does instead. Vote
+well, what its users dislike, and therefore what Bytestream does instead. Vote
 counts are as those files recorded them.
 
 ### Spotify
 
-| What it does well | What users dislike | What Gunmetal does |
+| What it does well | What users dislike | What Bytestream does |
 |---|---|---|
 | A stable, quiet now-playing bar on every screen | The heart became a plus in 2023; "Bring back the heart button!" has 5,769 votes | Love stays a heart, one tap from the bar (MUS-109) |
 | The same context menu everywhere, by right-click or three dots | Long-press preview was removed; restoring it has 4,701 votes | One action registry for every surface (DIS-111); preview returns in R2 (MUS-064) |
@@ -178,7 +178,7 @@ counts are as those files recorded them.
 
 ### Apple Music
 
-| What it does well | What users dislike | What Gunmetal does |
+| What it does well | What users dislike | What Bytestream does |
 |---|---|---|
 | Separate Play Next and Play Last verbs | Several "Play Next" picks play in reverse order | Play next keeps the order you chose (MUS-117) |
 | Word-by-word lyrics, translation and pronunciation | Unrelated tracks start after an album ends | Word-timed lyrics in R1.1 (MUS-156); suggestions are a visible lane, off by default, in R1.3 (MUS-129) |
@@ -194,22 +194,22 @@ counts are as those files recorded them.
   queue item (MUS-123), an always-visible scrubber (MUS-110) and skip in the
   bar (MUS-108).
 - **YouTube Music's April 2026 redesign** made the full-screen queue
-  reachable only by a double swipe. The Gunmetal queue is one action away on
+  reachable only by a double swipe. The Bytestream queue is one action away on
   every form factor.
 - **Plexamp's UltraBlur** gives the player a strong identity from the
   artwork alone, at no cost to the user. That is the right instinct.
-  Gunmetal reaches the same goal differently, with a pre-computed tint
+  Bytestream reaches the same goal differently, with a pre-computed tint
   rather than a live blur, so it costs nothing on a cheap TV stick
   (section 5).
 - **Finamp** says plainly above the progress bar when the server is
-  transcoding. Gunmetal makes this a first-class badge (MUS-099).
+  transcoding. Bytestream makes this a first-class badge (MUS-099).
 - **Symfonium** users publish themes that recreate Spotify and Apple Music,
   which shows how much familiar patterns matter; its users also ask for a
   search bar in settings, which shows the cost of too many options.
 
 ### The best TV interfaces
 
-| Reference | What it does well | What went wrong or costs too much | What Gunmetal does |
+| Reference | What it does well | What went wrong or costs too much | What Bytestream does |
 |---|---|---|---|
 | Plex | A left navigation rail and pinned libraries | The rail was removed in 2025 and restored in an August 2026 preview after months of complaints (rollback vote 504); the Fire TV redesign turned about two clicks into about six, lagged, and took 30 seconds to start local playback | A left rail fixed by the layout contract (CLI-035), libraries within two presses (CLI-037), and frame-time budgets as tests (CLI-038) |
 | Netflix | Labels on tiles that say why something is shown; a profile gate at launch | Expanding focused tiles with autoplaying trailers are costly on weak hardware; it moved to a top bar in 2025 | Every suggestion carries a reason (DIS-062); previews stay off by default (DIS-082, Later); a left rail, not a top bar |
@@ -225,16 +225,16 @@ cards, a left rail) are common property. Their specific looks are not. The
 research names the risk in detail, so these are firm rules:
 
 - No green-and-black scheme, no round green play button and no Spotify
-  product names (Connect, Jam, Canvas, Daylist). Gunmetal's names are the
+  product names (Connect, Jam, Canvas, Daylist). Bytestream's names are the
   device picker, the "Up next", "From" and "Continue with" lanes, and loves.
 - No translucent glass layers in the style of Liquid Glass.
 - No numbered "Top 10" poster treatment and no copy of Netflix's hero card;
-  DIS-016 and DIS-139 require Gunmetal's own design for those.
+  DIS-016 and DIS-139 require Bytestream's own design for those.
 - No live blur of the artwork in the style of Plexamp's UltraBlur.
 - No platform icon sets whose licences restrict use to one vendor's
   platforms, and no icons, artwork or illustrations taken from any rival.
 
-Gunmetal's own signatures are steel surfaces with one brass accent, the
+Bytestream's own signatures are steel surfaces with one brass accent, the
 hexagonal nut shape, the anodised artwork tint, the machined top edge on
 raised surfaces, and square artwork with a small radius.
 
@@ -505,7 +505,7 @@ at 75% would keep only primary text above 4.5:1, so 90% is the rule.
 
 ### Typeface
 
-- **Inter**, bundled with the client and served by the Gunmetal server. It
+- **Inter**, bundled with the client and served by the Bytestream server. It
   is the typeface of the wordmark, it is released under the SIL Open Font
   License 1.1, which SEC-SUP-029 allows for font files, and it is a variable
   font with tabular figures (rsms/inter repository). The web client ships it
@@ -579,7 +579,7 @@ tested.
 
 ### Untrusted text
 
-Most of the words on a Gunmetal screen were written by someone else: a
+Most of the words on a Bytestream screen were written by someone else: a
 tagger, a metadata provider, another member, a device naming itself. The
 type system draws all of it the same way.
 
@@ -682,7 +682,7 @@ reflow at 320 CSS px, so every compact screen is also tested at 320.
 | Now playing | Bar 64 high above a 56 navigation bar | Bar 80 high across the full width | Bar 72 | A Now Playing entry fixed at the top of the rail; no overlay bar |
 
 WCAG 2.5.8 sets a Level AA minimum of 24 by 24 CSS px for pointer targets.
-Gunmetal's touch minimum of 44 matches the stricter Level AAA criterion
+Bytestream's touch minimum of 44 matches the stricter Level AAA criterion
 2.5.5 (its 44 px figure was not re-checked for this document, unverified),
 and the 32 px pointer minimum on wide screens is well above AA. CLI-142
 checks target sizes in tests.
@@ -843,7 +843,7 @@ meets the Level AAA criterion 2.3.3 for motion triggered by interaction.
   filled heart is `text.primary`, not brass, which keeps brass scarce.
 - **Base set.** Lucide, whose icons are under the ISC licence, with a subset
   derived from Feather under MIT (lucide.dev). Both must pass the licence
-  allowlist check (SEC-SUP-029). Gunmetal-specific glyphs are drawn on the
+  allowlist check (SEC-SUP-029). Bytestream-specific glyphs are drawn on the
   same grid: the three queue lanes, a gapless join, "original", "converted",
   private session, the device picker, the health report and the nut play
   button.
@@ -1001,10 +1001,10 @@ learns to dismiss them.
   as a steel primary button (brass means play, section 3) and "Cancel".
   Continue hands over to the browser's or the operating system's own
   passkey, fingerprint, face or device-PIN prompt, bound to a key on
-  native personal devices (SEC-CLI-059). Gunmetal never draws its own
+  native personal devices (SEC-CLI-059). Bytestream never draws its own
   fingerprint or face prompt, and step-up never asks for a password
   (SEC-IAM-025) or a typed code, so a step-up that does is visibly not
-  Gunmetal. The only codes anyone types are a pairing code shown on
+  Bytestream. The only codes anyone types are a pairing code shown on
   another device (SEC-IAM-060) and a recovery code during recovery.
 - *On a limited device* (a TV, a computer marked as shared, a browser
   signed in by approval from a phone), step-up cannot happen
@@ -1018,7 +1018,7 @@ learns to dismiss them.
 
 **2. Stops: warnings with no way past.**
 
-- When going on would expose the person or the household, Gunmetal stops
+- When going on would expose the person or the household, Bytestream stops
   instead of warning. A stop says what happened, what it protects, and the
   safe next step. It has no "continue anyway", "trust", "ignore" or hidden
   "advanced" path, in any client, for anyone, the owner included
@@ -1032,7 +1032,7 @@ learns to dismiss them.
 - *Look.* A full screen or full-width card with the `status.danger` icon
   and a heading in `text.primary`, not red text. The safe action is the
   only primary button.
-- Anything that is not a stop is a notice (pattern 4). Gunmetal never uses
+- Anything that is not a stop is a notice (pattern 4). Bytestream never uses
   a warning dialog for information, which is what teaches people to click
   through warnings.
 
@@ -1075,7 +1075,7 @@ learns to dismiss them.
   (SEC-PRV-026), and an administrator's access to their data appears in
   their own security log (SEC-IAM-077, SEC-IAM-097).
 - On a lock screen a notice says only that something happened, for
-  example "Something changed on your Gunmetal account", with no titles,
+  example "Something changed on your Bytestream account", with no titles,
   names or device details (SEC-CLI-062, SEC-PRV-056).
 - *Look.* An entry in the account menu's notices list with a count; the
   `status.warning` icon and words for security notices, `status.info` for
@@ -1094,15 +1094,15 @@ learns to dismiss them.
 
 **6. Certificates and server identity.**
 
-- *Web, R1.* Gunmetal's own pages never run on an untrusted certificate:
+- *Web, R1.* Bytestream's own pages never run on an untrusted certificate:
   the server does not serve the web client without a valid one
-  (SEC-NET-005), and browsers stop first. Nothing in Gunmetal, its help
+  (SEC-NET-005), and browsers stop first. Nothing in Bytestream, its help
   page or its documentation tells anyone to click past a browser's
   certificate warning. The help page explains how to reach the secure
   address.
 - *Native apps, R2.* A server whose certificate fails validation, or whose
   identity key does not match the key pinned at enrolment, gets a stop:
-  "Gunmetal can't confirm this is your server. Nothing was sent to it."
+  "Bytestream can't confirm this is your server. Nothing was sent to it."
   The actions are "Try again" and, when downloads exist, "Keep listening
   offline"; "Details" shows the expected and presented key fingerprints
   for the owner. There is no way to continue (SEC-CLI-042, SEC-CLI-043,
@@ -1120,7 +1120,7 @@ learns to dismiss them.
   owner's own domain with automatic certificates, a tailnet, or the
   server's own machine.
 
-**7. Leaving Gunmetal.** A link to another origin opens only after the
+**7. Leaving Bytestream.** A link to another origin opens only after the
 sheet in section 6 that names the destination host, with Cancel focused;
 on a TV it is a QR code (SEC-STD-015).
 
@@ -1158,7 +1158,7 @@ written VoiceOver and TalkBack script before each release.
 | A7 | On TV, focus is always on one actionable element, returns where it was on Back, and is announced by TalkBack | Platform | CLI-036, CLI-137, R2 | Focus-map tests |
 | A8 | Text scales to 200% on the web and to the largest system size natively, without clipping or loss | WCAG 1.4.4 | CLI-139 | Layout tests at the largest sizes |
 | A9 | Screens reflow at 320 CSS px with no horizontal scrolling, and survive the text-spacing overrides | WCAG 1.4.10, 1.4.12 | CLI-149 | Viewport tests |
-| A10 | Pointer targets are at least 24 by 24 CSS px; Gunmetal sets 44 for touch and 32 for pointers | WCAG 2.5.8 | CLI-142 | Target-size tests |
+| A10 | Pointer targets are at least 24 by 24 CSS px; Bytestream sets 44 for touch and 32 for pointers | WCAG 2.5.8 | CLI-142 | Target-size tests |
 | A11 | Every gesture and every drag has a single-pointer, non-dragging alternative (for example "Move up", "Move to top of Up next" in the queue menu) | WCAG 2.5.1, 2.5.7 | CLI-142, MUS-119 | Review checklist; end-to-end tests |
 | A12 | Motion follows the system setting and the in-app override; moving content longer than 5 s can be paused; nothing flashes more than three times a second | WCAG 2.2.2, 2.3.1, 2.3.3 (AAA) | CLI-140, VID-141 | Tests with reduced motion forced on |
 | A13 | Status messages (track changes when the user asks for them, undo notices, sync state) are announced without moving focus | WCAG 4.1.3 | CLI-135 | Screen-reader script |
@@ -1214,7 +1214,7 @@ written VoiceOver and TalkBack script before each release.
   `scrim.text`.
 - **Later.** Alternative icons (CLI-154), the visualiser with a flash limiter
   (MUS-083), the plugin row's source badge (DIS-018), a numbered list style
-  of Gunmetal's own (DIS-139), the Apple platforms, and the desktop shell's
+  of Bytestream's own (DIS-139), the Apple platforms, and the desktop shell's
   layouts and mini player. The first draft of the feature map put the
   desktop shell in R2; the security release-scope table lists it as Later
   (SEC-TM-074), its controls are SEC-CLI-069, also Later, and the feature
@@ -1241,7 +1241,7 @@ written VoiceOver and TalkBack script before each release.
 6. **Kids theme (DIS-152).** Recommendation: the same tokens with a larger
    type step and bigger tiles, designed with the R2 kids work rather than
    now.
-7. **Icon set.** Recommendation: Lucide plus Gunmetal glyphs, subject to the
+7. **Icon set.** Recommendation: Lucide plus Bytestream glyphs, subject to the
    licence check.
 8. **React Native Web and the content security policy.** Recommendation:
    prove before R1 that styling and per-album colours work under

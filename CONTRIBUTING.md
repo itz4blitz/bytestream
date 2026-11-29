@@ -82,7 +82,7 @@ proptest! {
 ## Source of truth
 
 The public repository is
-[itz4blitz/gunmetal](https://github.com/itz4blitz/gunmetal). Open pull
+[itz4blitz/bytestream](https://github.com/itz4blitz/bytestream). Open pull
 requests there. Vulnerability reports go through that repository's
 security advisories, as [SECURITY.md](SECURITY.md) says.
 
@@ -142,7 +142,7 @@ work mergeable. The owner accepted them on 2026-10-02
 
 ### Lints and doors
 
-- `gunmetal-core` denies `unwrap`, `expect`, `panic!`, `unreachable!`,
+- `bytestream-core` denies `unwrap`, `expect`, `panic!`, `unreachable!`,
   `todo!`, `unimplemented!`, indexing and slicing, unchecked arithmetic and
   large stack arrays in non-test code (SEC-MED-002). The only exception is
   an `#[expect(lint, reason = "...")]` whose reason states the invariant

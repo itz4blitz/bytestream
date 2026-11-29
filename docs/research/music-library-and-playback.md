@@ -142,12 +142,12 @@ own request board unless stated.
 
 | Feature | What the user gets | Plex | Jellyfin | Navidrome | Best in class (who, and why) | Notes |
 |---|---|---|---|---|---|---|
-| Format coverage | FLAC, MP3, AAC and ALAC in MP4, Ogg Vorbis, Opus, WAV, AIFF, WavPack, APE play | Broad (transcodes what a client cannot play) | Broad (FFmpeg) | Broad (taglib plus FFmpeg for transcoding) | foobar2000, with decoder components | Gunmetal's first core milestone is FLAC, MP3, MP4 and Ogg |
+| Format coverage | FLAC, MP3, AAC and ALAC in MP4, Ogg Vorbis, Opus, WAV, AIFF, WavPack, APE play | Broad (transcodes what a client cannot play) | Broad (FFmpeg) | Broad (taglib plus FFmpeg for transcoding) | foobar2000, with decoder components | Bytestream's first core milestone is FLAC, MP3, MP4 and Ogg |
 | Multi-value tags across ID3v2.3, ID3v2.4, Vorbis, MP4 and APE | Multiple artists and genres survive whatever tagger was used | Weak | Partial | Yes; documents which formats can hold true multi-values | Navidrome docs and MusicBrainz Picard | ID3v2.3 has no official multi-value support, so separators are the only option there |
 | Separator splitting with exceptions | "AC/DC" and "Tyler, The Creator" are not split into two artists | No | Regression: "feat." no longer split (#14622) | Yes; `Scanner.ArtistSplitExceptions` added in 0.63 | Navidrome | Splitting rules are a common source of wrong artists |
 | MusicBrainz IDs as identity | Retagged files keep their play counts; same-name artists stay apart | Partial (unverified) | Reads MBIDs; uses MusicBrainz as a provider | Uses MBIDs for grouping (unverified) | Picard-tagged libraries in Roon or Lyrion (unverified) | Release group, release, recording and artist IDs are all available from Picard |
 | Tags win over online matches | Your carefully tagged metadata is not silently replaced | Unverified | Providers sometimes fetched even when disabled (#5778, 18 reactions) | Tags first by design | Navidrome and foobar2000 | ADR 2 makes lookups opt-in plugins |
-| Embedded and folder artwork | Covers from the file, `cover.jpg` or `folder.jpg`; per-disc art | Yes | Yes; using embedded art per track requested (29 and 14 votes) | Yes; per-disc art and animated covers (0.61), blurred placeholders while loading (0.64) | Navidrome | Gunmetal's core reads embedded art at scan time |
+| Embedded and folder artwork | Covers from the file, `cover.jpg` or `folder.jpg`; per-disc art | Yes | Yes; using embedded art per track requested (29 and 14 votes) | Yes; per-disc art and animated covers (0.61), blurred placeholders while loading (0.64) | Navidrome | Bytestream's core reads embedded art at scan time |
 | CUE sheets and single-file albums | A one-file rip with a .cue plays as separate tracks | No; request has 507 votes | No (unverified) | Not planned (#2136) | foobar2000, which plays CUE natively | FLAC can also carry an embedded CUESHEET block |
 | Ratings stored in tags | Years of ratings from another player are not lost | No; import requested (41 votes) | Unverified | Unverified | foobar2000 (unverified) | ID3 uses POPM keyed by email with inconsistent scales; Vorbis uses RATING; Picard lists no MP4 field |
 | Tag editing from the app | Fix a typo without leaving the player | No; requested for Plexamp (17 votes) | Edits saved to its database (unverified) | No (unverified) | foobar2000 and Picard | Writing to files conflicts with read-only media mounts |
@@ -241,7 +241,7 @@ own request board unless stated.
 | Online lyrics lookup | Lyrics appear for files that have none | Pass | Plugin (unverified) | Lyrics-provider plugins (0.61) | Spotify and Apple Music (licensed catalogues) | LRCLIB is a free, keyless lyrics API whose server is open source (Rust and SQLite) |
 | Lyrics always on screen | The lyrics view stays open from track to track | Requested (260 votes) | Unverified | Unverified | Apple Music and Spotify | Plexamp keeps local lyrics on screen between tracks (2023) |
 | Translation and pronunciation | Understand and sing along to other languages | No | No | No | Apple Music (iOS 26) | Needs a translation service; plugin territory |
-| Lyrics offline | Lyrics for downloaded songs without a connection | Unverified | Unverified | Client | Apple Music (iOS 26) | Gunmetal's synced library makes this natural |
+| Lyrics offline | Lyrics for downloaded songs without a connection | Unverified | Unverified | Client | Apple Music (iOS 26) | Bytestream's synced library makes this natural |
 | Search by lyric | Find a song from a line you remember | Unverified | No | No | Apple Music (unverified); AudioMuse-AI offers lyrics search as an add-on | |
 
 ### Radio, mixes, discovery and sonic similarity
@@ -257,7 +257,7 @@ own request board unless stated.
 | Rediscovery modes | Forgotten favourites, "this time last year" | Pass (Aural Fixations) | No | No | Plexamp; Roon ARC's Smart Downloads pick "forgotten gems" | |
 | Mix builder from several seeds | "Mix of these four artists" | Pass | No | No | Plexamp | |
 | Text or mood prompts | "Rainy Sunday jazz" makes a playlist | Sonic Sage removed in 2026 | No | Via plugins (AudioMuse-AI text search) | Apple's Playlist Playground beta (iOS 26.4, unverified) and Spotify (unverified) | |
-| Discovery beyond your library | Radio blends in music you do not own | Inserted TIDAL tracks (DJ Doppelgänger, 2024; current status unverified) | No | No | Roon Radio (mixes in Tidal and Qobuz) | Gunmetal has no catalogue; only via plugins |
+| Discovery beyond your library | Radio blends in music you do not own | Inserted TIDAL tracks (DJ Doppelgänger, 2024; current status unverified) | No | No | Roon Radio (mixes in Tidal and Qobuz) | Bytestream has no catalogue; only via plugins |
 | Tuning recommendations | Tell it "less of this"; keep a playlist out of your taste | Ratings feed some features (unverified) | No | No | Spotify (taste profile controls; unverified details) | |
 | Internet radio stations | Play stream URLs alongside the library | Requested and closed (77 posts) | Unverified | Yes, admin-managed stations | Lyrion (plugins) and foobar2000 (Radio Browser) | Overlaps with the M3U module |
 
@@ -502,7 +502,7 @@ discussions, as read on 2026-10-02.
     - https://github.com/navidrome/navidrome/issues/793
     - https://github.com/navidrome/navidrome/issues/141
 
-Where rivals are already good, and Gunmetal should not pretend otherwise:
+Where rivals are already good, and Bytestream should not pretend otherwise:
 Plexamp's player (Sweet Fades, loudness levelling, sonic radio, Guest DJs,
 car support) is the best self-hosted listening experience; Navidrome's tag
 handling, lyrics and pace of releases are excellent; Symfonium is the most
@@ -511,7 +511,7 @@ DSP and classical browsing; Lyrion owns synchronised multi-room;
 foobar2000 owns power-user control; Spotify Connect and Apple Music's lyrics
 set the bar for handoff and lyrics.
 
-## Where Gunmetal can be clearly better
+## Where Bytestream can be clearly better
 
 Each idea names the pain it answers and what would have to be true
 technically. All of them fit the existing records: scan-time parsing in the
@@ -610,7 +610,7 @@ with network grants and the optional OpenSubsonic and Jellyfin adapters.
     and expose it through the OpenSubsonic `sonicSimilarity` extension.
     Heavier models (CLAP, as AudioMuse-AI uses) stay optional plugins.
     - Technically: bliss-rs reports roughly an hour for 10,000 files on its
-      test machine; the budget must be measured on Gunmetal's low-end
+      test machine; the budget must be measured on Bytestream's low-end
       target. bliss-rs is GPL-3.0, which should combine with AGPL-3.0 but
       needs a licence check before reuse.
 11. **No paywall, and nothing behind a vendor account** (pain 17).
@@ -651,9 +651,9 @@ with network grants and the optional OpenSubsonic and Jellyfin adapters.
       OpenSubsonic and Jellyfin adapters, written test-first like the rest.
 16. **Compatibility as the onramp** (pain 7, 9). Navidrome 0.64 showed that
     a non-Jellyfin server can host Finamp and Jellify through a Jellyfin
-    music API. Gunmetal's OpenSubsonic and Jellyfin adapters can give users
+    music API. Bytestream's OpenSubsonic and Jellyfin adapters can give users
     Symfonium, Feishin and Finamp on day one, including car support, while
-    Gunmetal's own clients mature.
+    Bytestream's own clients mature.
     - Technically: implement the OpenSubsonic extensions clients now rely on
       (song lyrics, playback report, index-based queue, transcoding, sonic
       similarity, API-key authentication).
@@ -711,7 +711,7 @@ with network grants and the optional OpenSubsonic and Jellyfin adapters.
 2. Should ratings, favourites, playlists, smart playlist rules and metadata
    overrides join listening history in the append-only log, which would
    change the wording of ADR 1?
-3. Does Gunmetal ever write tags back to files (ratings, play counts,
+3. Does Bytestream ever write tags back to files (ratings, play counts,
    fixes), or is the media library always read-only?
 4. Is a MusicBrainz lookup plugin enabled by default, and does a
    MusicBrainz ID in a tag always beat heuristics?

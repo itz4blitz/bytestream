@@ -13,7 +13,7 @@ Standards notation used below:
 - **ASVS** means OWASP ASVS 5.0.0 (released 30 May 2025, still the latest
   stable release). IDs for V14 and V16 were checked against the 5.0.0 tag;
   the other chapters were read from the master branch, whose IDs matched
-  5.0.0 where compared. Levels: Gunmetal should meet Level 2 overall and
+  5.0.0 where compared. Levels: Bytestream should meet Level 2 overall and
   adopt the Level 3 privacy items cited here (14.2.5 to 14.2.8).
 - **Top 10 2025** means the OWASP Top 10:2025 (A01 to A10).
 - **API Top 10** means the OWASP API Security Top 10 2023.
@@ -27,7 +27,7 @@ Standards notation used below:
 
 ## Summary
 
-Gunmetal's privacy position fits in one sentence: **nothing leaves the
+Bytestream's privacy position fits in one sentence: **nothing leaves the
 house unless a named person chose to send it, and nobody in the house sees
 another adult's listening or viewing unless that person chose to show it.**
 Everything below is how to make that sentence true, testable and still
@@ -101,7 +101,7 @@ if it did.** GDPR does not apply to purely personal or household activity
 (Article 2(2)(c)), and the CJEU reads that exemption narrowly. A server
 shared with family and close friends is plausibly exempt; one opened to a
 community or to paying users plausibly is not (unverified legal analysis).
-Gunmetal gives every owner the tools a controller would need anyway: a
+Bytestream gives every owner the tools a controller would need anyway: a
 generated privacy notice shown before an invite is redeemed, self-service
 export and deletion, retention defaults and encryption (SEC-PRV-053). The
 project itself becomes a controller of IP addresses for anything it runs
@@ -152,7 +152,7 @@ of them most plausibly lands.
 | ID | Requirement | Standards | Release | Verified by |
 |---|---|---|---|---|
 | SEC-PRV-001 | The server must keep a machine-readable data inventory that assigns every persisted column, API response field, sync-feed field and log field exactly one data class (Public, Library, Activity, Identity, Secret), and the build must fail when any such field has no class. | ASVS 14.1.1, 14.1.2, 16.1.1; NIST PF ID.IM-P; Top 10 2025 A06 | R1 | CI test that reads the live SQLite schema (`pragma table_info`) and the registered response, sync and log types and fails on any unclassified field; mutation testing of the registry lookup |
-| SEC-PRV-002 | A history event must contain only the profile ID, the item's content identity, the device ID, UTC timestamps, the playback position and the completion state, and must not contain IP addresses, location, user-agent strings, network identifiers or free text. | ASVS 14.2.6; GDPR Art. 5(1)(c); CRA Annex I Part I (2)(g); NIST PF CT.DP-P4; CWE-359 | R1 | Unit test in `gunmetal-core` comparing the event's serialised form with a literal; the schema check from SEC-PRV-001 |
+| SEC-PRV-002 | A history event must contain only the profile ID, the item's content identity, the device ID, UTC timestamps, the playback position and the completion state, and must not contain IP addresses, location, user-agent strings, network identifiers or free text. | ASVS 14.2.6; GDPR Art. 5(1)(c); CRA Annex I Part I (2)(g); NIST PF CT.DP-P4; CWE-359 | R1 | Unit test in `bytestream-core` comparing the event's serialised form with a literal; the schema check from SEC-PRV-001 |
 | SEC-PRV-003 | Client IP addresses must be stored only in the active-session table and the security audit log, must be removed from the session record when the session ends, and must be coarsened and removed from the audit log on the schedule of SEC-PRV-005. | ASVS 14.2.7; GDPR Art. 5(1)(e); NIST PF CT.DM-P5; CWE-359 | R1 | Integration test against a real SQLite file with an injected clock: end a session, advance time, then scan the raw database and WAL bytes for the sentinel address |
 | SEC-PRV-004 | The server must not persist users' search queries; any recent-search list must live only on the device and be clearable, and search terms must not appear in logs. | ASVS 14.2.6, 16.2.5; Privacy Risks P10; CWE-532 | R1 | Integration test that searches for a sentinel string and then scans the database files and all log output for it; web client unit test for clearing recent searches |
 | SEC-PRV-005 | Retention for every data class must be defined in one schedule in code with the defaults in the retention table in Design guidance, shown in admin settings and in the server privacy notice, and enforced by an idempotent purge job that runs at least daily. The schedule must include: security events 365 days; source addresses in them coarsened to /24 or /48 after 30 days and removed at 90 days; diagnostic logs 14 days or 100 MB. | ASVS 14.2.7, 16.1.1; GDPR Art. 5(1)(e); NIST PF CT.DM-P5; Privacy Risks P6 | R1 | Core property test that purging twice equals purging once and that nothing younger than its limit is removed; clock-injected integration test for each data class |
@@ -166,7 +166,7 @@ of them most plausibly lands.
 | SEC-PRV-013 | No metadata, artwork, lyrics or subtitle provider may be enabled by default. Setup must include a provider step that must be answered: providers listed with the exact fields each will receive and a link to its privacy policy, the recommended ones highlighted, and "Turn on" and "Not now" for each; enabling one is always an explicit owner action. | MASVS-PRIVACY-3; Privacy Risks P4, P5; NIST PF CM.AW-P1, CT.DP-P4; GDPR Art. 25(2) | R1 | Unit test that the default configuration enables no provider; component test that setup cannot finish without an explicit answer; zero-egress test of the "Not now" path; snapshot test of the disclosure text generated from each provider's declared fields |
 | SEC-PRV-014 | Provider requests must be built only from a typed lookup-evidence value holding normalised title, artist, album, year and external IDs, so that file paths, file and folder names, release-group or source tags, file sizes, hashes and user identifiers cannot be sent. | ASVS 14.2.3, 14.2.6; NIST PF CT.DP-P3; Privacy Risks P10; CWE-201 | R1.1 | Core property test that inserts sentinel tokens into every non-title position of generated paths and tags and asserts that no sentinel occurs in any serialised provider request |
 | SEC-PRV-015 | Provider lookups must run only during scans, scheduled refreshes, or an explicit user or admin action that names the provider; playback, browsing, searching and showing lyrics or subtitles must not trigger outbound requests. | ASVS 14.2.3; NIST PF CT.DP-P1; CWE-201 | R1.1 | Integration test with a provider enabled and the egress ledger recording: play, seek, browse, search and open lyrics, then assert the ledger has no new entries |
-| SEC-PRV-016 | Clients must fetch artwork, lyrics and metadata only from their own Gunmetal server; the server must download provider artwork once, cache it and serve it from its own origin under an opaque ID. | ASVS 3.4.3, 14.2.3; OWASP User Privacy Protection Cheat Sheet; CWE-201 | R1 | API contract test that every image URL in responses and sync payloads is server-relative; CI scan of the built web bundle for absolute third-party URLs |
+| SEC-PRV-016 | Clients must fetch artwork, lyrics and metadata only from their own Bytestream server; the server must download provider artwork once, cache it and serve it from its own origin under an opaque ID. | ASVS 3.4.3, 14.2.3; OWASP User Privacy Protection Cheat Sheet; CWE-201 | R1 | API contract test that every image URL in responses and sync payloads is server-relative; CI scan of the built web bundle for absolute third-party URLs |
 | SEC-PRV-017 | Outbound provider requests must send a User-Agent naming only the project, its major and minor version and the project's public contact URL, and must never include the owner's email, the server name, the hostname or any user identifier. | CWE-201; MusicBrainz API rate-limiting rules | R1.1 | Unit test against a literal expected string; egress integration test asserting the full header set |
 | SEC-PRV-018 | Every web response must send `Referrer-Policy: no-referrer` and the Content-Security-Policy of SEC-API-044 (no `data:` sources), and the web client must not load any script, style, font or image from another origin. | ASVS 3.4.3, 3.4.5, 3.6.1; Top 10 2025 A02; CWE-201 | R1 | Integration test of response headers for every route class; CI check of the built bundle and HTML for third-party origins |
 | SEC-PRV-019 | The web client must not keep Activity, Identity or Secret data in localStorage, IndexedDB or Cache Storage unless the user marked the browser as a personal device at sign-in, and sign-out must delete all of the origin's storage and service workers by explicit deletion, and also by `Clear-Site-Data` where the context is secure. | ASVS 14.3.1, 14.3.3; W3C Clear Site Data; CWE-922 | R1 | Browser end-to-end test (Chromium, Firefox, WebKit) inspecting storage after sign-in in both modes and after sign-out, over HTTPS and over plain HTTP on a LAN address |
@@ -190,7 +190,7 @@ of them most plausibly lands.
 | SEC-PRV-037 | **Withdrawn 2026-10-02: merged into SEC-OPS-012, SEC-OPS-017.** Signing and root keys live only in key files (SEC-OPS-012); only replayed third-party secrets sit in the database, under AEAD bound to their record (SEC-OPS-017). | ASVS 11.3.2, 11.3.3, 13.3.1; Top 10 2025 A04; CRA Annex I Part I (2)(e); CWE-312 | Withdrawn | Proved by the tests of SEC-OPS-012, SEC-OPS-017 |
 | SEC-PRV-038 | The secret-store key must be generated on first start from a CSPRNG and must be loadable from a file, systemd credentials or container secrets; file permissions follow the repair-or-refuse rule of SEC-OPS-012. | ASVS 11.5.1, 13.3.1, 13.3.2; CWE-276, CWE-732 | R1 | Loader unit tests for each source; the permission matrix of SEC-OPS-012 |
 | SEC-PRV-039 | Every backup archive, local or exported, must be encrypted in the age v1 format to the server's backup key and the admin's recovery key, must contain the secret-store key only in wrapped form, and the server must have no code path that writes an unencrypted backup. | ASVS 11.3.3, 14.2.4; Top 10 2025 A04; NIST PF PR.DS-P1; CRA Annex I Part I (2)(e); CWE-311 | R1 | Integration test: backup bytes contain no sentinel; decrypting with either key round-trips to an equal state; a wrong key fails; mutation testing of the backup writer |
-| SEC-PRV-040 | Setup must issue one printable Gunmetal recovery kit holding both the owner's account recovery codes and the backup recovery key; the dashboard must keep a reminder until the owner confirms it is saved, and showing it again must require a fresh-uv check. Where the owner's authenticator supports the WebAuthn Level 3 PRF extension (section 10.1.4; support varies by authenticator, unverified), the backup recovery key must also be wrapped under a PRF-derived key, so that a synced passkey alone can restore on new hardware. | ASVS 7.5.3, 11.1.1; W3C WebAuthn Level 3 §10.1.4 | R1 | Component test of the single kit and the reminder state; integration test of the re-authentication gate; restore-on-fresh-host integration test using only the PRF-derived key with a software authenticator |
+| SEC-PRV-040 | Setup must issue one printable Bytestream recovery kit holding both the owner's account recovery codes and the backup recovery key; the dashboard must keep a reminder until the owner confirms it is saved, and showing it again must require a fresh-uv check. Where the owner's authenticator supports the WebAuthn Level 3 PRF extension (section 10.1.4; support varies by authenticator, unverified), the backup recovery key must also be wrapped under a PRF-derived key, so that a synced passkey alone can restore on new hardware. | ASVS 7.5.3, 11.1.1; W3C WebAuthn Level 3 §10.1.4 | R1 | Component test of the single kit and the reminder state; integration test of the re-authentication gate; restore-on-fresh-host integration test using only the PRF-derived key with a software authenticator |
 | SEC-PRV-041 | Backups must be kept for a configurable period (default 14 days) and expired archives must be deleted on schedule. | ASVS 14.2.7; GDPR Art. 5(1)(e); NIST PF CT.DM-P5 | R1 | Clock-injected integration test |
 | SEC-PRV-042 | Logs must never contain passwords, passkey or device-key material, session or refresh tokens, signed-URL signatures or query strings, API keys or third-party tokens, and these values must be held in types that cannot be formatted into log output. | ASVS 16.2.5; Top 10 2025 A09; CWE-532; OWASP Logging Cheat Sheet | R1 | Compile-fail tests that formatting a secret type does not compile (or yields only a redaction marker); integration test that drives setup failure, sign-in failure, playback and account linking with sentinel secrets and scans all log output |
 | SEC-PRV-043 | At the default log level, logs must not contain media titles, file paths, search terms or play events, and HTTP request logging must record route templates, not concrete paths or query strings. | ASVS 16.2.5, 14.2.6; NIST PF CT.DM-P8; CWE-532, CWE-779 | R1 | Integration test with sentinel titles, paths and searches at the default level; unit test of the route-template formatter |
@@ -204,7 +204,7 @@ of them most plausibly lands.
 | SEC-PRV-051 | Deleting an account must disable it and end all its sessions and device grants at once, keep it restorable for a grace period (default 7 days), then erase it through the history-deletion pipeline, and the confirmation must state the date by which it will also have left all retained backups. | ASVS 7.4.2; GDPR Art. 17; CRA Annex I Part I (2)(m); Privacy Risks P6 | R1 | Clock-injected integration test across the grace period; session-termination test; core unit test of the date calculation |
 | SEC-PRV-052 | Tombstones that carry deletions to devices must identify erased events only by ID or ID range and contain no erased content, and clients must purge tombstoned events on their next sync. | NIST PF CM.AW-P5; CWE-212 | R1 | Core unit test of the tombstone type's fields; web client sync integration test |
 | SEC-PRV-053 | Before redeeming an invitation, the invitee must be shown a privacy notice generated from the server's actual configuration (what is stored about them, who can see what, retention, enabled outbound services, how to export and delete), with an optional owner-written addendum. It must fit on one screen as at most five plain sentences generated from the configuration, with "More details" expandable. | GDPR Art. 13 (as a model); MASVS-PRIVACY-3; NIST PF CM.AW-P1; Privacy Risks P5 | R1 | Core snapshot tests of notice generation for configuration permutations; component test that redemption cannot complete before the notice is shown; readability check (sentence count and grade level) in the snapshot test |
-| SEC-PRV-054 | Every service the project operates (gunmetal.tv, the update manifest, invite landing pages, any default relay or discovery server) must publish a privacy notice, load no third-party analytics or trackers, and keep request logs for no more than 30 days. | GDPR Art. 5(1)(c), 5(1)(e), 13; ASVS 14.2.3; CWE-201 | R1 | CI scan of the site build for third-party origins; manual review of hosting log settings at each release |
+| SEC-PRV-054 | Every service the project operates (bytestream.sh, the update manifest, invite landing pages, any default relay or discovery server) must publish a privacy notice, load no third-party analytics or trackers, and keep request logs for no more than 30 days. | GDPR Art. 5(1)(c), 5(1)(e), 13; ASVS 14.2.3; CWE-201 | R1 | CI scan of the site build for third-party origins; manual review of hosting log settings at each release |
 | SEC-PRV-055 | Invitation and share secrets carried through a project-hosted page must travel only in the URL fragment so they never reach the project's servers or logs. | ASVS 14.2.1; CWE-598 | R1 | Browser end-to-end test that records the landing page's network requests and asserts the secret never appears in them |
 | SEC-PRV-056 | Push notification payloads sent through Apple or Google services must contain no media titles, user names or server addresses, only an opaque event ID that the app resolves against the server. | MASVS-PRIVACY-1, MASVS-STORAGE-2; CWE-201 | R2 | Unit test of the payload builder; manual review of the native modules against the MASTG |
 | SEC-PRV-057 | Native clients must keep tokens and device private keys only in the platform keystore, keep the synced library, history and downloads in app-private storage excluded from OS media indexing and from device or cloud backups, and wipe all server data on sign-out or revocation. | MASVS-STORAGE-1, MASVS-STORAGE-2, MASVS-PRIVACY-4; CWE-922, CWE-312 | R2 | Per-platform native integration tests; manual MASTG-based review before each release |
@@ -223,7 +223,7 @@ Every field the server stores, returns, syncs or logs carries one class. The
 class decides who can read it, whether it may leave the server, whether it
 may be logged and how long it is kept. Pure logic for classes (the enum, the
 retention function, redaction, the notice generator) belongs in
-`gunmetal-core`; the registry of which column or field has which class is
+`bytestream-core`; the registry of which column or field has which class is
 checked by a server test against the live schema (SEC-PRV-001).
 
 | Class | Examples | Who can read it in the product | May leave the server | In logs at default level | Default retention |
@@ -263,8 +263,8 @@ chooses, a music metadata or cover-art provider. Build the component before
 the first of these, not after the fifth.
 
 - **One crate owns the HTTP client.** Put the outbound client in a server
-  crate (for example `gunmetal-egress`). In `deny.toml`, ban the HTTP client
-  crates with `wrappers = ["gunmetal-egress"]`, so any other crate pulling
+  crate (for example `bytestream-egress`). In `deny.toml`, ban the HTTP client
+  crates with `wrappers = ["bytestream-egress"]`, so any other crate pulling
   one in fails CI (SEC-PRV-008). Plugins (ADR 2) get egress only through the
   host API, never their own sockets.
 - **Grants, not URLs.** A grant names a feature, a purpose in plain words,
@@ -321,7 +321,7 @@ Rules for building it:
   security document owns those limits), stores resized derivatives under a
   content hash and serves them at `/art/{opaque-id}` (SEC-PRV-016).
 - **User-Agent.** MusicBrainz asks for an application name, version and a
-  contact URL or email. Send `Gunmetal/<major>.<minor> ( https://gunmetal.tv )`
+  contact URL or email. Send `Bytestream/<major>.<minor> ( https://bytestream.sh )`
   and nothing about the owner (SEC-PRV-017).
 - **Batching and decoys.** Batching requests does not stop the provider
   learning the library; it only blurs timing. Decoy lookups would waste a
@@ -363,7 +363,7 @@ Rules for building it:
   words: "Your admin can see that you are streaming, on which device and at
   what quality. Your admin can see the title unless you use a private
   session. Your admin cannot see your history, ratings or private playlists
-  in Gunmetal. Your admin controls the computer Gunmetal runs on, so a
+  in Bytestream. Your admin controls the computer Bytestream runs on, so a
   determined admin could read its files directly." The last sentence is the
   honesty the project owes users.
 - **Profiles on shared devices.** The TV profile picker shows names and
@@ -479,7 +479,7 @@ privacy rules on top:
 - **Retention in containers.** When logs go to stdout, retention belongs
   to the container runtime; the docs say so and show how to cap it.
 - **Diagnostic bundles.** The bundle holds the configuration with secrets
-  removed, recent logs, `gunmetal doctor` output and version information.
+  removed, recent logs, `bytestream doctor` output and version information.
   Paths, titles, usernames and IP addresses become per-bundle pseudonyms
   (`file-0007`, `user-02`, `ip-03`), stable within the bundle so a
   maintainer can follow a thread. The admin sees the whole bundle before
@@ -510,7 +510,7 @@ privacy rules on top:
   log without contents.
 - **Round-trip test.** Generate random activity, export, import into a
   fresh server, export again and compare. This doubles as the migration
-  path between Gunmetal servers.
+  path between Bytestream servers.
 
 ### 10. Deletion and erasure
 
@@ -534,7 +534,7 @@ The erasure pipeline is a job with these steps, each idempotent:
    profile's sync feed; clients purge on next sync (SEC-PRV-052). A revoked
    or lost device cannot be reached; the deletion screen says so.
 5. **Third parties.** List linked services and link to their own deletion
-   pages; Gunmetal cannot recall scrobbles already sent.
+   pages; Bytestream cannot recall scrobbles already sent.
 6. **Backups.** Covered by retention and the erasure ledger (section 7).
 
 Account deletion (SEC-PRV-051): adults can delete their own account; the
@@ -614,7 +614,7 @@ This section is an engineer's reading of the sources, not legal advice
   keeps the same structure (unverified detail). Switzerland, Brazil and
   India also exclude purely personal processing from their laws
   (unverified).
-- **What the product does about it.** Gunmetal behaves as if Article 25
+- **What the product does about it.** Bytestream behaves as if Article 25
   applied to every server: minimal collection, private defaults, encryption
   and retention. It also gives every owner the tools a controller would
   need: the generated privacy notice shown before an invitation is redeemed
@@ -640,7 +640,7 @@ This section is an engineer's reading of the sources, not legal advice
   September 2026 and most other obligations from 11 December 2027.
   Non-monetised open-source development is largely outside its scope, and
   open-source stewards have a lighter regime; whether any of it applies to
-  Gunmetal needs advice (unverified legal analysis). Its essential
+  Bytestream needs advice (unverified legal analysis). Its essential
   requirements are good design targets regardless: confidentiality of
   stored data by encryption (Annex I Part I (2)(e)), data minimisation
   ((2)(g)) and letting users remove all data and settings permanently
@@ -708,7 +708,7 @@ People who move to self-hosting often point to these incidents.
   described inferring "emotional state, gender, age, or accent" from speech
   to recommend music. A coalition of more than 180 musicians and human
   rights groups asked Spotify to commit never to use it; Spotify said it had
-  not implemented it (Access Now, April and May 2021). Lesson: Gunmetal's
+  not implemented it (Access Now, April and May 2021). Lesson: Bytestream's
   recommendations use library metadata and the household's own plays, never
   inferred personal traits (NIST PF CT.DP-P3).
 - **Spotify, June 2023: unclear access responses.** Sweden's IMY fined
@@ -819,7 +819,7 @@ People who move to self-hosting often point to these incidents.
     dependency, and controller duties for the project.
 12. **Paid sharing.** Recommendation: never add billing, payment or
     "split the cost" features. Trade-off: some owners want them; offering them
-    pushes owners out of household use and turns Gunmetal into a tool for
+    pushes owners out of household use and turns Bytestream into a tool for
     running a streaming business.
 13. **Household activity features ("popular on this server", what others
     are playing).** Recommendation: build them only as per-user opt-ins with
@@ -829,7 +829,7 @@ People who move to self-hosting often point to these incidents.
     own accounts with a 7-day grace period and no admin approval. Trade-off:
     an admin cannot keep someone's history after they leave, which is the
     point.
-15. **A legal home for project services.** Running gunmetal.tv, an update
+15. **A legal home for project services.** Running bytestream.sh, an update
     feed or relays means someone is the controller who signs the privacy
     notice. Recommendation: decide who that is (a person or an association)
     before R1 ships the update check, and get advice on CRA scope at the

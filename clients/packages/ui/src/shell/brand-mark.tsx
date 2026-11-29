@@ -1,5 +1,5 @@
 /**
- * The Gunmetal mark (design-language §1): a hexagonal steel nut lit from
+ * The Bytestream mark (design-language §1): a hexagonal steel nut lit from
  * the top left, with a brass play triangle sitting in its bore — the same
  * identity as docs/icon.svg, drawn inline so no image is fetched and the
  * CSP stays clean. Decorative: the wordmark beside it carries the name.

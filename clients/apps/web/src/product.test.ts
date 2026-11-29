@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 
 const DESCRIPTION =
-  'Gunmetal is an open-source media server and player for music, movies and TV. The server sends the original file and gets out of the way.';
+  'Bytestream is an open-source media server and player for music, movies and TV. The server sends the original file and gets out of the way.';
 
 async function text(path: string): Promise<string> {
   return readFile(join(process.cwd(), path), 'utf8');
@@ -12,7 +12,7 @@ async function text(path: string): Promise<string> {
 test('the web document is the player you open, with same-origin sheets and no native shell', async () => {
   const html = await text('apps/web/index.html');
   expect(html.startsWith('<!doctype html>\n<html lang="en">')).toStrictEqual(true);
-  expect(html.includes('<title>Gunmetal — music, movies and TV</title>')).toStrictEqual(true);
+  expect(html.includes('<title>Bytestream — music, movies and TV</title>')).toStrictEqual(true);
   expect(html.includes('name="description"')).toStrictEqual(true);
   expect(html.includes(DESCRIPTION)).toStrictEqual(true);
   expect(html.includes('<link rel="manifest" href="/site.webmanifest" />')).toStrictEqual(true);

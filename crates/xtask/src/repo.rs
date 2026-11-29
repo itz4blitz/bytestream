@@ -34,12 +34,12 @@ pub const BASELINE: &[(&str, i32)] = &[("Branch-Protection", 4), ("Signed-Releas
 /// Compromise-runbook commands, in the order owners run them. `repo` checks
 /// their presence and order only (SEC-OPS-072 also asks CI to run them).
 pub const COMPROMISE_COMMANDS: &[&str] = &[
-    "gunmetal audit verify",
-    "gunmetal keys rotate",
-    "gunmetal admin devices revoke-all",
-    "gunmetal admin users review",
-    "gunmetal restore --before COMPROMISE",
-    "gunmetal update",
+    "bytestream audit verify",
+    "bytestream keys rotate",
+    "bytestream admin devices revoke-all",
+    "bytestream admin users review",
+    "bytestream restore --before COMPROMISE",
+    "bytestream update",
 ];
 
 /// Status checks the `main` ruleset must require (SEC-SUP-018). The
@@ -58,51 +58,51 @@ pub const PROTECTED: &[&str] = &[
     "SECURITY.md",
     "clippy.toml",
     "compose.yml",
-    "crates/gunmetal-core/src/audit_event.rs",
-    "crates/gunmetal-core/src/authz/mod.rs",
-    "crates/gunmetal-core/src/client_context.rs",
-    "crates/gunmetal-core/src/crypto.rs",
-    "crates/gunmetal-core/src/formats/mod.rs",
-    "crates/gunmetal-core/src/http/mod.rs",
-    "crates/gunmetal-core/src/inflate.rs",
-    "crates/gunmetal-core/src/lib.rs",
-    "crates/gunmetal-core/src/provider/mod.rs",
-    "crates/gunmetal-core/src/retention.rs",
-    "crates/gunmetal-core/src/tags/mod.rs",
-    "crates/gunmetal-core/src/token/mod.rs",
-    "crates/gunmetal-core/src/webauthn/mod.rs",
-    "crates/gunmetal-durable/src/audit/mod.rs",
-    "crates/gunmetal-egress/src/lib.rs",
-    "crates/gunmetal-fs/src/sqlite.rs",
-    "crates/gunmetal-names/src/lib.rs",
-    "crates/gunmetal-plugins/src/lib.rs",
-    "crates/gunmetal-secrets/src/lib.rs",
-    "crates/gunmetal-server/security/policy.rs",
-    "crates/gunmetal-server/src/access/mod.rs",
-    "crates/gunmetal-server/src/audit_cli/mod.rs",
-    "crates/gunmetal-server/src/audit_sink/mod.rs",
-    "crates/gunmetal-server/src/backup/mod.rs",
-    "crates/gunmetal-server/src/erasure/mod.rs",
-    "crates/gunmetal-server/src/keys/mod.rs",
-    "crates/gunmetal-server/src/limiter/mod.rs",
-    "crates/gunmetal-server/src/limits/mod.rs",
-    "crates/gunmetal-server/src/listener.rs",
-    "crates/gunmetal-server/src/oidc/mod.rs",
-    "crates/gunmetal-server/src/passkey/mod.rs",
-    "crates/gunmetal-server/src/posture/mod.rs",
-    "crates/gunmetal-server/src/recovery/mod.rs",
-    "crates/gunmetal-server/src/recovery_codes/mod.rs",
-    "crates/gunmetal-server/src/restore/mod.rs",
-    "crates/gunmetal-server/src/routes.rs",
-    "crates/gunmetal-server/src/session/mod.rs",
-    "crates/gunmetal-server/src/setup/mod.rs",
-    "crates/gunmetal-server/src/shares/mod.rs",
-    "crates/gunmetal-server/src/signin/mod.rs",
-    "crates/gunmetal-server/src/stream/mod.rs",
-    "crates/gunmetal-server/src/users/mod.rs",
-    "crates/gunmetal-server/src/verifier/mod.rs",
-    "crates/gunmetal-server/tests/route_security/mod.rs",
-    "crates/gunmetal-worker/src/sandbox/mod.rs",
+    "crates/bytestream-core/src/audit_event.rs",
+    "crates/bytestream-core/src/authz/mod.rs",
+    "crates/bytestream-core/src/client_context.rs",
+    "crates/bytestream-core/src/crypto.rs",
+    "crates/bytestream-core/src/formats/mod.rs",
+    "crates/bytestream-core/src/http/mod.rs",
+    "crates/bytestream-core/src/inflate.rs",
+    "crates/bytestream-core/src/lib.rs",
+    "crates/bytestream-core/src/provider/mod.rs",
+    "crates/bytestream-core/src/retention.rs",
+    "crates/bytestream-core/src/tags/mod.rs",
+    "crates/bytestream-core/src/token/mod.rs",
+    "crates/bytestream-core/src/webauthn/mod.rs",
+    "crates/bytestream-durable/src/audit/mod.rs",
+    "crates/bytestream-egress/src/lib.rs",
+    "crates/bytestream-fs/src/sqlite.rs",
+    "crates/bytestream-names/src/lib.rs",
+    "crates/bytestream-plugins/src/lib.rs",
+    "crates/bytestream-secrets/src/lib.rs",
+    "crates/bytestream-server/security/policy.rs",
+    "crates/bytestream-server/src/access/mod.rs",
+    "crates/bytestream-server/src/audit_cli/mod.rs",
+    "crates/bytestream-server/src/audit_sink/mod.rs",
+    "crates/bytestream-server/src/backup/mod.rs",
+    "crates/bytestream-server/src/erasure/mod.rs",
+    "crates/bytestream-server/src/keys/mod.rs",
+    "crates/bytestream-server/src/limiter/mod.rs",
+    "crates/bytestream-server/src/limits/mod.rs",
+    "crates/bytestream-server/src/listener.rs",
+    "crates/bytestream-server/src/oidc/mod.rs",
+    "crates/bytestream-server/src/passkey/mod.rs",
+    "crates/bytestream-server/src/posture/mod.rs",
+    "crates/bytestream-server/src/recovery/mod.rs",
+    "crates/bytestream-server/src/recovery_codes/mod.rs",
+    "crates/bytestream-server/src/restore/mod.rs",
+    "crates/bytestream-server/src/routes.rs",
+    "crates/bytestream-server/src/session/mod.rs",
+    "crates/bytestream-server/src/setup/mod.rs",
+    "crates/bytestream-server/src/shares/mod.rs",
+    "crates/bytestream-server/src/signin/mod.rs",
+    "crates/bytestream-server/src/stream/mod.rs",
+    "crates/bytestream-server/src/users/mod.rs",
+    "crates/bytestream-server/src/verifier/mod.rs",
+    "crates/bytestream-server/tests/route_security/mod.rs",
+    "crates/bytestream-worker/src/sandbox/mod.rs",
     "deny.toml",
     "docs/adr/0001-architecture.md",
     "docs/runbooks/compromise.md",
@@ -1495,12 +1495,12 @@ jobs:
 # Compromise
 
 ```runbook
-gunmetal audit verify
-gunmetal keys rotate
-gunmetal admin devices revoke-all
-gunmetal admin users review
-gunmetal restore --before COMPROMISE
-gunmetal update
+bytestream audit verify
+bytestream keys rotate
+bytestream admin devices revoke-all
+bytestream admin users review
+bytestream restore --before COMPROMISE
+bytestream update
 ```
 ";
 
@@ -1711,51 +1711,51 @@ path = [\"fuzz/seeds/**\"]
             "SECURITY.md",
             "clippy.toml",
             "compose.yml",
-            "crates/gunmetal-core/src/audit_event.rs",
-            "crates/gunmetal-core/src/authz/mod.rs",
-            "crates/gunmetal-core/src/client_context.rs",
-            "crates/gunmetal-core/src/crypto.rs",
-            "crates/gunmetal-core/src/formats/mod.rs",
-            "crates/gunmetal-core/src/http/mod.rs",
-            "crates/gunmetal-core/src/inflate.rs",
-            "crates/gunmetal-core/src/lib.rs",
-            "crates/gunmetal-core/src/provider/mod.rs",
-            "crates/gunmetal-core/src/retention.rs",
-            "crates/gunmetal-core/src/tags/mod.rs",
-            "crates/gunmetal-core/src/token/mod.rs",
-            "crates/gunmetal-core/src/webauthn/mod.rs",
-            "crates/gunmetal-durable/src/audit/mod.rs",
-            "crates/gunmetal-egress/src/lib.rs",
-            "crates/gunmetal-fs/src/sqlite.rs",
-            "crates/gunmetal-names/src/lib.rs",
-            "crates/gunmetal-plugins/src/lib.rs",
-            "crates/gunmetal-secrets/src/lib.rs",
-            "crates/gunmetal-server/security/policy.rs",
-            "crates/gunmetal-server/src/access/mod.rs",
-            "crates/gunmetal-server/src/audit_cli/mod.rs",
-            "crates/gunmetal-server/src/audit_sink/mod.rs",
-            "crates/gunmetal-server/src/backup/mod.rs",
-            "crates/gunmetal-server/src/erasure/mod.rs",
-            "crates/gunmetal-server/src/keys/mod.rs",
-            "crates/gunmetal-server/src/limiter/mod.rs",
-            "crates/gunmetal-server/src/limits/mod.rs",
-            "crates/gunmetal-server/src/listener.rs",
-            "crates/gunmetal-server/src/oidc/mod.rs",
-            "crates/gunmetal-server/src/passkey/mod.rs",
-            "crates/gunmetal-server/src/posture/mod.rs",
-            "crates/gunmetal-server/src/recovery/mod.rs",
-            "crates/gunmetal-server/src/recovery_codes/mod.rs",
-            "crates/gunmetal-server/src/restore/mod.rs",
-            "crates/gunmetal-server/src/routes.rs",
-            "crates/gunmetal-server/src/session/mod.rs",
-            "crates/gunmetal-server/src/setup/mod.rs",
-            "crates/gunmetal-server/src/shares/mod.rs",
-            "crates/gunmetal-server/src/signin/mod.rs",
-            "crates/gunmetal-server/src/stream/mod.rs",
-            "crates/gunmetal-server/src/users/mod.rs",
-            "crates/gunmetal-server/src/verifier/mod.rs",
-            "crates/gunmetal-server/tests/route_security/mod.rs",
-            "crates/gunmetal-worker/src/sandbox/mod.rs",
+            "crates/bytestream-core/src/audit_event.rs",
+            "crates/bytestream-core/src/authz/mod.rs",
+            "crates/bytestream-core/src/client_context.rs",
+            "crates/bytestream-core/src/crypto.rs",
+            "crates/bytestream-core/src/formats/mod.rs",
+            "crates/bytestream-core/src/http/mod.rs",
+            "crates/bytestream-core/src/inflate.rs",
+            "crates/bytestream-core/src/lib.rs",
+            "crates/bytestream-core/src/provider/mod.rs",
+            "crates/bytestream-core/src/retention.rs",
+            "crates/bytestream-core/src/tags/mod.rs",
+            "crates/bytestream-core/src/token/mod.rs",
+            "crates/bytestream-core/src/webauthn/mod.rs",
+            "crates/bytestream-durable/src/audit/mod.rs",
+            "crates/bytestream-egress/src/lib.rs",
+            "crates/bytestream-fs/src/sqlite.rs",
+            "crates/bytestream-names/src/lib.rs",
+            "crates/bytestream-plugins/src/lib.rs",
+            "crates/bytestream-secrets/src/lib.rs",
+            "crates/bytestream-server/security/policy.rs",
+            "crates/bytestream-server/src/access/mod.rs",
+            "crates/bytestream-server/src/audit_cli/mod.rs",
+            "crates/bytestream-server/src/audit_sink/mod.rs",
+            "crates/bytestream-server/src/backup/mod.rs",
+            "crates/bytestream-server/src/erasure/mod.rs",
+            "crates/bytestream-server/src/keys/mod.rs",
+            "crates/bytestream-server/src/limiter/mod.rs",
+            "crates/bytestream-server/src/limits/mod.rs",
+            "crates/bytestream-server/src/listener.rs",
+            "crates/bytestream-server/src/oidc/mod.rs",
+            "crates/bytestream-server/src/passkey/mod.rs",
+            "crates/bytestream-server/src/posture/mod.rs",
+            "crates/bytestream-server/src/recovery/mod.rs",
+            "crates/bytestream-server/src/recovery_codes/mod.rs",
+            "crates/bytestream-server/src/restore/mod.rs",
+            "crates/bytestream-server/src/routes.rs",
+            "crates/bytestream-server/src/session/mod.rs",
+            "crates/bytestream-server/src/setup/mod.rs",
+            "crates/bytestream-server/src/shares/mod.rs",
+            "crates/bytestream-server/src/signin/mod.rs",
+            "crates/bytestream-server/src/stream/mod.rs",
+            "crates/bytestream-server/src/users/mod.rs",
+            "crates/bytestream-server/src/verifier/mod.rs",
+            "crates/bytestream-server/tests/route_security/mod.rs",
+            "crates/bytestream-worker/src/sandbox/mod.rs",
             "deny.toml",
             "docs/adr/0001-architecture.md",
             "docs/runbooks/compromise.md",
@@ -2674,24 +2674,24 @@ path = [\"fuzz/seeds/**\"]
         assert_eq!(commands, COMPROMISE_COMMANDS);
         assert_eq!(runbook_presence_and_order(&commands), []);
         assert_eq!(
-            runbook_presence_and_order(&["gunmetal update"]).first(),
+            runbook_presence_and_order(&["bytestream update"]).first(),
             Some(&Finding::MissingRunbookCommand {
-                command: "gunmetal audit verify".to_owned(),
+                command: "bytestream audit verify".to_owned(),
             })
         );
         let mut extra: Vec<&str> = COMPROMISE_COMMANDS.to_vec();
-        extra.push("gunmetal extra");
+        extra.push("bytestream extra");
         assert_eq!(
             runbook_presence_and_order(&extra),
             [Finding::MissingRunbookCommand {
-                command: "gunmetal extra".to_owned(),
+                command: "bytestream extra".to_owned(),
             }]
         );
         let wrong = ["wrong", "wrong", "wrong", "wrong", "wrong", "wrong"];
         assert_eq!(
             runbook_presence_and_order(&wrong).first(),
             Some(&Finding::MissingRunbookCommand {
-                command: "gunmetal audit verify".to_owned(),
+                command: "bytestream audit verify".to_owned(),
             })
         );
     }
@@ -2707,7 +2707,7 @@ path = [\"fuzz/seeds/**\"]
             })
         );
         let tree = passing()
-            .with("target/debug/gunmetal.so", "")
+            .with("target/debug/bytestream.so", "")
             .with("fuzz/seeds/ebml/payload.bin", "");
         assert_eq!(
             check(&tree, REVIEWED).into_iter().find(is_binary_finding),
@@ -2867,8 +2867,8 @@ path = [\"fuzz/seeds/**\"]
 
     #[test]
     fn protected_paths_and_scorecard_lists_match_the_plan() {
-        assert!(PROTECTED.contains(&"crates/gunmetal-core/src/crypto.rs"));
-        assert!(PROTECTED.contains(&"crates/gunmetal-server/src/listener.rs"));
+        assert!(PROTECTED.contains(&"crates/bytestream-core/src/crypto.rs"));
+        assert!(PROTECTED.contains(&"crates/bytestream-server/src/listener.rs"));
         assert!(PROTECTED.contains(&".github/CODEOWNERS"));
         assert!(MUST_BE_TEN.contains(&"Dangerous-Workflow"));
         assert!(MUST_BE_TEN.contains(&"Token-Permissions"));
@@ -2881,8 +2881,8 @@ path = [\"fuzz/seeds/**\"]
             BASELINE,
             &[("Branch-Protection", 4), ("Signed-Releases", -1),]
         );
-        assert_eq!(COMPROMISE_COMMANDS[0], "gunmetal audit verify");
-        assert_eq!(COMPROMISE_COMMANDS[5], "gunmetal update");
+        assert_eq!(COMPROMISE_COMMANDS[0], "bytestream audit verify");
+        assert_eq!(COMPROMISE_COMMANDS[5], "bytestream update");
         assert_eq!(COMPROMISE_COMMANDS.len(), 6);
     }
 
@@ -3141,12 +3141,12 @@ updates:
     #[test]
     fn runbook_permissions_variants_and_generated_filenames() {
         assert_eq!(
-            runbook_block("```runbook\ngunmetal audit verify\n"),
-            Some(vec!["gunmetal audit verify"])
+            runbook_block("```runbook\nbytestream audit verify\n"),
+            Some(vec!["bytestream audit verify"])
         );
         assert_eq!(
-            runbook_block("```runbook\n\ngunmetal audit verify\n```\n"),
-            Some(vec!["gunmetal audit verify"])
+            runbook_block("```runbook\n\nbytestream audit verify\n```\n"),
+            Some(vec!["bytestream audit verify"])
         );
         let text = workflow_text()
             .replace("permissions: {}", "permissions:{}")

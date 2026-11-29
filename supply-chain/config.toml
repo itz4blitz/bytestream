@@ -16,12 +16,12 @@ url = "https://raw.githubusercontent.com/mozilla/supply-chain/main/audits.toml"
 [[exemptions.adler2]]
 version = "2.0.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 for WP-128's streaming decompression helper in gunmetal-core (owner decision D-02); miniz_oxide's only dependency, the zlib checksum. This exemption is not the core allowlist review (SEC-SUP-025), which lands with WP-128. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 for WP-128's streaming decompression helper in bytestream-core (owner decision D-02); miniz_oxide's only dependency, the zlib checksum. This exemption is not the core allowlist review (SEC-SUP-025), which lands with WP-128. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.aead]]
 version = "0.6.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.autocfg]]
 version = "1.5.1"
@@ -31,112 +31,112 @@ notes = "Seeded by cargo vet init on 2026-10-02. Dev-only today. Replace with an
 [[exemptions.axum]]
 version = "0.8.9"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http (owner decision 7 / D-68). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http (owner decision 7 / D-68). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.axum-core]]
 version = "0.5.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); axum's request and response traits. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); axum's request and response traits. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.bitflags]]
 version = "2.13.2"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of gunmetal-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of bytestream-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.block-buffer]]
 version = "0.12.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with sha2 for gunmetal-core's crypto module (WP-122, owner decision D-02); a runtime dependency of the core through digest. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with sha2 for bytestream-core's crypto module (WP-122, owner decision D-02); a runtime dependency of the core through digest. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.bumpalo]]
 version = "3.20.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); the arena allocator inside wasm-bindgen-macro-support, which runs only while the compiler expands wasm-bindgen's macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); the arena allocator inside wasm-bindgen-macro-support, which runs only while the compiler expands wasm-bindgen's macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.bytes]]
 version = "1.12.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); the body buffer type of http and axum. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); the body buffer type of http and axum. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.cap-primitives]]
 version = "4.0.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.cap-std]]
 version = "4.0.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.cc]]
 version = "1.5.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.cfg-if]]
 version = "1.0.5"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02; raised to safe-to-deploy on 2026-10-03 because sha2 (WP-122) makes it a runtime dependency of gunmetal-core. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02; raised to safe-to-deploy on 2026-10-03 because sha2 (WP-122) makes it a runtime dependency of bytestream-core. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.chacha20]]
 version = "0.10.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.chacha20poly1305]]
 version = "0.11.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.cipher]]
 version = "0.5.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.cmov]]
 version = "0.5.4"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.cobs]]
 version = "0.3.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with postcard and serde for gunmetal-core's wire codec (WP-039, owner decision D-02); postcard's framing helper. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with postcard and serde for bytestream-core's wire codec (WP-039, owner decision D-02); postcard's framing helper. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.cpufeatures]]
 version = "0.3.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with sha2 for gunmetal-core's crypto module (WP-122, owner decision D-02); sha2 uses it to detect SHA CPU extensions. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with sha2 for bytestream-core's crypto module (WP-122, owner decision D-02); sha2 uses it to detect SHA CPU extensions. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.crypto-common]]
 version = "0.2.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with sha2 for gunmetal-core's crypto module (WP-122, owner decision D-02); a runtime dependency of the core through digest. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with sha2 for bytestream-core's crypto module (WP-122, owner decision D-02); a runtime dependency of the core through digest. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.ctutils]]
 version = "0.4.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.digest]]
 version = "0.11.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with sha2 for gunmetal-core's crypto module (WP-122, owner decision D-02); the trait crate sha2 implements. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with sha2 for bytestream-core's crypto module (WP-122, owner decision D-02); the trait crate sha2 implements. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.enumflags2]]
 version = "0.7.12"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-045 for gunmetal-worker (landlock; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-045 for bytestream-worker (landlock; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.enumflags2_derive]]
 version = "0.7.12"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-045 for gunmetal-worker (landlock; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-045 for bytestream-worker (landlock; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.errno]]
 version = "0.3.14"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of gunmetal-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of bytestream-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.fastrand]]
 version = "2.5.0"
@@ -146,27 +146,27 @@ notes = "Seeded by cargo vet init on 2026-10-02. Dev-only today. Replace with an
 [[exemptions.find-msvc-tools]]
 version = "0.1.14"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.fs-set-times]]
 version = "0.20.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.futures-core]]
 version = "0.3.34"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); the Stream trait behind tower and http-body-util. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); the Stream trait behind tower and http-body-util. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.futures-task]]
 version = "0.3.34"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); task helpers behind futures-util. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); task helpers behind futures-util. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.futures-util]]
 version = "0.3.34"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); future combinators used by axum and tower. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); future combinators used by axum and tower. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.getrandom]]
 version = "0.3.4"
@@ -181,147 +181,147 @@ notes = "Seeded by cargo vet init on 2026-10-02. Dev-only today. Replace with an
 [[exemptions.hkdf]]
 version = "0.13.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (HKDF-SHA-256; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (HKDF-SHA-256; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.hmac]]
 version = "0.13.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (HMAC-SHA-256; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (HMAC-SHA-256; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.http]]
 version = "1.5.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); the request, response and header types. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); the request, response and header types. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.http-body]]
 version = "1.1.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); the body trait. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); the body trait. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.http-body-util]]
 version = "0.1.5"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); body adapters. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); body adapters. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.hybrid-array]]
 version = "0.4.15"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with sha2 for gunmetal-core's crypto module (WP-122, owner decision D-02); a runtime dependency of the core through block-buffer and crypto-common. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with sha2 for bytestream-core's crypto module (WP-122, owner decision D-02); a runtime dependency of the core through block-buffer and crypto-common. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.inout]]
 version = "0.2.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.io-extras]]
 version = "0.19.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.io-lifetimes]]
 version = "2.0.4"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.io-lifetimes]]
 version = "3.0.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.ipnet]]
 version = "2.12.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.itoa]]
 version = "1.0.18"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum, http and serde_json (owner decision 7 / D-68, D-02); integer formatting. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum, http and serde_json (owner decision 7 / D-68, D-02); integer formatting. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.js-sys]]
 version = "0.3.106"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); bindings to JavaScript's built-in objects, which serde-wasm-bindgen builds and reads values with. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); bindings to JavaScript's built-in objects, which serde-wasm-bindgen builds and reads values with. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.landlock]]
 version = "0.4.7"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-045 for gunmetal-worker (owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-045 for bytestream-worker (owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.libc]]
 version = "0.2.190"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02; raised to safe-to-deploy on 2026-10-03 because sha2 (WP-122) makes it a runtime dependency of gunmetal-core on AArch64 Linux and Android, through cpufeatures, and WP-126 makes it a dependency of gunmetal-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02; raised to safe-to-deploy on 2026-10-03 because sha2 (WP-122) makes it a runtime dependency of bytestream-core on AArch64 Linux and Android, through cpufeatures, and WP-126 makes it a dependency of bytestream-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.libsqlite3-sys]]
 version = "0.38.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.linux-raw-sys]]
 version = "0.12.1"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of gunmetal-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of bytestream-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.matchit]]
 version = "0.8.4"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); axum's route matcher. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); axum's route matcher. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.maybe-owned]]
 version = "0.3.4"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.memchr]]
 version = "2.8.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum and serde_json (owner decision 7 / D-68, D-02); byte search. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum and serde_json (owner decision 7 / D-68, D-02); byte search. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.mime]]
 version = "0.3.17"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); media type names. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); media type names. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.miniz_oxide]]
 version = "0.9.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 for WP-128's streaming decompression helper in gunmetal-core (owner decision D-02; default features off). This exemption is not the core allowlist review (SEC-SUP-025), which lands with WP-128. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 for WP-128's streaming decompression helper in bytestream-core (owner decision D-02; default features off). This exemption is not the core allowlist review (SEC-SUP-025), which lands with WP-128. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.once_cell]]
 version = "1.21.4"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of gunmetal-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of bytestream-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.percent-encoding]]
 version = "2.3.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); path decoding. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); path decoding. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.pin-project-lite]]
 version = "0.2.17"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); pin projection macro by example, no proc-macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); pin projection macro by example, no proc-macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.pkg-config]]
 version = "0.3.34"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.poly1305]]
 version = "0.9.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.postcard]]
 version = "1.1.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 for gunmetal-core's wire codec (WP-039, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 for bytestream-core's wire codec (WP-039, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.proc-macro2]]
 version = "1.0.107"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-039's postcard and serde brought it into gunmetal-core's graph through serde_derive and thiserror-impl. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-039's postcard and serde brought it into bytestream-core's graph through serde_derive and thiserror-impl. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.proptest]]
 version = "1.11.0"
@@ -331,7 +331,7 @@ notes = "Seeded by cargo vet init on 2026-10-02. Dev-only today. Replace with an
 [[exemptions.quote]]
 version = "1.0.47"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 at safe-to-deploy, when WP-039's postcard and serde brought it into gunmetal-core's graph through serde_derive and thiserror-impl; imported audits cover it only for safe-to-run. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 at safe-to-deploy, when WP-039's postcard and serde brought it into bytestream-core's graph through serde_derive and thiserror-impl; imported audits cover it only for safe-to-run. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.r-efi]]
 version = "5.3.0"
@@ -371,17 +371,17 @@ notes = "Seeded by cargo vet init on 2026-10-02. Dev-only today. Replace with an
 [[exemptions.rusqlite]]
 version = "0.40.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.rustix]]
 version = "1.1.5"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of gunmetal-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of bytestream-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.rustversion]]
 version = "1.0.23"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); a procedural macro that wasm-bindgen and its build script test the compiler's version with. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); a procedural macro that wasm-bindgen and its build script test the compiler's version with. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.rusty-fork]]
 version = "0.3.1"
@@ -391,82 +391,82 @@ notes = "Seeded by cargo vet init on 2026-10-02. Dev-only today. Replace with an
 [[exemptions.seccompiler]]
 version = "0.5.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-045 for gunmetal-worker (owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-045 for bytestream-worker (owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde]]
 version = "1.0.229"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 for gunmetal-core's wire codec (WP-039, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 for bytestream-core's wire codec (WP-039, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde-wasm-bindgen]]
 version = "0.6.5"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); converts the facade's mirror values to and from JavaScript values, called by tsify's js feature. It has one publisher and no release since February 2024, which the decision accepts knowingly. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); converts the facade's mirror values to and from JavaScript values, called by tsify's js feature. It has one publisher and no release since February 2024, which the decision accepts knowingly. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde_core]]
 version = "1.0.229"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with postcard and serde for gunmetal-core's wire codec (WP-039, owner decision D-02); serde's data model. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with postcard and serde for bytestream-core's wire codec (WP-039, owner decision D-02); serde's data model. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde_derive]]
 version = "1.0.229"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with postcard and serde for gunmetal-core's wire codec (WP-039, owner decision D-02); serde_core names it under cfg(any()) to pin its version, and the core's tests derive with it. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with postcard and serde for bytestream-core's wire codec (WP-039, owner decision D-02); serde_core names it under cfg(any()) to pin its version, and the core's tests derive with it. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde_derive_internals]]
 version = "0.29.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); serde's own reader of serde attributes, which tsify-macros uses so that a declaration matches what serde writes. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); serde's own reader of serde attributes, which tsify-macros uses so that a declaration matches what serde writes. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde_json]]
 version = "1.0.151"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http (D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http (D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde_spanned]]
 version = "1.1.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-043 for gunmetal-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-043 for bytestream-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.sha2]]
 version = "0.11.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 for gunmetal-core's crypto module, its only user in the core (WP-122, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 for bytestream-core's crypto module, its only user in the core (WP-122, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.slab]]
 version = "0.4.12"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); storage behind futures-util. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); storage behind futures-util. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.smallvec]]
 version = "1.16.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.syn]]
 version = "2.0.119"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Raised to safe-to-deploy on 2026-10-03, when WP-045's landlock derive made it a runtime dependency of gunmetal-worker. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Raised to safe-to-deploy on 2026-10-03, when WP-045's landlock derive made it a runtime dependency of bytestream-worker. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.syn]]
 version = "3.0.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with postcard and serde for gunmetal-core's wire codec (WP-039, owner decision D-02); the parser behind serde_derive and thiserror-impl. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with postcard and serde for bytestream-core's wire codec (WP-039, owner decision D-02); the parser behind serde_derive and thiserror-impl. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.sync_wrapper]]
 version = "1.0.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); Sync wrapper used by axum-core and tower. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); Sync wrapper used by axum-core and tower. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.thiserror]]
 version = "2.0.21"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with postcard and serde for gunmetal-core's wire codec (WP-039, owner decision D-02); a dependency of cobs. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with postcard and serde for bytestream-core's wire codec (WP-039, owner decision D-02); a dependency of cobs. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.thiserror-impl]]
 version = "2.0.21"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with postcard and serde for gunmetal-core's wire codec (WP-039, owner decision D-02); thiserror's derive. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with postcard and serde for bytestream-core's wire codec (WP-039, owner decision D-02); thiserror's derive. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.tinyvec]]
 version = "1.13.3"
@@ -476,202 +476,202 @@ notes = "Added on 2026-10-03 with unicode-normalization for search folding and n
 [[exemptions.toml]]
 version = "1.1.6+spec-1.1.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-043 for gunmetal-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-043 for bytestream-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.toml_datetime]]
 version = "1.1.1+spec-1.1.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-043 for gunmetal-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-043 for bytestream-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.toml_parser]]
 version = "1.1.3+spec-1.1.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-043 for gunmetal-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-043 for bytestream-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.tower]]
 version = "0.5.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); the service utilities axum routes through. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); the service utilities axum routes through. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.tower-layer]]
 version = "0.3.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); the Layer trait. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); the Layer trait. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.tower-service]]
 version = "0.3.3"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by axum with default features off (owner decision 7 / D-68); the Service trait. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by axum with default features off (owner decision 7 / D-68); the Service trait. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.tsify]]
 version = "0.5.8"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); derives the TypeScript declaration of each mirror type and its conversions at the WebAssembly boundary. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); derives the TypeScript declaration of each mirror type and its conversions at the WebAssembly boundary. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.tsify-macros]]
 version = "0.5.8"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); tsify's derive macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); tsify's derive macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.typenum]]
 version = "1.20.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 with sha2 for gunmetal-core's crypto module (WP-122, owner decision D-02); a runtime dependency of the core through hybrid-array. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 with sha2 for bytestream-core's crypto module (WP-122, owner decision D-02); a runtime dependency of the core through hybrid-array. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.unicode-ident]]
 version = "1.0.26"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-039's postcard and serde brought it into gunmetal-core's graph through serde_derive and thiserror-impl. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-039's postcard and serde brought it into bytestream-core's graph through serde_derive and thiserror-impl. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.unicode-normalization]]
 version = "0.1.25"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 for gunmetal-core search folding and natural sort, its only user in the core (WP-036, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 for bytestream-core search folding and natural sort, its only user in the core (WP-036, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.universal-hash]]
 version = "0.6.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets (XChaCha20-Poly1305; record 9). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.wasm-bindgen]]
 version = "0.2.129"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); the binding layer between the facade and JavaScript (record 6). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); the binding layer between the facade and JavaScript (record 6). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.wasm-bindgen-macro]]
 version = "0.2.129"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); wasm-bindgen's attribute macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); wasm-bindgen's attribute macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.wasm-bindgen-macro-support]]
 version = "0.2.129"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); the code generator behind wasm-bindgen's attribute macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); the code generator behind wasm-bindgen's attribute macro. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.wasm-bindgen-shared]]
 version = "0.2.129"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-05 by WP-235 for gunmetal-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); the schema that wasm-bindgen, its macro and its command-line tool share. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); the schema that wasm-bindgen, its macro and its command-line tool share. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows-link]]
 version = "0.2.1"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of gunmetal-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of bytestream-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows-sys]]
 version = "0.59.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows-sys]]
 version = "0.60.2"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows-sys]]
 version = "0.61.2"
 criteria = "safe-to-deploy"
-notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of gunmetal-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Seeded by cargo vet init on 2026-10-02. Widened to safe-to-deploy on 2026-10-03, when WP-126 made it a dependency of bytestream-fs (cap-std, rustix, rusqlite). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows-targets]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows-targets]]
 version = "0.53.5"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_aarch64_gnullvm]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_aarch64_gnullvm]]
 version = "0.53.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_aarch64_msvc]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_aarch64_msvc]]
 version = "0.53.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_i686_gnu]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_i686_gnu]]
 version = "0.53.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_i686_gnullvm]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_i686_gnullvm]]
 version = "0.53.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_i686_msvc]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_i686_msvc]]
 version = "0.53.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_x86_64_gnu]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_x86_64_gnu]]
 version = "0.53.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_x86_64_gnullvm]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_x86_64_gnullvm]]
 version = "0.53.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_x86_64_msvc]]
 version = "0.52.6"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.windows_x86_64_msvc]]
 version = "0.53.1"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.winnow]]
 version = "1.0.4"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-043 for gunmetal-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-043 for bytestream-server (first use of workspace toml; owner decision 23). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.winx]]
 version = "0.36.4"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-126 for gunmetal-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-126 for bytestream-fs (cap-std, rustix, rusqlite; owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.zerocopy]]
 version = "0.8.59"
@@ -686,9 +686,9 @@ notes = "Seeded by cargo vet init on 2026-10-02. Dev-only today. Replace with an
 [[exemptions.zeroize]]
 version = "1.9.0"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-047 for gunmetal-secrets, pulled in by the zeroize features of chacha20poly1305, hmac and sha2 so key copies are wiped (SEC-TM-049, SEC-STD-023). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-047 for bytestream-secrets, pulled in by the zeroize features of chacha20poly1305, hmac and sha2 so key copies are wiped (SEC-TM-049, SEC-STD-023). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.zmij]]
 version = "1.0.23"
 criteria = "safe-to-deploy"
-notes = "Added on 2026-10-03 by WP-044 for gunmetal-http, pulled in by serde_json (D-02); it writes floating-point numbers as text. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
+notes = "Added on 2026-10-03 by WP-044 for bytestream-http, pulled in by serde_json (D-02); it writes floating-point numbers as text. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."

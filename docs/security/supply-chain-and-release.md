@@ -8,7 +8,7 @@ confirmed against a source in this pass is marked "(unverified)".
 
 ## Summary
 
-Gunmetal will be installed by people who are not security experts, often on
+Bytestream will be installed by people who are not security experts, often on
 a NAS that is reachable from the internet, and it will hold a household's
 viewing and listening history. If our build or release path is compromised,
 every one of those servers runs attacker code with access to that data and to
@@ -25,7 +25,7 @@ commit.
 
 The key decisions:
 
-1. **Few dependencies, all accounted for.** `gunmetal-core` ships inside
+1. **Few dependencies, all accounted for.** `bytestream-core` ships inside
    every client (UniFFI and WASM), so it keeps zero runtime dependencies
    unless an allowlist entry is reviewed. Every Rust dependency is checked by
    `cargo-deny` (advisories, licences, sources, build scripts) and recorded
@@ -56,7 +56,7 @@ The key decisions:
    NAS templates we publish ship with those settings, so the secure setup is
    the one people copy.
 6. **Advisories that reach admins without a central account.** Plex can
-   email owners because it knows who runs what; Gunmetal cannot. Fixes are
+   email owners because it knows who runs what; Bytestream cannot. Fixes are
    published as GitHub Security Advisories with a CVE, mirrored to OSV (and
    RustSec for any published crate), and pushed into the signed in-product
    feed that the dashboard shows. The update check is off until the admin
@@ -146,7 +146,7 @@ step 6.
 | SEC-SUP-006 | Secret-scanning push protection must be enabled for the repository, and no credential may be committed. | OSPS-BR-07.01; ASVS 5.0 13.3.1; CWE-798; CICD-SEC-6 | R1 | Settings-drift job; annual manual test that pushing a known test token pattern is blocked |
 | SEC-SUP-007 | Private vulnerability reporting must stay enabled, and `SECURITY.md` must state scope, supported versions, response timeframes (acknowledge within 7 days, triage within 14, fix or mitigation targeted within 90), the embargo and credit policy, and how CVEs are requested. | OSPS-VM-01.01, OSPS-VM-02.01, OSPS-VM-03.01; SSDF RV.1.3; ISO/IEC 29147:2018; ISO/IEC 30111:2019 | R1 | CI check that `SECURITY.md` contains each required section; settings-drift job checks private reporting; manual review at each release |
 | SEC-SUP-008 | The project site must serve `/.well-known/security.txt` over HTTPS with `Contact`, `Expires` (less than a year ahead), `Policy`, `Canonical` and `Preferred-Languages`. | RFC 9116 §2.5.2, §2.5.3, §2.5.5, §3 | R1 | Site build test validates the file; a scheduled job fetches the live file and fails 30 days before `Expires` |
-| SEC-SUP-009 | Every fixed vulnerability in Gunmetal must be published as a GitHub Security Advisory with a CVE requested, affected and fixed versions, CWE and CVSS v4.0 score, and added to the signed advisory feed (SEC-SUP-049) within 24 hours of the fixed release. | OSPS-VM-04.01; SSDF RV.2.2; CVSS v4.0 | R1 | Release workflow refuses to finish a release whose changelog lists a security fix without a linked advisory ID; integration test of feed generation from advisory data |
+| SEC-SUP-009 | Every fixed vulnerability in Bytestream must be published as a GitHub Security Advisory with a CVE requested, affected and fixed versions, CWE and CVSS v4.0 score, and added to the signed advisory feed (SEC-SUP-049) within 24 hours of the fixed release. | OSPS-VM-04.01; SSDF RV.2.2; CVSS v4.0 | R1 | Release workflow refuses to finish a release whose changelog lists a security fix without a linked advisory ID; integration test of feed generation from advisory data |
 | SEC-SUP-010 | Every `uses:` reference in workflows must be pinned to a full commit SHA, every container image used in CI or as a base image must be pinned by digest, and the repository's Actions policy must enforce SHA pinning. | CICD-SEC-3, CICD-SEC-8; Scorecard Pinned-Dependencies; CWE-829; A03:2025 | R1 | zizmor `unpinned-uses` and `unpinned-images` as a required check; settings-drift job checks the Actions policy |
 | SEC-SUP-011 | Tools installed in CI (cargo-llvm-cov, cargo-mutants, cargo-deny, cargo-vet, cargo-auditable, zizmor, reuse, scanners) must be pinned to exact versions and installed with checksum verification. | CWE-494; SSDF PO.3.2; CICD-SEC-3 | R1 | zizmor `unpinned-tools` and `adhoc-packages` as a required check |
 | SEC-SUP-012 | Every workflow must set `permissions: {}` at the top level and grant `contents: read`, write scopes, `id-token: write` or `attestations: write` only on the job that needs them. | OSPS-AC-04.01, OSPS-AC-04.02; CICD-SEC-5; Scorecard Token-Permissions | R1 | zizmor `excessive-permissions`; Scorecard Token-Permissions must score 10 (SEC-SUP-019) |
@@ -159,10 +159,10 @@ step 6.
 | SEC-SUP-019 | OpenSSF Scorecard must run weekly and on every push to `main`, and CI must fail if Dangerous-Workflow, Token-Permissions, Pinned-Dependencies, Binary-Artifacts, Security-Policy, Dependency-Update-Tool or License score below 10, or Branch-Protection, Signed-Releases or SBOM fall below their recorded baseline. | OpenSSF Scorecard v5 checks; OSPS-QA-03.01 | R1 | Scorecard action output parsed by an xtask check with unit tests over recorded result files |
 | SEC-SUP-020 | `Cargo.lock` must be committed, every cargo command in the gate, CI and release must run with `--locked`, and release compilation must also run `--offline` after a locked fetch. | OSPS-QA-02.01, OSPS-BR-05.01; SSDF PW.4.1; CWE-1357 | R1 | Gate self-test: a CI job edits a manifest without updating the lockfile and asserts the gate fails |
 | SEC-SUP-021 | `cargo deny check` (advisories, bans, licenses, sources) must pass on every pull request and daily on `main`, with vulnerabilities denied, `unmaintained = "all"`, `unsound = "all"`, `yanked = "deny"`, wildcards denied, and only the crates.io registry allowed (`unknown-registry` and `unknown-git` denied). | ASVS 5.0 15.2.1, 15.2.4; OSPS-VM-05.02, OSPS-VM-05.03; A03:2025; CWE-1395; CWE-1104 | R1 | Required status check; the daily run opens an issue on failure |
-| SEC-SUP-022 | Each ignored advisory must have an entry in `supply-chain/exceptions.toml` giving the advisory ID, why Gunmetal is not affected or how it is mitigated, an owner and a review-by date at most 90 days ahead; CI must fail on an ignore without an entry or past its date. | ASVS 5.0 15.1.1; OSPS-VM-05.01; OSPS-VM-04.02 | R1 | xtask check with unit tests (missing entry, expired date, malformed ID, entry with no matching ignore) |
+| SEC-SUP-022 | Each ignored advisory must have an entry in `supply-chain/exceptions.toml` giving the advisory ID, why Bytestream is not affected or how it is mitigated, an owner and a review-by date at most 90 days ahead; CI must fail on an ignore without an entry or past its date. | ASVS 5.0 15.1.1; OSPS-VM-05.01; OSPS-VM-04.02 | R1 | xtask check with unit tests (missing entry, expired date, malformed ID, entry with no matching ignore) |
 | SEC-SUP-023 | Vulnerable dependencies must be remediated within documented times: critical or high and reachable from shipped code, a fixed release within 7 days of the advisory; medium within 30 days; low within 90 days; an unmaintained crate replaced, forked or justified within 180 days. | ASVS 5.0 15.1.1, 15.2.1; OSPS-VM-05.01; SSDF RV.2.2 | R1 | The daily cargo-deny issue records its opening date; the release checklist's manual step confirms no issue is past its deadline |
 | SEC-SUP-024 | Every crate in the dependency graph must be covered in `cargo-vet` by an audit (`safe-to-deploy` for normal and build dependencies, `safe-to-run` for dev-dependencies) from the project or an imported trusted auditor set, or by a time-limited exemption; the reasoning for each new runtime dependency must be written in the pull request using the dependency checklist. | SSDF PW.4.1, PW.4.4; OSPS-DO-06.01; A03:2025; CWE-1357 | R1 | `cargo vet --locked` as a required status check; code-owner review of `supply-chain/` (SEC-SUP-005) |
-| SEC-SUP-025 | `gunmetal-core` must have no normal dependencies except those in a reviewed allowlist (empty today), because it is compiled into every client. | ASVS 5.0 15.1.4; CWE-1357; ADR 1 decision 2 | R1 | xtask check comparing `cargo tree -p gunmetal-core -e normal` with the allowlist, with unit tests |
+| SEC-SUP-025 | `bytestream-core` must have no normal dependencies except those in a reviewed allowlist (empty today), because it is compiled into every client. | ASVS 5.0 15.1.4; CWE-1357; ADR 1 decision 2 | R1 | xtask check comparing `cargo tree -p bytestream-core -e normal` with the allowlist, with unit tests |
 | SEC-SUP-026 | Only crates on a reviewed allowlist may have build scripts, native executables in build-time crates must be denied (`[bans.build]` with `executables = "deny"` and `include-dependencies = true`), and no workspace build script may read test fixtures or touch the network. | A08:2025; CWE-506; CWE-829; CICD-SEC-3 | R1 | `cargo deny check bans`; xtask test that scans workspace `build.rs` files for fixture paths and network APIs |
 | SEC-SUP-027 | A pull request that adds or changes a crate version published less than 7 days earlier must fail unless it carries an override label approved by a code owner (used for urgent security fixes). | A03:2025; CWE-1357; SSDF PW.4.4 | R1 | xtask check that diffs `Cargo.lock` and reads publish times from the crates.io API, unit-tested against recorded API responses |
 | SEC-SUP-028 | Dependabot must cover the cargo, github-actions, docker and (once it exists) JavaScript ecosystems with grouped weekly version updates and `cooldown.default-days` of at least 7; security updates are not delayed. | Scorecard Dependency-Update-Tool; OSPS-VM-05.03 | R1 | zizmor `dependabot-cooldown` and `dependabot-execution`; xtask lint of `dependabot.yml` |
@@ -198,8 +198,8 @@ step 6.
 | SEC-SUP-058 | The server must publish a minimum native-client version and refuse sessions from client versions named as vulnerable in the signed advisory feed, with an "update this app" screen that works with a remote and links to the right store. | MASVS-CODE-2 | R2 | Integration test with a vulnerable client version; UI test of the screen on TV focus navigation |
 | SEC-SUP-059 | App signing keys must live only in hardware tokens or the store's key service (Play App Signing with a separate upload key), and the release workflow must check that each built app's signing certificate matches the published fingerprint. | MASVS-RESILIENCE-2; SSDF PS.1.1; CWE-522 | R2 | Release step runs the platform's signature check (for example `apksigner verify --print-certs`) and compares with the documented fingerprint; manual key-custody review per release |
 | SEC-SUP-060 | Native build dependencies must be locked and checksum-verified: Gradle dependency verification metadata and wrapper checksum validation, committed `Podfile.lock` and `Package.resolved`, and libmpv and its libraries built from source archives pinned by SHA-256. | A03:2025; CWE-494; SSDF PW.4.4 | R2 | CI builds with strict dependency verification; wrapper validation step; xtask hash check of vendored source archives |
-| SEC-SUP-061 | Official packages must ship an FFmpeg built from a SHA-256-pinned source archive with a recorded configure line that never enables non-free components, listed in the SBOM and tracked for advisories; whichever FFmpeg runs, the server must report its version and build in `gunmetal doctor`. | A03:2025; CWE-1395; CWE-494; ASVS 5.0 15.2.5 | R2 | xtask hash and configure-line check; SBOM comparator; doctor integration test |
-| SEC-SUP-062 | Each release must publish a VEX document for advisories that affect a dependency but not Gunmetal. | OSPS-VM-04.02; CycloneDX 1.7 | R2 | CI validates the VEX document and checks every entry in `supply-chain/exceptions.toml` appears in it |
+| SEC-SUP-061 | Official packages must ship an FFmpeg built from a SHA-256-pinned source archive with a recorded configure line that never enables non-free components, listed in the SBOM and tracked for advisories; whichever FFmpeg runs, the server must report its version and build in `bytestream doctor`. | A03:2025; CWE-1395; CWE-494; ASVS 5.0 15.2.5 | R2 | xtask hash and configure-line check; SBOM comparator; doctor integration test |
+| SEC-SUP-062 | Each release must publish a VEX document for advisories that affect a dependency but not Bytestream. | OSPS-VM-04.02; CycloneDX 1.7 | R2 | CI validates the VEX document and checks every entry in `supply-chain/exceptions.toml` appears in it |
 | SEC-SUP-063 | Windows and macOS binaries must be code-signed (and notarised on macOS) in the release environment, carry the same provenance and checksums as Linux builds, and be checked for a valid signature before publishing. | SSDF PS.2.1; OSPS-BR-06.01 | Later | Release step verifies the platform signatures; post-release verification job |
 | SEC-SUP-064 | Automatic installation of server updates must be opt-in, verify the target through TUF and its provenance, never install a lower version automatically (a manual downgrade stays an explicit admin action), keep the previous binary, snapshot the database before migrating, roll back automatically when the health check fails, and be unavailable inside containers. | TUF 1.0.36; CWE-494; CWE-1329; MASVS-CODE-2 (by analogy) | Later | Integration tests with fake releases (downgrade refused, bad signature refused, failed start rolled back); end-to-end upgrade and rollback test |
 | SEC-SUP-065 | The desktop shell's updater must verify signatures before installing, refuse downgrades and use the same TUF repository. | TUF 1.0.36; CWE-347; CWE-494 | Later | Integration tests with tampered and older updates |
@@ -334,7 +334,7 @@ from GitHub Actions.
 what test needs it; why a few dozen lines of our own code would not do;
 who maintains it and how many people can publish it; whether it has a
 build script, proc-macros or `unsafe`; its licence; how many transitive
-crates it adds; whether an imported audit exists. `gunmetal-core` stays
+crates it adds; whether an imported audit exists. `bytestream-core` stays
 dependency-free unless an allowlist entry is approved. A `deny.toml`
 outline:
 
@@ -365,7 +365,7 @@ unknown-registry = "deny"
 unknown-git = "deny"
 ```
 
-Today's graph is `gunmetal-core` plus proptest and its dev-only tree, which
+Today's graph is `bytestream-core` plus proptest and its dev-only tree, which
 already includes crates with build scripts and a proc-macro; seed the
 allowlist and the cargo-vet exemptions from the real graph, not from this
 document. For cargo-vet, import audits from organisations that publish them
@@ -445,13 +445,13 @@ digest for each release. For people who do verify, the docs give commands
 in this shape (identity values are examples to adapt):
 
 ```bash
-gh attestation verify gunmetal-x86_64-linux.tar.gz \
-  --repo PremierStudio/gunmetal \
-  --signer-workflow PremierStudio/gunmetal/.github/workflows/build.yml
+gh attestation verify bytestream-x86_64-linux.tar.gz \
+  --repo itz4blitz/bytestream \
+  --signer-workflow itz4blitz/bytestream/.github/workflows/build.yml
 
-cosign verify ghcr.io/premierstudio/gunmetal@sha256:<digest> \
+cosign verify ghcr.io/premierstudio/bytestream@sha256:<digest> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity-regexp '^https://github.com/PremierStudio/gunmetal/\.github/workflows/build\.yml@refs/tags/v'
+  --certificate-identity-regexp '^https://github.com/itz4blitz/bytestream/\.github/workflows/build\.yml@refs/tags/v'
 ```
 
 SBOMs are CycloneDX 1.7 JSON (released October 2025; SPDX 3.1 was still a
@@ -464,17 +464,17 @@ existing scanners can see what is inside a running server.
 
 ```dockerfile
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:<digest>
-COPY gunmetal /usr/local/bin/gunmetal
+COPY bytestream /usr/local/bin/bytestream
 USER 65532:65532
-ENTRYPOINT ["/usr/local/bin/gunmetal", "serve"]
+ENTRYPOINT ["/usr/local/bin/bytestream", "serve"]
 ```
 
 The compose template we publish:
 
 ```yaml
 services:
-  gunmetal:
-    image: ghcr.io/premierstudio/gunmetal:1
+  bytestream:
+    image: ghcr.io/premierstudio/bytestream:1
     user: "1000:1000"            # match the owner of your media files
     read_only: true
     cap_drop: [ALL]
@@ -494,7 +494,7 @@ services:
 - NAS users fight with file ownership, which is why many images start as
   root and drop privileges. We do not: the templates expose the user and
   group, the docs show the Unraid (`99:100`) and Synology values, and
-  `gunmetal doctor` names the exact unreadable path and the user it runs as.
+  `bytestream doctor` names the exact unreadable path and the user it runs as.
 - The R2 transcode sandbox must work inside this container with no extra
   privileges. Docker's default seccomp profile blocks creating user
   namespaces without extra capabilities (unverified for every runtime), so
@@ -507,7 +507,7 @@ services:
 ### 10. Updates and advisories
 
 The feed is a TUF repository served as static files from the project site
-(ADR 1, decision 9), for example under `https://gunmetal.tv/tuf/`.
+(ADR 1, decision 9), for example under `https://bytestream.sh/tuf/`.
 
 | Role | Signs | Key | Expiry |
 |---|---|---|---|
@@ -533,7 +533,7 @@ The feed is a TUF repository served as static files from the project site
   first-run choice says so in one sentence.
 - Clock trouble is common on NAS boxes. When metadata looks expired because
   the local clock is wrong, the dashboard says "your server's clock appears
-  to be wrong" rather than "update feed invalid", and `gunmetal doctor`
+  to be wrong" rather than "update feed invalid", and `bytestream doctor`
   already checks the clock (OPS-10).
 - What admins see: a small badge for a new version; a banner for an
   advisory that matches the installed version, saying how bad it is and
@@ -571,7 +571,7 @@ The flow for a report:
 5. If a published crate is affected, also file with RustSec; GitHub's
    database flows into OSV automatically.
 6. Vulnerabilities in our dependencies go to their maintainers privately; if
-   Gunmetal users are affected, we publish our own advisory pointing to the
+   Bytestream users are affected, we publish our own advisory pointing to the
    upstream one.
 
 Do not depend on any single identifier system. The CVE programme nearly
@@ -706,7 +706,7 @@ chain.
 - **Automatic updates without rollback.** Same incident: automatic channels
   spread a broken build quickly.
 - **Update checks that identify the installation.** They become telemetry.
-  Gunmetal's check is a static fetch (SEC-SUP-051).
+  Bytestream's check is a static fetch (SEC-SUP-051).
 - **Ignoring an advisory forever.** Every exception expires (SEC-SUP-022).
 - **Over-the-air app updates without signatures.** They create a second,
   weaker distribution channel next to the stores (SEC-SUP-057).
@@ -767,7 +767,7 @@ chain.
     until someone needs it, but reserve the names now. Trade-off: none
     beyond the reservation chores.
 13. **Cyber Resilience Act status.** Is Premier Studio a manufacturer
-    (monetising Gunmetal through hosting, support or paid features), an
+    (monetising Bytestream through hosting, support or paid features), an
     open-source steward, or neither? This needs legal advice; reporting
     deadlines for manufacturers have applied since 11 September 2026.
 14. **Who sees the version.** Recommendation: show version and commit only

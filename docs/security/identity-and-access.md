@@ -8,7 +8,7 @@ security advisories and CVE records. The shared web-search budget ran out
 part-way through, so later checks were made by fetching primary pages
 directly. Anything not confirmed is marked "(unverified)".
 
-This document designs who can use a Gunmetal server and what they can do.
+This document designs who can use a Bytestream server and what they can do.
 The architecture records fix only four things: no central account,
 passkeys and OIDC, device-bound keys, and remote access over iroh (record
 1, decision 7), plus random IDs, per-object authorisation and short-lived
@@ -21,7 +21,7 @@ architecture record.
 **One owner, capabilities rather than roles, and credentials kept apart from
 people.** A server has exactly one owner, any number of administrators,
 household members, managed profiles for children, and guests from outside
-the household. Devices, API clients, plugins, other Gunmetal servers and
+the household. Devices, API clients, plugins, other Bytestream servers and
 holders of public links are principals too, each with a hard ceiling on
 what it can ever do. Roles are only presets: every check tests a named
 capability, and nobody can grant a capability they do not hold. The data
@@ -162,7 +162,7 @@ Later. Any of them that ships earlier brings its requirements with it.
 | SEC-IAM-004 | Accounts, credential public keys, devices, grants, invitations, policies and the security log must live in durable storage that cache rebuilds never touch and that every backup includes. | ASVS 14.1.1, 14.1.2; record 1 decision 5 (needs extending) | R1 | Integration test: rebuild the cache from the media files and assert every identity row and log entry is unchanged; backup and restore round trip |
 | SEC-IAM-005 | The server must ship with no default account, password, token or API key, and must hold no credential that a person did not enrol. | ASVS 6.3.2, 13.2.3; A07:2025; CWE-1392, CWE-1393, CWE-798; UK PSTI regime (in force 29 April 2024, context only) | R1 | Integration test on an empty data directory (zero accounts and credentials after start); CI secret scan over the repository and release artefacts |
 | SEC-IAM-006 | Until it is claimed, the server must answer only the claim page, its static assets and a health check, and must refuse every other route. | ASVS 8.2.1; A01:2025; CWE-306, CWE-1188 | R1 | Route-table integration test against an unclaimed server |
-| SEC-IAM-007 | The claim code must have 128 bits from a CSPRNG, be single use, and expire 24 hours after it is generated (a restart does not change it). It must be shown only through host-side channels: process output and journal, a terminal QR code and a claim URL that carries the code in its fragment (`https://<name>/claim#<code>`), a file readable only by the service user, and `gunmetal claim-code`, which mints a new code once the old one has expired. A typed fallback must use grouped base32 with a checksum. The code must never appear in a network response or the security log, and failed attempts must never rotate or invalidate it. A native client may claim with a short numeric code only through the PAKE of SEC-OPS-010. | ASVS 6.4.1, 6.5.1, 6.5.3, 11.5.1, 16.2.5; SP 800-63B-4 §4.1.2.2; CWE-330, CWE-532, CWE-276 | R1 | Property test of the generator (length, alphabet, checksum) with the RNG injected; integration tests of file mode, expiry with an injected clock, single use and `claim-code` minting; canary crawl of every unauthenticated route; integration test that 50 wrong attempts from a hostile LAN source leave the code valid and undelayed for the owner on another source and on loopback |
+| SEC-IAM-007 | The claim code must have 128 bits from a CSPRNG, be single use, and expire 24 hours after it is generated (a restart does not change it). It must be shown only through host-side channels: process output and journal, a terminal QR code and a claim URL that carries the code in its fragment (`https://<name>/claim#<code>`), a file readable only by the service user, and `bytestream claim-code`, which mints a new code once the old one has expired. A typed fallback must use grouped base32 with a checksum. The code must never appear in a network response or the security log, and failed attempts must never rotate or invalidate it. A native client may claim with a short numeric code only through the PAKE of SEC-OPS-010. | ASVS 6.4.1, 6.5.1, 6.5.3, 11.5.1, 16.2.5; SP 800-63B-4 §4.1.2.2; CWE-330, CWE-532, CWE-276 | R1 | Property test of the generator (length, alphabet, checksum) with the RNG injected; integration tests of file mode, expiry with an injected clock, single use and `claim-code` minting; canary crawl of every unauthenticated route; integration test that 50 wrong attempts from a hostile LAN source leave the code valid and undelayed for the owner on another source and on loopback |
 | SEC-IAM-008 | The claim code must be accepted only from loopback or from a secure context on a configured origin (never through pairing or the browser edge), compared in constant time, and delayed per source on the SEC-API-056 schedule, with no server-wide limit that one source can exhaust; loopback is never delayed. | ASVS 2.4.1, 6.3.1, 11.2.4; CWE-307, CWE-208 | R1 | Integration tests: plain HTTP from a LAN peer refused (SEC-NET-001); a hostile source's failures do not delay another source or loopback; unit test pinning the constant-time comparator, mutation-tested |
 | SEC-IAM-009 | Claiming must consume the code, create the owner and enrol the owner's first credential in one transaction, after which every setup route must return 404 permanently, including after restart and restore. | ASVS 2.3.1, 2.3.3, 15.4.2; CWE-841, CWE-367 | R1 | Integration test with two concurrent claims (exactly one succeeds); restart and restore tests that setup stays gone; generalised to every single-use secret by SEC-STD-029 |
 | SEC-IAM-010 | The server must reject any request whose Host or :authority value is not a configured origin, a loopback name, or an address it is bound to. | A01:2025, A02:2025; CWE-346 | R1 | Integration test with a foreign Host header, shaped like DNS rebinding, against the claim page and the API |
@@ -190,7 +190,7 @@ Later. Any of them that ships earlier brings its requirements with it.
 | SEC-IAM-032 | Server-side calls to an OIDC provider must verify TLS certificates and must not follow redirects to another host, and the server must never fetch a URL taken from a claim. | ASVS 12.3.2, 13.2.4, 15.3.2; A01:2025; API7:2023; CWE-295, CWE-918 | R1.2 | Integration tests: a provider with an untrusted certificate fails closed; a cross-host redirect is refused; a picture claim pointing at an internal address causes no request |
 | SEC-IAM-033 | The OIDC redirect URI must be one exact registered URL on the configured origin, and any post-sign-in return target must be a relative path from an allowlist of client routes. | ASVS 3.7.2, 10.4.1; RFC 9700 §2.1; CWE-601, CWE-79 | R1.2 | Property test generating hostile return targets (javascript: and data: schemes, //host, /\host, encoded and mixed forms), all rejected |
 | SEC-IAM-034 | Each authorization request must be bound to the one provider it was sent to, and the iss response parameter must be checked whenever the provider advertises RFC 9207 support. | ASVS 10.2.2; RFC 9207; RFC 9700 §2.1 | R1.2 | Integration test with two configured providers attempting a mix-up |
-| SEC-IAM-035 | Sessions created through OIDC must have lifetimes set by Gunmetal, and disabling the account or removing its OIDC link must end every session created through that link. | ASVS 7.1.3, 7.4.2, 7.6.1 | R1.2 | Integration test |
+| SEC-IAM-035 | Sessions created through OIDC must have lifetimes set by Bytestream, and disabling the account or removing its OIDC link must end every session created through that link. | ASVS 7.1.3, 7.4.2, 7.6.1 | R1.2 | Integration test |
 | SEC-IAM-036 | Administrator elevation for an account with no passkey must require a fresh provider sign-in (max_age=0) whose auth_time is less than 5 minutes old, and must otherwise be refused; it never satisfies a fresh-uv action or the owner role (SEC-IAM-107). | ASVS 6.8.4, 7.5.3, 10.3.4 | R1.2 | Integration test with a provider that ignores max_age (elevation refused) |
 | SEC-IAM-037 | First-party session and access tokens must be opaque values with at least 256 bits from a CSPRNG, stored server-side only as SHA-256 hashes and checked by lookup on every request; first-party sessions must not be JWTs. | ASVS 7.2.1, 7.2.2, 7.2.3, 11.5.1; CWE-330, CWE-312 | R1 | Unit test of the generator; integration tests that the database holds no raw token and a modified token fails |
 | SEC-IAM-038 | A new session token must be issued at sign-in, at elevation and at every profile switch, and the previous token must stop working. | ASVS 7.2.4; CWE-384 | R1 | Integration test |
@@ -267,7 +267,7 @@ Later. Any of them that ships earlier brings its requirements with it.
 | SEC-IAM-109 | Household-class devices must by default be usable only on local-direct path classes (SEC-NET-024); one that appears on a remote path must be suspended and the household's adults alerted. A household device unused for 30 days must become dormant: its key stays enrolled but is refused until any adult approves it again with one tap from a personal device; a device dormant for 365 days must be deleted. | ASVS 6.5.6, 7.3.1, 8.4.2; CWE-613 | R2 | Integration test that a household device key presented over the edge or a public proxy is refused and suspended; injected-clock tests of dormancy, reactivation and deletion |
 | SEC-IAM-110 | On a household device, an adult profile's Activity data (history, continue watching, private playlists) must stay hidden until a PIN or an approval from that adult's phone unlocks the profile for the session, while browsing and playback stay one tap; adding an adult profile to a TV must preselect "Add a PIN". | MASVS-PRIVACY-1; ASVS 8.2.2; CWE-359 | R2 | End-to-end test on the TV build; component test of the preselected PIN step |
 
-**Bound by requirements in [standards-coverage.md](standards-coverage.md).** SEC-STD-006 (the identity architecture record), SEC-STD-008 (user-chosen secrets that remain: share-link passwords and backup passphrases), SEC-STD-025 (OIDC scopes and logout), SEC-STD-026 (Gunmetal is not an OAuth server or OpenID Provider), SEC-STD-027 (no prompts an outsider can trigger) and SEC-STD-029 (single-use secrets under concurrency).
+**Bound by requirements in [standards-coverage.md](standards-coverage.md).** SEC-STD-006 (the identity architecture record), SEC-STD-008 (user-chosen secrets that remain: share-link passwords and backup passphrases), SEC-STD-025 (OIDC scopes and logout), SEC-STD-026 (Bytestream is not an OAuth server or OpenID Provider), SEC-STD-027 (no prompts an outsider can trigger) and SEC-STD-029 (single-use secrets under concurrency).
 The 2026-10-02 challenge review merged duplicated controls into one owner each; withdrawn rows above say where their content went, and [threat-model.md](threat-model.md#control-ownership) lists every owner.
 
 ## Design guidance
@@ -289,7 +289,7 @@ a shared household device, a principal in its own right.
 | Device | A phone, TV or desktop app with a device key. Personal devices belong to one account; household devices belong to the household | Device key | Capped by device class and key protection level | R2 |
 | API client | A script or third-party app | API key or app password | Declared scope within the creator's capabilities; never administrator | Later |
 | Plugin | Code the owner installed | Runs under the plugin host with a manifest | Manifest capabilities; never identity capabilities | Later |
-| Peer server | Another Gunmetal server | Pinned iroh endpoint ID approved by both owners | Named data flows only | Later |
+| Peer server | Another Bytestream server | Pinned iroh endpoint ID approved by both owners | Named data flows only | Later |
 | Anonymous link holder | Someone holding a public share link | The link secret | One object | Later |
 
 ### 2. Data model sketch
@@ -370,7 +370,7 @@ uploads only, never names or paths.
    keys into the key file (SEC-IAM-100) and a claim code (SEC-IAM-007). It
    prints the claim URL or URLs and the code to the console. For release 2
    it also prints a terminal QR code for the native-app path. A
-   `gunmetal claim-code` command prints the code again from the 0600 file,
+   `bytestream claim-code` command prints the code again from the 0600 file,
    for containers and NAS packages whose console is hard to reach.
 2. Until claimed, the server serves the claim page, its assets and a health
    check only (SEC-IAM-006). Scanning may start, but nothing is served.
@@ -436,7 +436,7 @@ Cross-device sign-in (scanning a QR code with a phone) covers shared
 computers. Where browsers support them, use the L3 signal methods
 (§5.1.10) to tell authenticators when a credential has been removed.
 `webauthn-rs` is a candidate Rust library (maintenance status unverified);
-whichever library is chosen, Gunmetal's own fixture tests pin its behaviour
+whichever library is chosen, Bytestream's own fixture tests pin its behaviour
 (SEC-IAM-018).
 
 **OIDC (R1).** The owner configures each provider: issuer URL, client ID,
@@ -494,7 +494,7 @@ reset by email or leak from a backup.
 3. The TV shows a large QR code and the code beneath it. The QR code holds
    the approval URL, the user code and the identity key of the server the
    TV is talking to (SEC-IAM-057).
-4. The user scans the QR code with the Gunmetal app, or with the phone's
+4. The user scans the QR code with the Bytestream app, or with the phone's
    camera, which opens the approval page on the server's own HTTPS origin
    (SEC-IAM-057). If the server identity in the QR code differs from the
    one the app has pinned, an impostor is in the middle, and the app
@@ -523,7 +523,7 @@ code; a link will not do (SEC-IAM-060). Every new device triggers an alert
 on the account's other devices (SEC-IAM-098). Approval needs a fresh
 biometric. Administrator grants are never available through any pairing
 flow, and household grants never through a remote or typed-code enrolment. Microsoft's advice after Storm-2372 was to block the device-code
-flow wherever possible. In Gunmetal it is limited to keyboardless devices.
+flow wherever possible. In Bytestream it is limited to keyboardless devices.
 Phones and computers use passkeys or the QR handoff.
 
 **Smart TVs on the web build (Samsung, LG).** These hold a non-extractable
@@ -593,12 +593,12 @@ once other browsers ship it, and never depend on it.
 - **PINs are a lock on switching, not a credential** (SEC-IAM-063). They
   are 4 to 8 digits, optional, checked by the server and throttled
   (SEC-IAM-062). NIST's minimum for an activation secret is 4 characters,
-  with 6 preferred (§3.2.10). Gunmetal does not use the PIN as an
+  with 6 preferred (§3.2.10). Bytestream does not use the PIN as an
   authenticator, only as a speed bump, so 4 digits is acceptable when
   combined with server-side throttling. When an adult's profile is added to
   a household device, the setup offers a PIN with one tap. Plex's own
   support page warns that without a PIN on the admin's account, "a user
-  could switch to you and edit server settings". In Gunmetal that cannot
+  could switch to you and edit server settings". In Bytestream that cannot
   happen, because household devices never carry administrator
   capabilities.
 - **Kids mode.** A household device can be locked to a managed profile. It
@@ -624,7 +624,7 @@ once other browsers ship it, and never depend on it.
 ### 10. The authorisation engine
 
 - **One function.** `decide(principal, ceilings, action, resource, context)
-  -> Decision` lives in `gunmetal-core`. It is pure and total, and matches
+  -> Decision` lives in `bytestream-core`. It is pure and total, and matches
   exhaustively on closed enums, so adding an action fails to compile until
   someone decides it (SEC-IAM-068). The context carries time, transport and
   elevation, and transport can only narrow (SEC-IAM-013). Errors become
@@ -667,7 +667,7 @@ once other browsers ship it, and never depend on it.
   (SEC-IAM-078 to 080). In release 1 they can reach the server only if the
   owner exposes HTTPS. From release 2 the native apps connect over iroh
   with no open ports.
-- **A friend with their own Gunmetal server** gets exactly the same: a
+- **A friend with their own Bytestream server** gets exactly the same: a
   guest account here, with their own credentials. Their app holds both
   servers, with a separate key for each, and merges them in the interface.
   Their server takes no part, so its administrator cannot impersonate them
@@ -680,7 +680,7 @@ once other browsers ship it, and never depend on it.
 - **Invitation links.** The secret sits in the URL fragment, so it never
   appears in a request line or a server log. The landing page on the
   owner's server reads the fragment in script and posts it. If release 2
-  uses a static page on gunmetal.tv to open the app, that page must be
+  uses a static page on bytestream.sh to open the app, that page must be
   static, with no third-party script and a strict CSP. A compromised page
   could steal unredeemed invitations, so the inviter is told when an
   invitation is redeemed and by which device.
@@ -695,7 +695,7 @@ once other browsers ship it, and never depend on it.
   credential is rejected (SEC-IAM-002), the same rule as OpenSubsonic's
   "conflicting authentication" error.
 - **Adapters** follow SEC-IAM-084 and 085. The OpenSubsonic API key
-  extension tells servers to deprecate token-and-salt sign-in, and Gunmetal
+  extension tells servers to deprecate token-and-salt sign-in, and Bytestream
   should support only the API key by default. Navidrome keeps reversible
   passwords for token-and-salt, encrypted by default with a shared key that
   its own docs call obfuscation.
@@ -731,7 +731,7 @@ failed.
    until the hold ends, so a curious administrator cannot use recovery to
    read a member's history (SEC-IAM-091, SEC-IAM-106).
 5. **Host recovery for the owner** (SEC-IAM-092). Running
-   `gunmetal recover-owner` on the host talks to the server over a Unix
+   `bytestream recover-owner` on the host talks to the server over a Unix
    socket (or a named pipe with an ACL on Windows) that only the service
    user can open. It prints an enrolment link valid for 15 minutes, and
    alerts every administrator. Access to the host already means control of
@@ -753,7 +753,7 @@ the owner's mailbox a key to the server.
   encoding of the entry and the previous entry's hash. A chain cannot show
   that its tail was cut off, so the head hash is also written to the
   ordinary log and into each backup as an anchor.
-  `gunmetal audit verify` checks the chain.
+  `bytestream audit verify` checks the chain.
 - **Who reads it** (SEC-IAM-097): users their own events, guardians their
   managed profiles', holders of audit.read everything. An administrator's
   access to a user's data appears in that user's own feed (SEC-IAM-077).
@@ -771,7 +771,7 @@ the owner's mailbox a key to the server.
 | Control | How it stays usable |
 |---|---|
 | Passkeys only | Sign-in is face or fingerprint unlock. There is no password to forget, and synced passkeys follow the user to a new phone |
-| Claim code | Shown on the console and by `gunmetal claim-code`; entered once |
+| Claim code | Shown on the console and by `bytestream claim-code`; entered once |
 | HTTPS required | The first-run page explains the paths, and the docs give copy-paste recipes for a reverse proxy and a tailnet |
 | TV pairing | Scan a QR code and confirm with a fingerprint; under 30 seconds. Nobody types on a remote |
 | Household TV | Never signs out while it is used at least once every 90 days; children tap their own picture |
@@ -814,7 +814,7 @@ the owner's mailbox a key to the server.
 
 ### 17. How the rivals do it
 
-| Topic | Plex | Jellyfin | Emby | Navidrome | Immich | Gunmetal |
+| Topic | Plex | Jellyfin | Emby | Navidrome | Immich | Bytestream |
 |---|---|---|---|---|---|---|
 | Where identity lives | Central plex.tv account | Local to each server | Local, with optional Emby Connect | Local | Local | Local; no central account |
 | First-run ownership | Claimed with a plex.tv sign-in, or a short-lived claim token for headless installs | LAN setup wizard; 12.0 fixed a wizard that could be re-run | Setup wizard | First user created becomes administrator, including through proxy sign-in | Welcome screen; first user is administrator | Console claim code, one transaction, setup gone afterwards |
@@ -830,7 +830,7 @@ the owner's mailbox a key to the server.
 Sources for this table are in the users research file and in Sources
 below. Immich is the reference for built-in OIDC and scoped keys, and its
 2026 advisories form the OIDC test checklist. Plex is the reference for
-household profiles and easy friend sharing, which Gunmetal matches without
+household profiles and easy friend sharing, which Bytestream matches without
 a central account.
 
 ### 18. Recommended model (draft architecture record)
@@ -894,11 +894,11 @@ a central account.
 
 | Option | Why it was rejected |
 |---|---|
-| A central Gunmetal account (the plex.tv model) | A single breach target (plex.tv in 2022 and 2025); outages lock people out of their own server; contradicts record 1 |
+| A central Bytestream account (the plex.tv model) | A single breach target (plex.tv in 2022 and 2025); outages lock people out of their own server; contradicts record 1 |
 | Passwords as the main method, or as a fallback | Stuffing, reuse and phishing; the fallback becomes the weakest path (ASVS 6.1.3); plain-HTTP LAN setups would send them in the clear |
 | Two-factor codes layered on passwords | Still phishable, and it doubles recovery work; passkeys are phishing-resistant from the start |
 | Passwordless sign-in for a "trusted local network" | The root of Emby CVE-2023-33193 (CVSS 9.1) through forged proxy headers |
-| Built-in LDAP or reverse-proxy header authentication | Navidrome's own docs warn that a proxy which passes client-set headers lets anyone impersonate anyone; Gunmetal users can put an OIDC provider in front of their directory instead |
+| Built-in LDAP or reverse-proxy header authentication | Navidrome's own docs warn that a proxy which passes client-set headers lets anyone impersonate anyone; Bytestream users can put an OIDC provider in front of their directory instead |
 | Stateless JWT sessions for first-party clients | Revocation lags until expiry, and algorithm confusion is a whole class of bug; one server with one database does not need them |
 | Long-lived refresh tokens on native apps | A bearer secret worth stealing; renewal by device-key signature is strictly better |
 | One web client hosted at a project origin for all servers | A shared relying-party ID allows cross-server assertion relay; one static site becomes everyone's supply-chain risk; needs credentialed CORS |

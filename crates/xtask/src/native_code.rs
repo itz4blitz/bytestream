@@ -13,7 +13,7 @@
 //!
 //! The shipped graph is every workspace member that is not build tooling
 //! ([`TOOLING`]) and every crate one of them reaches through normal
-//! dependencies, for the targets Gunmetal builds. A new workspace member
+//! dependencies, for the targets Bytestream builds. A new workspace member
 //! ships unless it is added to [`TOOLING`], so the check fails closed. Build
 //! and dev dependencies are not linked into what ships and are left to the
 //! build-script allow-list (SEC-SUP-026). Nor is a procedural macro, or a
@@ -60,7 +60,7 @@ pub const ALLOWLIST: &str = "supply-chain/native-allowlist.toml";
 
 /// The workspace members that are build tooling and never ship. Each still
 /// counts when a shipped crate depends on it.
-pub const TOOLING: [&str; 3] = ["gunmetal-fuzz", "gunmetal-testkit", "xtask"];
+pub const TOOLING: [&str; 3] = ["bytestream-fuzz", "bytestream-testkit", "xtask"];
 
 /// Something `native-code` found wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -535,11 +535,11 @@ mod tests {
         let id: &'static str = Box::leak(format!("{name}@1.0.0").into_boxed_str());
         let deps: &'static [(&'static str, &'static str)] = Box::leak(Box::new([(id, NORMAL)]));
         metadata(
-            &["gunmetal-server@0.0.0"],
+            &["bytestream-server@0.0.0"],
             &[
                 Package {
                     deps,
-                    ..package("gunmetal-server", "0.0.0")
+                    ..package("bytestream-server", "0.0.0")
                 },
                 Package {
                     links,
@@ -552,7 +552,7 @@ mod tests {
     /// A tree holding the server's own safe source.
     fn server_sources() -> Memory {
         Memory::default().with(
-            "/src/gunmetal-server-0.0.0/src/main.rs",
+            "/src/bytestream-server-0.0.0/src/main.rs",
             "#![forbid(unsafe_code)]\nfn main() {}\n",
         )
     }
@@ -672,17 +672,17 @@ mod tests {
     #[test]
     fn the_workspace_members_that_ship_are_checked_too() {
         let tree = Memory::default().with(
-            "/src/gunmetal-server-0.0.0/src/main.rs",
+            "/src/bytestream-server-0.0.0/src/main.rs",
             "fn main() { unsafe { std::hint::unreachable_unchecked() } }\n",
         );
         let graph = metadata(
-            &["gunmetal-server@0.0.0"],
-            &[package("gunmetal-server", "0.0.0")],
+            &["bytestream-server@0.0.0"],
+            &[package("bytestream-server", "0.0.0")],
         );
         assert_eq!(
             check(&tree, &graph, ""),
             [Finding::Unlisted {
-                name: "gunmetal-server".to_owned(),
+                name: "bytestream-server".to_owned(),
                 version: "0.0.0".to_owned(),
                 sys: false,
                 links: None,
@@ -699,15 +699,15 @@ mod tests {
     fn mixed_graph() -> String {
         metadata(
             &[
-                "gunmetal-fuzz@0.0.0",
-                "gunmetal-server@0.0.0",
-                "gunmetal-testkit@0.0.0",
+                "bytestream-fuzz@0.0.0",
+                "bytestream-server@0.0.0",
+                "bytestream-testkit@0.0.0",
                 "xtask@0.0.0",
             ],
             &[
                 Package {
                     deps: &[("fuzz-only@1.0.0", NORMAL)],
-                    ..package("gunmetal-fuzz", "0.0.0")
+                    ..package("bytestream-fuzz", "0.0.0")
                 },
                 Package {
                     deps: &[
@@ -718,13 +718,13 @@ mod tests {
                             "both@1.0.0",
                             r#"[{"kind":"build","target":null},{"kind":null,"target":"cfg(unix)"}]"#,
                         ),
-                        ("gunmetal-testkit@0.0.0", NORMAL),
+                        ("bytestream-testkit@0.0.0", NORMAL),
                     ],
-                    ..package("gunmetal-server", "0.0.0")
+                    ..package("bytestream-server", "0.0.0")
                 },
                 Package {
                     deps: &[("kit-only@1.0.0", NORMAL)],
-                    ..package("gunmetal-testkit", "0.0.0")
+                    ..package("bytestream-testkit", "0.0.0")
                 },
                 Package {
                     deps: &[("tool-only@1.0.0", NORMAL)],
@@ -748,8 +748,8 @@ mod tests {
     /// Sources for [`mixed_graph`]: every third-party crate uses `unsafe`.
     fn mixed_sources() -> Memory {
         let mut tree = server_sources()
-            .with("/src/gunmetal-fuzz-0.0.0/src/lib.rs", "")
-            .with("/src/gunmetal-testkit-0.0.0/src/lib.rs", "")
+            .with("/src/bytestream-fuzz-0.0.0/src/lib.rs", "")
+            .with("/src/bytestream-testkit-0.0.0/src/lib.rs", "")
             .with("/src/xtask-0.0.0/src/main.rs", "fn main() {}\n")
             .with("/src/direct-1.0.0/src/lib.rs", "");
         for name in [
@@ -788,11 +788,11 @@ mod tests {
     /// as well.
     fn macro_graph() -> String {
         metadata(
-            &["gunmetal-server@0.0.0"],
+            &["bytestream-server@0.0.0"],
             &[
                 Package {
                     deps: &[("data@1.0.0", NORMAL)],
-                    ..package("gunmetal-server", "0.0.0")
+                    ..package("bytestream-server", "0.0.0")
                 },
                 Package {
                     deps: &[("derive@1.0.0", NORMAL), ("shared@1.0.0", NORMAL)],
@@ -914,11 +914,11 @@ mod tests {
         // `right`, and `shared` 1.0.0 through `left`. The two depend on
         // each other as dev-dependencies do, in a cycle.
         let graph = metadata(
-            &["gunmetal-server@0.0.0"],
+            &["bytestream-server@0.0.0"],
             &[
                 Package {
                     deps: &[("right@1.0.0", NORMAL), ("left@1.0.0", NORMAL)],
-                    ..package("gunmetal-server", "0.0.0")
+                    ..package("bytestream-server", "0.0.0")
                 },
                 Package {
                     deps: &[
@@ -1163,17 +1163,20 @@ name = "neither"
             ("\"nodes\"", "\"graph\""),
             // The members are not an array.
             (
-                "\"workspace_members\":[\"gunmetal-server@0.0.0\"]",
-                "\"workspace_members\":\"gunmetal-server@0.0.0\"",
+                "\"workspace_members\":[\"bytestream-server@0.0.0\"]",
+                "\"workspace_members\":\"bytestream-server@0.0.0\"",
             ),
             // A member that is not a string, or names no package.
-            ("[\"gunmetal-server@0.0.0\"]", "[7]"),
-            ("[\"gunmetal-server@0.0.0\"]", "[\"gunmetal-store@0.0.0\"]"),
+            ("[\"bytestream-server@0.0.0\"]", "[7]"),
+            (
+                "[\"bytestream-server@0.0.0\"]",
+                "[\"bytestream-store@0.0.0\"]",
+            ),
             // A package without an ID, a name, a version, `links` or a
             // manifest, or with one of the wrong type.
             ("\"id\":\"zlib@1.0.0\",\"links\"", "\"links\""),
             ("\"id\":\"zlib@1.0.0\",\"links\"", "\"id\":7,\"links\""),
-            ("\"name\":\"gunmetal-server\",", ""),
+            ("\"name\":\"bytestream-server\",", ""),
             ("\"name\":\"zlib\"", "\"name\":7"),
             ("\"version\":\"1.0.0\",", ""),
             ("\"links\":\"z\",", ""),

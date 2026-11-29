@@ -15,11 +15,11 @@ function refusal(message: string): unknown {
   return { status: 1, signal: null, stderr: '', result: [{ rule: 'SEC-SUP-011', path: 'runtime.pnpm', message }] };
 }
 // The archive TeamCity downloaded and checked; the builder under test re-checks it against the pin.
-const pinned = join(String(process.env.GUNMETAL_NATIVE_PNPM_ROOT), 'pnpm.tgz');
+const pinned = join(String(process.env.BYTESTREAM_NATIVE_PNPM_ROOT), 'pnpm.tgz');
 
 // Verifies: SEC-SUP-011, SEC-SUP-033. The committed builder makes the layout the checks run against.
 test('the layout builder turns the pinned archive into the layout the native manager check accepts', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-native-layout-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-native-layout-'));
   try {
     const root = join(directory, 'native-pnpm');
     const executable = join(root, 'node_modules/@pnpm/exe.linux-x64/pnpm');
@@ -45,7 +45,7 @@ test('the layout builder turns the pinned archive into the layout the native man
 });
 
 test('the layout builder refuses an archive that is not the pinned one and creates nothing', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-native-layout-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-native-layout-'));
   try {
     const archive = join(directory, 'pnpm.tgz');
     await writeFile(archive, 'not the pinned archive');
@@ -56,7 +56,7 @@ test('the layout builder refuses an archive that is not the pinned one and creat
 });
 
 test('the layout builder refuses an archive it cannot read and creates nothing', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-native-layout-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-native-layout-'));
   try {
     const root = join(directory, 'native-pnpm');
     assert.deepEqual(build(join(directory, 'absent.tgz'), root), refusal('native pnpm layout could not be built'));
@@ -65,7 +65,7 @@ test('the layout builder refuses an archive it cannot read and creates nothing',
 });
 
 test('the layout builder never builds into an existing root', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'gunmetal-native-layout-'));
+  const directory = await mkdtemp(join(tmpdir(), 'bytestream-native-layout-'));
   try {
     const root = join(directory, 'native-pnpm');
     await mkdir(root);

@@ -27,7 +27,7 @@ test('a canonical template plus an appended declaration still refuses the declar
 const declared = '/* This Source Code Form is \u201cIncompatible With Secondary Licenses\u201d */\n';
 for (const file of ['NOTICE.txt', 'src/module.js', 'linked-source']) {
   test(`actual installed MPL declaration in ${file} is collected and refused`, async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'gunmetal-mpl-notice-'));
+    const directory = await mkdtemp(join(tmpdir(), 'bytestream-mpl-notice-'));
     try {
       const client = fileURLToPath(new URL('../../../', import.meta.url));
       const project = join(directory, 'clients');

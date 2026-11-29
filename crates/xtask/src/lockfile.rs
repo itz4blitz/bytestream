@@ -48,7 +48,7 @@ mod tests {
 version = 4
 
 [[package]]
-name = "gunmetal-core"
+name = "bytestream-core"
 version = "0.0.0"
 dependencies = [
  "proptest",
@@ -73,7 +73,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
             packages(lock),
             [
                 Package {
-                    name: "gunmetal-core".to_owned(),
+                    name: "bytestream-core".to_owned(),
                     version: "0.0.0".to_owned(),
                     source: None,
                 },

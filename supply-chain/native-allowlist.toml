@@ -1,7 +1,7 @@
 # The justified allow-list of native and unsafe-using crates in what ships
 # (SEC-TM-034).
 #
-# Gunmetal's own crates forbid `unsafe`. A crate from outside may bring
+# Bytestream's own crates forbid `unsafe`. A crate from outside may bring
 # native code or `unsafe` into the server only once it is listed here, with
 # the reason it is needed and the requirement it is there to meet. A crate
 # needs an entry when its name ends in `-sys` or `_sys`, when its manifest
@@ -47,7 +47,7 @@ requirement = "SEC-STD-018"
 
 [[crate]]
 name = "bytes"
-reason = "The shared byte buffers that http, http-body and axum carry request and response bodies in, under gunmetal-http (WP-044, D-68). Unsafe for its reference-counted buffers: raw pointers, a hand-written vtable per buffer kind and uninitialised spare capacity."
+reason = "The shared byte buffers that http, http-body and axum carry request and response bodies in, under bytestream-http (WP-044, D-68). Unsafe for its reference-counted buffers: raw pointers, a hand-written vtable per buffer kind and uninitialised spare capacity."
 requirement = "SEC-API-001"
 
 [[crate]]
@@ -62,7 +62,7 @@ requirement = "SEC-MED-033, SEC-HIS-016"
 
 [[crate]]
 name = "chacha20"
-reason = "The XChaCha20 stream cipher inside chacha20poly1305, the one AEAD in gunmetal-secrets/src/crypto (WP-047, record 9). Unsafe for its SSE2, AVX2 and NEON backends."
+reason = "The XChaCha20 stream cipher inside chacha20poly1305, the one AEAD in bytestream-secrets/src/crypto (WP-047, record 9). Unsafe for its SSE2, AVX2 and NEON backends."
 requirement = "SEC-STD-018, SEC-STD-019"
 
 [[crate]]
@@ -87,47 +87,47 @@ requirement = "SEC-MED-033"
 
 [[crate]]
 name = "fs-set-times"
-reason = "Sets file times for cap-primitives (WP-126). Its only unsafe is the `SetFileTime` call in its Windows code, which no Gunmetal target builds."
+reason = "Sets file times for cap-primitives (WP-126). Its only unsafe is the `SetFileTime` call in its Windows code, which no Bytestream target builds."
 requirement = "SEC-MED-033"
 
 [[crate]]
 name = "futures-core"
-reason = "The `Stream` trait and `AtomicWaker` for axum, tower, http-body-util and futures-util, under gunmetal-http (WP-044, D-68). Unsafe pin projection in `Stream` for `AssertUnwindSafe`, and the cell, `Send` and `Sync` implementations of `AtomicWaker`."
+reason = "The `Stream` trait and `AtomicWaker` for axum, tower, http-body-util and futures-util, under bytestream-http (WP-044, D-68). Unsafe pin projection in `Stream` for `AssertUnwindSafe`, and the cell, `Send` and `Sync` implementations of `AtomicWaker`."
 requirement = "SEC-API-001"
 
 [[crate]]
 name = "futures-task"
-reason = "Waker and task helpers for futures-util, under axum and tower in gunmetal-http (WP-044, D-68). Unsafe building `Waker`s from raw pointers and vtables, and type-erased future objects."
+reason = "Waker and task helpers for futures-util, under axum and tower in bytestream-http (WP-044, D-68). Unsafe building `Waker`s from raw pointers and vtables, and type-erased future objects."
 requirement = "SEC-API-001"
 
 [[crate]]
 name = "futures-util"
-reason = "Future and stream combinators axum and tower use, with only its `alloc` feature on, under gunmetal-http (WP-044, D-68). Unsafe pin projections in its combinators (`Either`, `MaybeDone`, `JoinAll`); its `compat`, `io` and `BiLock` code, which also uses unsafe, is behind features that are off."
+reason = "Future and stream combinators axum and tower use, with only its `alloc` feature on, under bytestream-http (WP-044, D-68). Unsafe pin projections in its combinators (`Either`, `MaybeDone`, `JoinAll`); its `compat`, `io` and `BiLock` code, which also uses unsafe, is behind features that are off."
 requirement = "SEC-API-001"
 
 [[crate]]
 name = "getrandom"
-reason = "The operating system's CSPRNG, called by the one randomness function in gunmetal-secrets (WP-047). Unsafe for the `getrandom` system call and for the uninitialised buffers it fills."
+reason = "The operating system's CSPRNG, called by the one randomness function in bytestream-secrets (WP-047). Unsafe for the `getrandom` system call and for the uninitialised buffers it fills."
 requirement = "SEC-STD-022"
 
 [[crate]]
-name = "gunmetal-worker"
-reason = "Gunmetal's own worker crate holds the one `unsafe` block in Gunmetal's crates (ADR 13, WP-045): in src/sandbox/descriptors.rs, `BorrowedFd::borrow_raw` on a descriptor number this process listed from `/proc/self/fd`, for one `fcntl(F_SETFD, FD_CLOEXEC)` call, so a launched worker inherits only its socket. The owner chose this over the single-publisher close_fds on 2026-10-04. `xtask lint-exceptions` keeps it to that one statement."
+name = "bytestream-worker"
+reason = "Bytestream's own worker crate holds the one `unsafe` block in Bytestream's crates (ADR 13, WP-045): in src/sandbox/descriptors.rs, `BorrowedFd::borrow_raw` on a descriptor number this process listed from `/proc/self/fd`, for one `fcntl(F_SETFD, FD_CLOEXEC)` call, so a launched worker inherits only its socket. The owner chose this over the single-publisher close_fds on 2026-10-04. `xtask lint-exceptions` keeps it to that one statement."
 requirement = "SEC-MED-022"
 
 [[crate]]
 name = "http"
-reason = "The request, response, method, status, URI and header types axum and gunmetal-http's pipeline are written against (WP-044, D-68). Unsafe `from_utf8_unchecked` on header names, values, URI parts and methods it has already checked byte by byte, and unchecked reads of initialised header-name buffers."
+reason = "The request, response, method, status, URI and header types axum and bytestream-http's pipeline are written against (WP-044, D-68). Unsafe `from_utf8_unchecked` on header names, values, URI parts and methods it has already checked byte by byte, and unchecked reads of initialised header-name buffers."
 requirement = "SEC-API-001, SEC-API-007"
 
 [[crate]]
 name = "http-body"
-reason = "The `Body` trait axum's request and response bodies implement, under gunmetal-http (WP-044, D-68). Unsafe pin projection from a pinned `Request` or `Response` to its body."
+reason = "The `Body` trait axum's request and response bodies implement, under bytestream-http (WP-044, D-68). Unsafe pin projection from a pinned `Request` or `Response` to its body."
 requirement = "SEC-API-001"
 
 [[crate]]
 name = "http-body-util"
-reason = "Body helpers under axum: axum's `to_bytes`, which gunmetal-http's pipeline reads each capped body through, is `Limited` and `collect` from here (WP-044, D-68). Unsafe pin projection in its `Either` body."
+reason = "Body helpers under axum: axum's `to_bytes`, which bytestream-http's pipeline reads each capped body through, is `Limited` and `collect` from here (WP-044, D-68). Unsafe pin projection in its `Either` body."
 requirement = "SEC-API-001, SEC-API-060"
 
 [[crate]]
@@ -152,12 +152,12 @@ requirement = "SEC-MED-033"
 
 [[crate]]
 name = "itoa"
-reason = "Integer formatting for http (status codes), axum and serde_json, under gunmetal-http (WP-044, D-68). Unsafe writes into an uninitialised stack buffer and `from_utf8_unchecked` on the ASCII digits it wrote."
+reason = "Integer formatting for http (status codes), axum and serde_json, under bytestream-http (WP-044, D-68). Unsafe writes into an uninitialised stack buffer and `from_utf8_unchecked` on the ASCII digits it wrote."
 requirement = "SEC-API-001"
 
 [[crate]]
 name = "js-sys"
-reason = "Bindings to JavaScript's built-in objects, which serde-wasm-bindgen builds and reads the facade's values with, under gunmetal-wasm (WP-235, record 12). Unsafe for typed-array views over WebAssembly memory and raw copies to and from it, and, in its futures support, raw wakers, an `ErasableGeneric` implementation and the JSPI hook."
+reason = "Bindings to JavaScript's built-in objects, which serde-wasm-bindgen builds and reads the facade's values with, under bytestream-wasm (WP-235, record 12). Unsafe for typed-array views over WebAssembly memory and raw copies to and from it, and, in its futures support, raw wakers, an `ErasableGeneric` implementation and the JSPI hook."
 requirement = "SEC-MED-077, SEC-API-047"
 
 [[crate]]
@@ -172,7 +172,7 @@ requirement = "SEC-MED-033, SEC-STD-018"
 
 [[crate]]
 name = "libsqlite3-sys"
-reason = "SQLite itself: the C source it bundles, compiled by its build script, and the bindings to it (rusqlite's `bundled` feature, owner decision D-02, WP-126). The first C library linked into the server. It stores Gunmetal's own databases and never decodes media; a database the server did not create is opened only read-only and hardened (SEC-STD-031)."
+reason = "SQLite itself: the C source it bundles, compiled by its build script, and the bindings to it (rusqlite's `bundled` feature, owner decision D-02, WP-126). The first C library linked into the server. It stores Bytestream's own databases and never decodes media; a database the server did not create is opened only read-only and hardened (SEC-STD-031)."
 requirement = "SEC-PRV-050, SEC-TM-039"
 
 [[crate]]
@@ -182,7 +182,7 @@ requirement = "SEC-MED-033"
 
 [[crate]]
 name = "matchit"
-reason = "The path router inside axum that gunmetal-http's route table is turned into, matched exactly (WP-044, D-68). Unsafe reads through the `UnsafeCell` that holds each route's value, and `Send` and `Sync` implementations for its tree node."
+reason = "The path router inside axum that bytestream-http's route table is turned into, matched exactly (WP-044, D-68). Unsafe reads through the `UnsafeCell` that holds each route's value, and `Send` and `Sync` implementations for its tree node."
 requirement = "SEC-API-001, SEC-API-055"
 
 [[crate]]
@@ -192,7 +192,7 @@ requirement = "SEC-API-067"
 
 [[crate]]
 name = "mime"
-reason = "Media-type values for axum's content-type handling, under gunmetal-http (WP-044, D-68). The library has no unsafe; the only use is `String::as_mut_vec` in its benchmark file benches/fmt.rs, which is not built into what ships."
+reason = "Media-type values for axum's content-type handling, under bytestream-http (WP-044, D-68). The library has no unsafe; the only use is `String::as_mut_vec` in its benchmark file benches/fmt.rs, which is not built into what ships."
 requirement = "SEC-API-001"
 
 [[crate]]
@@ -202,12 +202,12 @@ requirement = "SEC-MED-033"
 
 [[crate]]
 name = "percent-encoding"
-reason = "Percent-decoding of path parameters in axum, under gunmetal-http (WP-044, D-68). Unsafe `from_utf8_unchecked` on bytes it has checked are ASCII, or on a string it decoded and checked."
+reason = "Percent-decoding of path parameters in axum, under bytestream-http (WP-044, D-68). Unsafe `from_utf8_unchecked` on bytes it has checked are ASCII, or on a string it decoded and checked."
 requirement = "SEC-API-001, SEC-API-055"
 
 [[crate]]
 name = "pin-project-lite"
-reason = "Pin projection for axum, axum-core, tower, futures-util and http-body-util, under gunmetal-http (WP-044, D-68). A `macro_rules!` crate: its unsafe is the projection code its macro expands to in those crates."
+reason = "Pin projection for axum, axum-core, tower, futures-util and http-body-util, under bytestream-http (WP-044, D-68). A `macro_rules!` crate: its unsafe is the projection code its macro expands to in those crates."
 requirement = "SEC-API-001"
 
 [[crate]]
@@ -222,12 +222,12 @@ requirement = "SEC-MED-023"
 
 [[crate]]
 name = "rusqlite"
-reason = "The safe interface to SQLite that the one connection opener in gunmetal-fs uses (WP-126, D-02). Unsafe calls into libsqlite3-sys. Its `load_extension` feature stays off (SEC-EXT-018, SEC-HIS-056)."
+reason = "The safe interface to SQLite that the one connection opener in bytestream-fs uses (WP-126, D-02). Unsafe calls into libsqlite3-sys. Its `load_extension` feature stays off (SEC-EXT-018, SEC-HIS-056)."
 requirement = "SEC-PRV-050, SEC-TM-039"
 
 [[crate]]
 name = "rustix"
-reason = "System calls for cap-std's tree and for gunmetal-fs's own descriptor checks (WP-126). Unsafe system calls and raw file descriptors."
+reason = "System calls for cap-std's tree and for bytestream-fs's own descriptor checks (WP-126). Unsafe system calls and raw file descriptors."
 requirement = "SEC-MED-033, SEC-HIS-016"
 
 [[crate]]
@@ -247,7 +247,7 @@ requirement = "SEC-MED-023"
 
 [[crate]]
 name = "serde-wasm-bindgen"
-reason = "Converts gunmetal-wasm's mirror values to and from JavaScript values without a JSON round trip, called by tsify's `js` feature (WP-235, record 12, decision 13). Three unsafe uses: it rebuilds a `JsValue` from its ABI form in two places, and makes a `Uint8Array` view over a Rust byte slice when it serialises bytes."
+reason = "Converts bytestream-wasm's mirror values to and from JavaScript values without a JSON round trip, called by tsify's `js` feature (WP-235, record 12, decision 13). Three unsafe uses: it rebuilds a `JsValue` from its ABI form in two places, and makes a `Uint8Array` view over a Rust byte slice when it serialises bytes."
 requirement = "SEC-MED-077, SEC-API-047"
 
 [[crate]]
@@ -257,7 +257,7 @@ requirement = "SEC-MED-023"
 
 [[crate]]
 name = "serde_json"
-reason = "The JSON decoder and encoder of gunmetal-http: typed request bodies after the pipeline's own duplicate-key, depth and size checks, and problem and response bodies (WP-044, D-02). Unsafe `from_utf8_unchecked` on input it has already validated as UTF-8, a pointer offset inside the slice it reads, and transmutes between `str` and the `RawValue` wrapper of the same layout."
+reason = "The JSON decoder and encoder of bytestream-http: typed request bodies after the pipeline's own duplicate-key, depth and size checks, and problem and response bodies (WP-044, D-02). Unsafe `from_utf8_unchecked` on input it has already validated as UTF-8, a pointer offset inside the slice it reads, and transmutes between `str` and the `RawValue` wrapper of the same layout."
 requirement = "SEC-API-067, SEC-API-073"
 
 [[crate]]
@@ -267,7 +267,7 @@ requirement = "SEC-STD-018"
 
 [[crate]]
 name = "slab"
-reason = "Pre-allocated storage futures-util depends on, under axum and tower in gunmetal-http (WP-044, D-68). Unsafe unchecked indexing and building an array of disjoint mutable references."
+reason = "Pre-allocated storage futures-util depends on, under axum and tower in bytestream-http (WP-044, D-68). Unsafe unchecked indexing and building an array of disjoint mutable references."
 requirement = "SEC-API-001"
 
 [[crate]]
@@ -277,22 +277,22 @@ requirement = "SEC-PRV-050"
 
 [[crate]]
 name = "sync_wrapper"
-reason = "Makes axum's and tower's `Send` bodies and futures `Sync`, under gunmetal-http (WP-044, D-68). Unsafe `Sync` implementation, sound because it hands out only exclusive access, and pin projections."
+reason = "Makes axum's and tower's `Send` bodies and futures `Sync`, under bytestream-http (WP-044, D-68). Unsafe `Sync` implementation, sound because it hands out only exclusive access, and pin projections."
 requirement = "SEC-API-001"
 
 [[crate]]
 name = "toml_parser"
-reason = "The TOML lexer and parser under toml, which gunmetal-server reads its configuration file with (WP-043, owner decision 23). Every `unsafe` in it is unchecked string slicing behind its `unsafe` feature, which is off: without it the crate sets `forbid(unsafe_code)` and takes the checked slicing path, so none of that code is compiled into the server."
+reason = "The TOML lexer and parser under toml, which bytestream-server reads its configuration file with (WP-043, owner decision 23). Every `unsafe` in it is unchecked string slicing behind its `unsafe` feature, which is off: without it the crate sets `forbid(unsafe_code)` and takes the checked slicing path, so none of that code is compiled into the server."
 requirement = "SEC-HIS-004, SEC-HIS-021, SEC-TM-046"
 
 [[crate]]
 name = "tsify"
-reason = "Derives the TypeScript declaration of each mirror type in gunmetal-wasm and its conversions at the WebAssembly boundary (WP-235, record 12, decision 13). Unsafe in src/ts.rs, where it implements wasm-bindgen's ABI traits, whose `from_abi`, `ref_from_abi`, `long_ref_from_abi` and `vector_from_abi` are declared unsafe; the other files that use it are expanded-macro samples under tests/, which are not built into what ships."
+reason = "Derives the TypeScript declaration of each mirror type in bytestream-wasm and its conversions at the WebAssembly boundary (WP-235, record 12, decision 13). Unsafe in src/ts.rs, where it implements wasm-bindgen's ABI traits, whose `from_abi`, `ref_from_abi`, `long_ref_from_abi` and `vector_from_abi` are declared unsafe; the other files that use it are expanded-macro samples under tests/, which are not built into what ships."
 requirement = "SEC-MED-077, SEC-API-047"
 
 [[crate]]
 name = "unicode-ident"
-reason = "The Unicode identifier tables behind wasm-bindgen-shared's identifier checks, which what ships now reaches through wasm-bindgen under gunmetal-wasm (WP-235); until then only procedural macros used it. Unsafe unchecked reads of its leaf table, at an offset it computed from its own trie."
+reason = "The Unicode identifier tables behind wasm-bindgen-shared's identifier checks, which what ships now reaches through wasm-bindgen under bytestream-wasm (WP-235); until then only procedural macros used it. Unsafe unchecked reads of its leaf table, at an offset it computed from its own trie."
 requirement = "SEC-MED-077, SEC-API-047"
 
 [[crate]]
@@ -302,7 +302,7 @@ requirement = "SEC-SUP-025"
 
 [[crate]]
 name = "wasm-bindgen"
-reason = "The binding layer between gunmetal-wasm and JavaScript, which every exported function and every value that crosses goes through (WP-235, record 6). Unsafe throughout that layer: the ABI conversions, pointers and lengths handed across the boundary, the table of JavaScript object references, closures passed to JavaScript, and `Send` and `Sync` implementations for `JsValue`."
+reason = "The binding layer between bytestream-wasm and JavaScript, which every exported function and every value that crosses goes through (WP-235, record 6). Unsafe throughout that layer: the ABI conversions, pointers and lengths handed across the boundary, the table of JavaScript object references, closures passed to JavaScript, and `Send` and `Sync` implementations for `JsValue`."
 requirement = "SEC-MED-077, SEC-API-047"
 
 [[crate]]
@@ -312,12 +312,12 @@ requirement = "SEC-MED-077, SEC-API-047"
 
 [[crate]]
 name = "winnow"
-reason = "The parser-combinator input streams under toml and toml_parser, for gunmetal-server's configuration file (WP-043, owner decision 23). Unsafe transmutes of a byte slice into its `#[repr(transparent)]` `Bytes` and `BStr` wrappers, and unchecked slicing in `next_slice_unchecked` and `peek_slice_unchecked` whose callers must pass an in-bounds offset."
+reason = "The parser-combinator input streams under toml and toml_parser, for bytestream-server's configuration file (WP-043, owner decision 23). Unsafe transmutes of a byte slice into its `#[repr(transparent)]` `Bytes` and `BStr` wrappers, and unchecked slicing in `next_slice_unchecked` and `peek_slice_unchecked` whose callers must pass an in-bounds offset."
 requirement = "SEC-HIS-004, SEC-HIS-021, SEC-TM-046"
 
 [[crate]]
 name = "zeroize"
-reason = "Wipes key material from memory in gunmetal-secrets and the cipher, MAC and hash crates under it (WP-047). Unsafe volatile writes and zeroed SIMD registers, so the compiler cannot remove the wipe."
+reason = "Wipes key material from memory in bytestream-secrets and the cipher, MAC and hash crates under it (WP-047). Unsafe volatile writes and zeroed SIMD registers, so the compiler cannot remove the wipe."
 requirement = "SEC-STD-018, SEC-STD-019"
 
 [[crate]]

@@ -115,12 +115,12 @@ for (const field of ['peerDependencies', 'optionalDependencies']) {
   });
   // Verifies: SEC-SUP-035
   test(`${field} accepts an actual workspace member`, () => {
-    assert.deepEqual(inspect('manifest', { manifest: { [field]: { '@gunmetal/ui': 'workspace:*' } }, members: ['@gunmetal/ui'] }), []);
+    assert.deepEqual(inspect('manifest', { manifest: { [field]: { '@bytestream/ui': 'workspace:*' } }, members: ['@bytestream/ui'] }), []);
   });
   // Verifies: SEC-SUP-035
   test(`${field} refuses a counterfeit workspace member`, () => {
-    assert.deepEqual(inspect('manifest', { manifest: { [field]: { '@gunmetal/ghost': 'workspace:*' } }, members: ['@gunmetal/ui'] }),
-      refused('SEC-SUP-035', `manifest.${field}.@gunmetal/ghost`, 'only a known workspace member with workspace:* is allowed'));
+    assert.deepEqual(inspect('manifest', { manifest: { [field]: { '@bytestream/ghost': 'workspace:*' } }, members: ['@bytestream/ui'] }),
+      refused('SEC-SUP-035', `manifest.${field}.@bytestream/ghost`, 'only a known workspace member with workspace:* is allowed'));
   });
 }
 
@@ -307,15 +307,15 @@ for (const input of [
 }
 test('dependency reason list accepts comments, blank lines, CRLF endings and a quoted scoped name', () => {
   assert.deepEqual(inspect('direct-dependencies', {
-    manifests: [{ path: 'clients/package.json', manifest: { dependencies: { '@gunmetal/kit': '1.2.3' }, devDependencies: { yaml: '2.9.1' } } }],
-    list: '# Reasons.\r\n\r\n  # An indented comment.\r\n"@gunmetal/kit" = "shared kit"\r\nyaml = "strict parser"\r\n',
+    manifests: [{ path: 'clients/package.json', manifest: { dependencies: { '@bytestream/kit': '1.2.3' }, devDependencies: { yaml: '2.9.1' } } }],
+    list: '# Reasons.\r\n\r\n  # An indented comment.\r\n"@bytestream/kit" = "shared kit"\r\nyaml = "strict parser"\r\n',
   }), []);
 });
 test('one reason covers a package used by several manifests, and workspace members need none', () => {
   assert.deepEqual(inspect('direct-dependencies', {
     manifests: [
       { path: 'clients/package.json', manifest: { devDependencies: { yaml: '2.9.1' } } },
-      { path: 'clients/packages/ui/package.json', manifest: { dependencies: { yaml: '2.9.1', '@gunmetal/kit': 'workspace:*' } } },
+      { path: 'clients/packages/ui/package.json', manifest: { dependencies: { yaml: '2.9.1', '@bytestream/kit': 'workspace:*' } } },
     ],
     list: 'yaml = "strict parser"\n',
   }), []);
@@ -349,7 +349,7 @@ for (const version of ['^2.9.1', 5]) {
 for (const field of ['dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies']) {
   test(`an unexplained entry under ${field} fails the reason check on its own`, () => {
     assert.deepEqual(inspect('direct-dependencies', {
-      manifests: [{ path: 'clients/package.json', manifest: { [field]: { evil: '^1.0.0', '@gunmetal/kit': 'workspace:*' } } }], list: '',
+      manifests: [{ path: 'clients/package.json', manifest: { [field]: { evil: '^1.0.0', '@bytestream/kit': 'workspace:*' } } }], list: '',
     }), refused('SEC-SUP-035', 'supply-chain/js-direct-deps.toml.evil', 'direct registry dependency is missing a written reason'));
   });
   test(`${field} that is not a mapping makes the reason check refuse its input`, () => {

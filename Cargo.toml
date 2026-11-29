@@ -2,7 +2,7 @@
 resolver = "3"
 members = ["crates/*"]
 # The cargo-fuzz project needs a nightly toolchain and libFuzzer, so it is a
-# workspace of its own; its harnesses live in crates/gunmetal-fuzz.
+# workspace of its own; its harnesses live in crates/bytestream-fuzz.
 exclude = ["fuzz"]
 
 [workspace.package]
@@ -10,8 +10,8 @@ version = "0.0.0"
 edition = "2024"
 rust-version = "1.85"
 license = "AGPL-3.0-or-later"
-repository = "https://github.com/itz4blitz/gunmetal"
-homepage = "https://gunmetal.tv"
+repository = "https://github.com/itz4blitz/bytestream"
+homepage = "https://bytestream.sh"
 
 # The external crates the owner accepted on 2026-10-02 (decisions D-02 and
 # the plan's recommended defaults; docs/plan/work-packages.md, "Proposed
@@ -64,7 +64,7 @@ serde-wasm-bindgen = { version = "0.6.5", default-features = false }
 tsify = { version = "0.5.8", default-features = false, features = ["js"] }
 wasm-bindgen = { version = "0.2.129", default-features = false }
 # Tests. The testkit is a dev-dependency only (WP-007).
-gunmetal-testkit = { path = "crates/gunmetal-testkit", version = "0.0.0" }
+bytestream-testkit = { path = "crates/bytestream-testkit", version = "0.0.0" }
 proptest = "1"
 
 [workspace.lints.rust]

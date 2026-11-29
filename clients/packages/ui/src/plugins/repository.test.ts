@@ -16,7 +16,7 @@ import {
 
 test('the repository is the closed list extensions target', () => {
   expect(extensionRepository()).toStrictEqual({
-    id: 'gunmetal.extensions',
+    id: 'bytestream.extensions',
     version: '1',
     extensions: [
       {
@@ -102,7 +102,7 @@ test('the repository is the closed list extensions target', () => {
         status: 'on',
         summary: 'Addresses for artists, albums, tracks, movies and shows. This build uses unique name slugs.',
         detail: [
-          'An official extension, reviewed with the others in itz4blitz/gunmetal-extensions.',
+          'An official extension, reviewed with the others in itz4blitz/bytestream-extensions.',
           'Slug style: /music/albums/harbour-lights and /watch/shows/the-wire.',
           'Id style: /music/albums/demo-album-01. Both open the same page. The address bar shows the slug.',
           'This build does not download a URL style. The choice is data.',
@@ -113,16 +113,16 @@ test('the repository is the closed list extensions target', () => {
   });
   expect(addressStyle()).toStrictEqual('slug');
   localStorage.setItem(
-    'gunmetal.extension.choices',
+    'bytestream.extension.choices',
     JSON.stringify({ 'url-style': { installed: true, values: { style: 'id' } } }),
   );
   expect(addressStyle()).toStrictEqual('id');
   localStorage.setItem(
-    'gunmetal.extension.choices',
+    'bytestream.extension.choices',
     JSON.stringify({ 'url-style': { installed: false, values: { style: 'id' } } }),
   );
   expect(addressStyle()).toStrictEqual('slug');
-  localStorage.removeItem('gunmetal.extension.choices');
+  localStorage.removeItem('bytestream.extension.choices');
   // A host with no storage, or one that denies the read, answers the default.
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   Reflect.deleteProperty(globalThis, 'localStorage');
@@ -137,7 +137,7 @@ test('the repository is the closed list extensions target', () => {
   expect(addressStyle()).toStrictEqual('slug');
   Object.defineProperty(globalThis, 'localStorage', descriptor as PropertyDescriptor);
   expect(addressStyle()).toStrictEqual('slug');
-  expect(EXTENSION_REPOSITORY_ID).toStrictEqual('gunmetal.extensions');
+  expect(EXTENSION_REPOSITORY_ID).toStrictEqual('bytestream.extensions');
   expect(EXTENSION_REPOSITORY_VERSION).toStrictEqual('1');
 });
 
@@ -145,9 +145,9 @@ test('the catalogue points at the official extensions repository and does not fe
   expect(officialExtensionsRepository()).toStrictEqual({
     forge: 'https://github.com',
     owner: 'itz4blitz',
-    name: 'gunmetal-extensions',
-    path: 'itz4blitz/gunmetal-extensions',
-    url: 'https://github.com/itz4blitz/gunmetal-extensions',
+    name: 'bytestream-extensions',
+    path: 'itz4blitz/bytestream-extensions',
+    url: 'https://github.com/itz4blitz/bytestream-extensions',
   });
   const source = await readFile(join(dirname(fileURLToPath(import.meta.url)), 'repository.ts'), 'utf8');
   expect(source.includes('fetch(')).toStrictEqual(false);

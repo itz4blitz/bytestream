@@ -29,7 +29,7 @@ Decoding is parsing at its densest, and decoders allocate output buffers.
 The baseline admits a third-party crate that decodes untrusted media only
 after a recorded review showing that it forbids `unsafe` (or confines it to
 reviewed SIMD or FFI code), that it is fuzzed, and that it exposes resource
-limits Gunmetal configures, and only behind a Gunmetal wrapper that is
+limits Bytestream configures, and only behind a Bytestream wrapper that is
 itself fuzzed (SEC-MED-026). Loudness analysis runs in a worker
 (SEC-MED-018), at no less than the floor SEC-MED-024 sets for memory-safe
 parsing. Every parser of containers and tags lives in the core
@@ -65,8 +65,8 @@ API, as its design suggests.
    transcoding (R1 has no transcoding), and decoded audio never leaves the
    worker.
 2. **Only in the scan worker.** The decoder is a dependency of
-   `gunmetal-worker` alone and is called from one module, the loudness job
-   (`gunmetal-worker/src/jobs/loudness.rs`, WP-114), which runs only in a
+   `bytestream-worker` alone and is called from one module, the loudness job
+   (`bytestream-worker/src/jobs/loudness.rs`, WP-114), which runs only in a
    confined worker from the scan pool. When the crate lands, `clippy.toml`
    bans its entry points everywhere else, the server crate included
    ([record 6](0006-workspace-and-dependencies.md)). It never joins the
@@ -85,8 +85,8 @@ API, as its design suggests.
    (SEC-HIS-036). A crate whose decoders cannot be driven this way is not
    admitted. PCM in WAV and AIFF needs no decoder: the worker reads its
    samples directly.
-4. **Gunmetal's limits around the decoder.** The wrapper sets every limit
-   the crate exposes. Around it, Gunmetal enforces its own: the core's
+4. **Bytestream's limits around the decoder.** The wrapper sets every limit
+   the crate exposes. Around it, Bytestream enforces its own: the core's
    limits bound each packet before the decoder sees it; the decoded
    duration is counted, and a file longer than 12 hours keeps its tags
    only; the job runs under the worker's 512 MiB memory limit, a CPU-time
@@ -124,12 +124,12 @@ API, as its design suggests.
    - **`unsafe`.** Each crate the build enables forbids `unsafe`, or
      confines it to SIMD or FFI code the reviewer read. The crates it
      depends on are listed with the same check.
-   - **Scope.** Default features are off and only the codecs Gunmetal
+   - **Scope.** Default features are off and only the codecs Bytestream
      needs are enabled. None of the crate's container readers is called.
    - **Fuzzing.** Evidence that the crate is fuzzed where it is developed,
-     and a harness for Gunmetal's wrapper in `crates/gunmetal-fuzz`, with
+     and a harness for Bytestream's wrapper in `crates/bytestream-fuzz`, with
      committed seeds that the gate replays (SEC-MED-027, SEC-MED-028).
-   - **Limits.** Every limit the crate exposes and the value Gunmetal
+   - **Limits.** Every limit the crate exposes and the value Bytestream
      sets. Where the crate exposes no limit that bounds what one call can
      allocate, the review shows how the wrapper bounds it from validated
      codec parameters before the call. If neither holds, the crate is not
@@ -156,14 +156,14 @@ API, as its design suggests.
       sandbox of decision 6.
     - The wrapper around the decoder crate is the one item of the
       loudness job that leaves the worker crate, exported only so that
-      its harness in `gunmetal-fuzz` can call it without a worker
+      its harness in `bytestream-fuzz` can call it without a worker
       (decision 7). It is a pure function: codec parameters the core has
       validated and one packet in, samples or a typed error out. It takes
       no descriptor and reads no file.
     - The `clippy.toml` ban on the decoder crate's entry points leaves
       the wrapper as their one caller (decision 2), and the gate's
       server-crate call check (WP-001's dependency check, record 6
-      decision 8) fails if `gunmetal-server` names the wrapper, the
+      decision 8) fails if `bytestream-server` names the wrapper, the
       loudness job's entry point or the dispatch, under any path,
       re-exports included.
 

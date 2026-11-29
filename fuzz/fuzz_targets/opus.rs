@@ -4,5 +4,5 @@
 #![no_main]
 
 libfuzzer_sys::fuzz_target!(|data: &[u8]| {
-    let _ = gunmetal_fuzz::opus::run(data);
+    let _ = bytestream_fuzz::opus::run(data);
 });

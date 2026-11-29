@@ -59,9 +59,9 @@ describe('extension choices', () => {
   });
 
   test('savedChoicesRaw reads storage and answers null when it is absent or denied', () => {
-    localStorage.setItem('gunmetal.extension.choices', '{"cover-art":{"installed":true}}');
+    localStorage.setItem('bytestream.extension.choices', '{"cover-art":{"installed":true}}');
     expect(savedChoicesRaw()).toStrictEqual('{"cover-art":{"installed":true}}');
-    localStorage.removeItem('gunmetal.extension.choices');
+    localStorage.removeItem('bytestream.extension.choices');
     expect(savedChoicesRaw()).toStrictEqual(null);
     const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
     // A host with no storage at all (a non-browser runtime).

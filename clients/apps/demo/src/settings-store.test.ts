@@ -9,7 +9,7 @@ test('the theme choice is kept under one versioned key and read back as written'
   const store = createSettingsStore(window.localStorage);
   expect(store.read()).toStrictEqual(null);
   store.write('{"theme":"light"}');
-  expect(window.localStorage.getItem('gunmetal.settings.v1')).toStrictEqual('{"theme":"light"}');
+  expect(window.localStorage.getItem('bytestream.settings.v1')).toStrictEqual('{"theme":"light"}');
   expect(window.localStorage.length).toStrictEqual(1);
   expect(store.read()).toStrictEqual('{"theme":"light"}');
 });
@@ -33,5 +33,5 @@ test('blocked storage reads as nothing stored and drops the write', () => {
   const store = createSettingsStore(blocked);
   expect(store.read()).toStrictEqual(null);
   expect(store.write('{"theme":"dark"}')).toStrictEqual(undefined);
-  expect(calls).toStrictEqual(['get gunmetal.settings.v1', 'set gunmetal.settings.v1 {"theme":"dark"}']);
+  expect(calls).toStrictEqual(['get bytestream.settings.v1', 'set bytestream.settings.v1 {"theme":"dark"}']);
 });

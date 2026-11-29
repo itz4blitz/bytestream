@@ -10,13 +10,13 @@ import { Shell } from './Shell.tsx';
 const messages = shellMessages();
 
 beforeEach(() => {
-  window.localStorage.removeItem('gunmetal.pins');
+  window.localStorage.removeItem('bytestream.pins');
 });
 
 afterEach(() => {
   cleanup();
   window.history.pushState(null, '', '/');
-  window.localStorage.removeItem('gunmetal.pins');
+  window.localStorage.removeItem('bytestream.pins');
 });
 
 function landmarkIds(root: HTMLElement): string[] {
@@ -46,7 +46,7 @@ test('the brand lockup carries the nut mark beside the wordmark', () => {
   const lockup = container.querySelector('#shell-brand-lockup');
   expect(lockup).not.toBeNull();
   expect(lockup?.querySelector('svg[data-brand-mark="1"]')).not.toBeNull();
-  expect(lockup?.querySelector('#shell-wordmark')?.textContent).toStrictEqual('Gunmetal');
+  expect(lockup?.querySelector('#shell-wordmark')?.textContent).toStrictEqual('Bytestream');
   // The brass rule hangs below the lockup, inside the brand block.
   expect(container.querySelector('#shell-brand-mark #shell-brand-rule')).not.toBeNull();
 });
@@ -492,14 +492,14 @@ test('settings sections are not sidebar links until the current path is pinned',
   );
   expect(container.querySelector('#nav-item-settings')?.getAttribute('data-selected')).toStrictEqual('0');
   expect(screen.getByRole('button', { name: messages.unpinFromSidebar }).id).toStrictEqual('destination-pin');
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/settings/appearance","label":"Appearance"}]',
   );
   expect(screen.getByRole('heading', { name: 'Settings' }).id).toStrictEqual('destination-headline');
   expect(container.querySelector('#settings-appearance')).not.toBeNull();
   fireEvent.click(screen.getByRole('button', { name: messages.unpinFromSidebar }));
   expect(sidebarLabels(sidebar)).toStrictEqual(['Home', 'Search', 'Library', 'Store', 'Settings']);
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual('[]');
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual('[]');
   expect(screen.getByRole('button', { name: messages.pinToSidebar }).id).toStrictEqual('destination-pin');
 });
 
@@ -602,7 +602,7 @@ test('nav items expose CSS glyph keys and the sidebar hosts the brand rule', () 
   ]);
   expect(container.querySelector('#nav-sidebar #shell-brand') !== null).toStrictEqual(true);
   expect(container.querySelector('#shell-brand-rule') !== null).toStrictEqual(true);
-  expect(screen.getByText('Gunmetal').id).toStrictEqual('shell-wordmark');
+  expect(screen.getByText('Bytestream').id).toStrictEqual('shell-wordmark');
   expect(screen.getByText('Fixture library').id).toStrictEqual('demo-label');
 });
 
@@ -809,7 +809,7 @@ test('home, library and search each offer Pin, and a pin of a default route is n
   const paths = ['/', '/library', '/search'] as const;
   const labels = ['Home', 'Library', 'Search'] as const;
   for (const [index, path] of paths.entries()) {
-    window.localStorage.removeItem('gunmetal.pins');
+    window.localStorage.removeItem('bytestream.pins');
     const view = render(
       <Shell playback={stubPlayback().controller} path={path} widthPx={1600} library={demoLibrary()} />,
     );
@@ -818,7 +818,7 @@ test('home, library and search each offer Pin, and a pin of a default route is n
     expect(screen.getByRole('button', { name: messages.pinToSidebar }).id).toStrictEqual('destination-pin');
     fireEvent.keyDown(screen.getByRole('button', { name: messages.pinToSidebar }), { key: 'Enter' });
     expect(screen.getByRole('button', { name: messages.unpinFromSidebar }).id).toStrictEqual('destination-pin');
-    expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+    expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
       `[{"path":"${path}","label":"${labels[index]}"}]`,
     );
     expect(sidebarLabels(view.container.querySelector('#nav-sidebar'))).toStrictEqual([
@@ -830,14 +830,14 @@ test('home, library and search each offer Pin, and a pin of a default route is n
     ]);
     fireEvent.keyDown(screen.getByRole('button', { name: messages.unpinFromSidebar }), { key: ' ' });
     expect(screen.getByRole('button', { name: messages.pinToSidebar }).id).toStrictEqual('destination-pin');
-    expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual('[]');
+    expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual('[]');
     view.unmount();
   }
 });
 
 test('a pinned settings section is a sidebar link and navigates to that path', () => {
   window.localStorage.setItem(
-    'gunmetal.pins',
+    'bytestream.pins',
     '[{"path":"/settings/privacy","label":"Privacy"},{"path":"/settings/playback","label":"Playback"}]',
   );
   const view = render(
@@ -897,7 +897,7 @@ test('the store door opens the catalogue and a pin of it is labeled Store', () =
   const pinned = render(<Shell playback={stubPlayback().controller} widthPx={1600} library={demoLibrary()} />);
   expect(screen.getByRole('button', { name: messages.pinToSidebar }).id).toStrictEqual('destination-pin');
   fireEvent.click(screen.getByRole('button', { name: messages.pinToSidebar }));
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual('[{"path":"/store","label":"Store"}]');
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual('[{"path":"/store","label":"Store"}]');
   expect(sidebarLabels(pinned.container.querySelector('#nav-sidebar'))).toStrictEqual([
     'Home',
     'Search',
@@ -913,13 +913,13 @@ test('pinning a store record stores it under its catalogue label', () => {
   render(<Shell playback={stubPlayback().controller} path="/store/cover-art" widthPx={1600} library={demoLibrary()} />);
   fireEvent.click(screen.getByRole('button', { name: messages.pinToSidebar }));
   expect(screen.getByRole('link', { name: 'Metadata and artwork' })).not.toBeNull();
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/store/cover-art","label":"Metadata and artwork"}]',
   );
 });
 
 test('pins survive a remount from localStorage and an injected store is not the layout document', () => {
-  window.localStorage.setItem('gunmetal.pins', '[{"path":"/settings/playback","label":"Playback"}]');
+  window.localStorage.setItem('bytestream.pins', '[{"path":"/settings/playback","label":"Playback"}]');
   const first = render(<Shell playback={stubPlayback().controller} path="/" widthPx={1600} />);
   expect(screen.getByRole('link', { name: 'Playback' })).not.toBeNull();
   first.unmount();
@@ -947,12 +947,12 @@ test('pins survive a remount from localStorage and an injected store is not the 
     />,
   );
   expect(screen.queryByRole('link', { name: 'Playback' })).toBeNull();
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/settings/playback","label":"Playback"}]',
   );
   fireEvent.click(screen.getByRole('button', { name: messages.pinToSidebar }));
   expect(pinsRaw).toStrictEqual('[{"path":"/settings/playback","label":"Playback"}]');
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/settings/playback","label":"Playback"}]',
   );
   expect(written).toStrictEqual([]);
@@ -1015,7 +1015,7 @@ test('pinning an album or artist adds that page to the sidebar and opens it agai
     'Settings',
     'Harbour Lights',
   ]);
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/music/albums/harbour-lights","label":"Harbour Lights"}]',
   );
   expect(
@@ -1043,7 +1043,7 @@ test('pinning an album or artist adds that page to the sidebar and opens it agai
     'Harbour Lights',
     'Mira Sol',
   ]);
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/music/albums/harbour-lights","label":"Harbour Lights"},{"path":"/music/artists/mira-sol","label":"Mira Sol"}]',
   );
 
@@ -1068,7 +1068,7 @@ test('pinning an album or artist adds that page to the sidebar and opens it agai
 });
 
 test('a stored album pin is a sidebar link that opens that album', () => {
-  window.localStorage.setItem('gunmetal.pins', '[{"path":"/library","label":"Night Shift","itemId":"demo-album-02"}]');
+  window.localStorage.setItem('bytestream.pins', '[{"path":"/library","label":"Night Shift","itemId":"demo-album-02"}]');
   const view = render(<Shell playback={stubPlayback().controller} path="/" widthPx={1600} library={demoLibrary()} />);
   expect(sidebarLabels(view.container.querySelector('#nav-sidebar'))).toStrictEqual([
     'Home',
@@ -1095,26 +1095,26 @@ test('connected services and an extension page pin to the sidebar under their ow
     'Settings',
     'Connected services',
   ]);
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/settings/connected","label":"Connected services"}]',
   );
   fireEvent.click(screen.getByRole('link', { name: 'Connected services' }));
   expect(window.location.pathname).toStrictEqual('/settings/connected');
   connected.unmount();
-  window.localStorage.removeItem('gunmetal.pins');
+  window.localStorage.removeItem('bytestream.pins');
 
   window.history.pushState(null, '', '/store/url-style');
   const extension = render(<Shell playback={stubPlayback().controller} widthPx={1600} library={demoLibrary()} />);
   fireEvent.click(screen.getByRole('button', { name: messages.pinToSidebar }));
   expect(screen.getByRole('link', { name: 'Address style' })).not.toBeNull();
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/store/url-style","label":"Address style"}]',
   );
   extension.unmount();
 });
 
 test('a stored pin that is not a pin is dropped, and not-found has no pin button', () => {
-  window.localStorage.setItem('gunmetal.pins', 'not json');
+  window.localStorage.setItem('bytestream.pins', 'not json');
   const broken = render(<Shell playback={stubPlayback().controller} path="/" widthPx={1600} />);
   expect(sidebarLabels(broken.container.querySelector('#nav-sidebar'))).toStrictEqual([
     'Home',
@@ -1299,24 +1299,24 @@ test('an id address rewrites to the slug, and a slug or a missing watch address 
   expect(window.location.pathname).toStrictEqual('/watch/movies/inception');
   expect(screen.getByRole('heading', { name: 'Inception' }).id).toStrictEqual('destination-headline');
   fireEvent.click(screen.getByRole('button', { name: messages.pinToSidebar }));
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/watch/movies/inception","label":"Inception"}]',
   );
   movie.unmount();
 
   window.history.pushState(null, '', '/watch/shows/the-wire');
-  window.localStorage.removeItem('gunmetal.pins');
+  window.localStorage.removeItem('bytestream.pins');
   render(<Shell playback={stubPlayback().controller} widthPx={1600} />);
   expect(window.location.pathname).toStrictEqual('/watch/shows/the-wire');
   expect(screen.getByRole('heading', { name: 'The Wire' }).id).toStrictEqual('destination-headline');
   fireEvent.click(screen.getByRole('button', { name: messages.pinToSidebar }));
-  expect(window.localStorage.getItem('gunmetal.pins')).toStrictEqual(
+  expect(window.localStorage.getItem('bytestream.pins')).toStrictEqual(
     '[{"path":"/watch/shows/the-wire","label":"The Wire"}]',
   );
 });
 
 test('a stored item pin opens that album, and an unknown item falls back to the library', () => {
-  window.localStorage.setItem('gunmetal.pins', '[{"path":"/library","label":"Missing","itemId":"missing-album"}]');
+  window.localStorage.setItem('bytestream.pins', '[{"path":"/library","label":"Missing","itemId":"missing-album"}]');
   const missing = render(
     <Shell playback={stubPlayback().controller} path="/search" widthPx={1600} library={demoLibrary()} />,
   );
@@ -1328,7 +1328,7 @@ test('a stored item pin opens that album, and an unknown item falls back to the 
   missing.unmount();
 
   window.history.pushState(null, '', '/search');
-  window.localStorage.setItem('gunmetal.pins', '[{"path":"/library","label":"Night","itemId":"demo-album-02"}]');
+  window.localStorage.setItem('bytestream.pins', '[{"path":"/library","label":"Night","itemId":"demo-album-02"}]');
   render(<Shell playback={stubPlayback().controller} widthPx={1600} />);
   fireEvent.click(screen.getByRole('link', { name: 'Night' }));
   expect(window.location.pathname).toStrictEqual('/library');

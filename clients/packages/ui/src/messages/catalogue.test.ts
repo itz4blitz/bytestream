@@ -4,7 +4,7 @@ import { catalogue } from './catalogue.ts';
 test('the catalogue returns trusted shell and destination strings', () => {
   expect(catalogue()).toStrictEqual({
     shell: {
-      wordmark: 'Gunmetal',
+      wordmark: 'Bytestream',
       skipToContent: 'Skip to content',
       skipToPlayer: 'Skip to player',
       navHome: 'Home',
@@ -236,7 +236,7 @@ test('the catalogue returns trusted shell and destination strings', () => {
       settingsExtensionGrants: 'Grants',
       settingsExtensionDoes: 'What it does',
       settingsExtensionShips:
-        'Reviewed in itz4blitz/gunmetal-extensions. A pull request merged there lists it in the store. It does not install it on this server.',
+        'Reviewed in itz4blitz/bytestream-extensions. A pull request merged there lists it in the store. It does not install it on this server.',
       /* Store page. The catalogue this server already holds. Append-only. */
       storeHeadline: 'Store',
       storeLede:

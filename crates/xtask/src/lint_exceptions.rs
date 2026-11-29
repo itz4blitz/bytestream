@@ -64,117 +64,117 @@ pub struct Exception {
 /// The written list, sorted by path.
 pub const EXCEPTIONS: &[Exception] = &[
     Exception {
-        path: "crates/gunmetal-core/src/crypto.rs",
+        path: "crates/bytestream-core/src/crypto.rs",
         lint: LINTS[2],
         reason: "the core's one SHA-256 door (SEC-STD-018, WP-122)",
     },
     Exception {
-        path: "crates/gunmetal-core/src/id.rs",
+        path: "crates/bytestream-core/src/id.rs",
         lint: LINTS[1],
         reason: "a test helper stands in for the secrets crate's minting function (SEC-HIS-012, WP-006)",
     },
     Exception {
-        path: "crates/gunmetal-core/src/inflate.rs",
+        path: "crates/bytestream-core/src/inflate.rs",
         lint: LINTS[1],
         reason: "the one streaming decompression helper (SEC-MED-009, WP-128)",
     },
     Exception {
-        path: "crates/gunmetal-core/src/parse/capacity.rs",
+        path: "crates/bytestream-core/src/parse/capacity.rs",
         lint: LINTS[1],
         reason: "the core's one bounded pre-sizing helper (SEC-MED-003, WP-004)",
     },
     Exception {
-        path: "crates/gunmetal-fs/src/dataroot.rs",
+        path: "crates/bytestream-fs/src/dataroot.rs",
         lint: LINTS[1],
         reason: "the data-root handle, the filesystem door (SEC-MED-033, WP-126)",
     },
     Exception {
-        path: "crates/gunmetal-fs/src/host.rs",
+        path: "crates/bytestream-fs/src/host.rs",
         lint: LINTS[1],
         reason: "the probe of the data directory's filesystem (ADM-079, WP-126)",
     },
     Exception {
-        path: "crates/gunmetal-fs/src/path.rs",
+        path: "crates/bytestream-fs/src/path.rs",
         lint: LINTS[1],
         reason: "the one place a data-directory path is built (SEC-MED-033, WP-126)",
     },
     Exception {
-        path: "crates/gunmetal-fs/src/root.rs",
+        path: "crates/bytestream-fs/src/root.rs",
         lint: LINTS[1],
         reason: "a library root is resolved and opened by path once; everything else is opened beneath its handle (SEC-MED-033, WP-060)",
     },
     Exception {
-        path: "crates/gunmetal-fs/src/sqlite.rs",
+        path: "crates/bytestream-fs/src/sqlite.rs",
         lint: LINTS[1],
         reason: "the one SQLite opener and statement door (SEC-HIS-016, WP-126)",
     },
     Exception {
-        path: "crates/gunmetal-fs/tests/",
+        path: "crates/bytestream-fs/tests/",
         lint: LINTS[1],
         reason: "the filesystem door's tests build hostile layouts on disk (WP-126)",
     },
     Exception {
-        path: "crates/gunmetal-fuzz/tests/",
+        path: "crates/bytestream-fuzz/tests/",
         lint: LINTS[1],
         reason: "corpus replay reads the committed seeds by path (SEC-MED-028)",
     },
     Exception {
-        path: "crates/gunmetal-secrets/src/crypto/",
+        path: "crates/bytestream-secrets/src/crypto/",
         lint: LINTS[2],
         reason: "the secrets crate's crypto module: HMAC, HKDF and the AEAD (SEC-STD-018, WP-047)",
     },
     Exception {
-        path: "crates/gunmetal-secrets/src/mint.rs",
+        path: "crates/bytestream-secrets/src/mint.rs",
         lint: LINTS[1],
         reason: "the one public-ID minting function (SEC-HIS-012, WP-047)",
     },
     Exception {
-        path: "crates/gunmetal-secrets/src/random.rs",
+        path: "crates/bytestream-secrets/src/random.rs",
         lint: LINTS[1],
         reason: "the one function over the OS CSPRNG (SEC-STD-022, WP-047)",
     },
     Exception {
-        path: "crates/gunmetal-secrets/src/secret.rs",
+        path: "crates/bytestream-secrets/src/secret.rs",
         lint: LINTS[1],
         reason: "the test of the one method that exposes a secret (SEC-OPS-013, WP-047)",
     },
     Exception {
-        path: "crates/gunmetal-server/tests/storage_access.rs",
+        path: "crates/bytestream-server/tests/storage_access.rs",
         lint: LINTS[1],
         reason: "the architecture test reads every source file of the server crate by path, so a module a later package adds is scanned without being listed (SEC-TM-024, WP-065)",
     },
     Exception {
-        path: "crates/gunmetal-testkit/src/library.rs",
+        path: "crates/bytestream-testkit/src/library.rs",
         lint: LINTS[1],
         reason: "the synthetic library is written into a test's scratch directory (owner decision 33, WP-119)",
     },
     Exception {
-        path: "crates/gunmetal-testkit/src/tempdir.rs",
+        path: "crates/bytestream-testkit/src/tempdir.rs",
         lint: LINTS[1],
         reason: "test scratch directories (owner decision 33, WP-007)",
     },
     Exception {
-        path: "crates/gunmetal-worker/src/ipc.rs",
+        path: "crates/bytestream-worker/src/ipc.rs",
         lint: LINTS[1],
         reason: "the worker receives a request's descriptors with recvmsg on the launcher's socket pair, which has no peer address to read; its tests open their in-memory files again through /proc/self/fd (SEC-MED-020, SEC-OPS-037, WP-061)",
     },
     Exception {
-        path: "crates/gunmetal-worker/src/sandbox/descriptors.rs",
+        path: "crates/bytestream-worker/src/sandbox/descriptors.rs",
         lint: UNSAFE,
-        reason: "the one unsafe block in Gunmetal's crates: borrow a descriptor number listed from /proc/self/fd to set close-on-exec on it (ADR 13, SEC-MED-022, WP-045)",
+        reason: "the one unsafe block in Bytestream's crates: borrow a descriptor number listed from /proc/self/fd to set close-on-exec on it (ADR 13, SEC-MED-022, WP-045)",
     },
     Exception {
-        path: "crates/gunmetal-worker/src/sandbox/kernel.rs",
+        path: "crates/bytestream-worker/src/sandbox/kernel.rs",
         lint: LINTS[1],
         reason: "the worker lists its own /proc/self entries before it gives up the filesystem; its tests read the kernel's module list and a thread's status (SEC-MED-022, WP-045)",
     },
     Exception {
-        path: "crates/gunmetal-worker/src/sandbox/launch.rs",
+        path: "crates/bytestream-worker/src/sandbox/launch.rs",
         lint: LINTS[1],
         reason: "the sandbox launcher, the one door that starts a process (SEC-MED-063, WP-045)",
     },
     Exception {
-        path: "crates/gunmetal-worker/tests/",
+        path: "crates/bytestream-worker/tests/",
         lint: LINTS[1],
         reason: "the hostile test worker tries each forbidden action by path, socket and Command (SEC-MED-022, WP-045)",
     },
@@ -187,12 +187,12 @@ pub const EXCEPTIONS: &[Exception] = &[
 
 /// The one crate that keeps its own `clippy.toml` and lint tables, because
 /// it adds rules to the workspace's (WP-001).
-pub const STRICTER: &str = "crates/gunmetal-core/";
+pub const STRICTER: &str = "crates/bytestream-core/";
 
 /// The one crate whose manifest may deny the [`UNSAFE`] lint instead of
 /// forbidding it, so that one listed module can allow one `unsafe` block
 /// (ADR 13).
-pub const UNSAFE_DOOR: &str = "crates/gunmetal-worker/";
+pub const UNSAFE_DOOR: &str = "crates/bytestream-worker/";
 
 /// The lint that forbids `unsafe`, searched for in [`UNSAFE_DOOR`] only.
 pub const UNSAFE: &str = concat!("unsafe", "_code");
@@ -268,7 +268,7 @@ pub fn check(tree: &dyn Tree, exceptions: &[Exception]) -> Vec<Finding> {
             if !stricter {
                 findings.push(Finding::LocalConfig { path });
             }
-        } else if name == "Cargo.toml" && !stricter && path != "crates/gunmetal-wasm/Cargo.toml" {
+        } else if name == "Cargo.toml" && !stricter && path != "crates/bytestream-wasm/Cargo.toml" {
             let manifest = tree.read(&path).unwrap_or_default();
             let door = path.strip_prefix(UNSAFE_DOOR) == Some(name)
                 && denies_only_unsafe(&manifest, &workspace);
@@ -518,26 +518,26 @@ mod tests {
     fn only_the_core_keeps_its_stricter_clippy_configuration_and_lints() {
         let own = "[package]\nname = \"own\"\n\n[lints.clippy]\nunwrap_used = \"deny\"\n";
         let tree = Memory::default()
-            .with("crates/gunmetal-core-extra/Cargo.toml", own)
-            .with("crates/gunmetal-core-extra/clippy.toml", "")
-            .with("crates/gunmetal-core/Cargo.toml", own)
-            .with("crates/gunmetal-core/clippy.toml", "")
-            .with("crates/gunmetal-core/tests/Cargo.toml", own)
-            .with("crates/gunmetal-core/tests/clippy.toml", "");
+            .with("crates/bytestream-core-extra/Cargo.toml", own)
+            .with("crates/bytestream-core-extra/clippy.toml", "")
+            .with("crates/bytestream-core/Cargo.toml", own)
+            .with("crates/bytestream-core/clippy.toml", "")
+            .with("crates/bytestream-core/tests/Cargo.toml", own)
+            .with("crates/bytestream-core/tests/clippy.toml", "");
         assert_eq!(
             check(&tree, &[]),
             [
                 Finding::OwnLints {
-                    path: "crates/gunmetal-core-extra/Cargo.toml".to_owned()
+                    path: "crates/bytestream-core-extra/Cargo.toml".to_owned()
                 },
                 Finding::LocalConfig {
-                    path: "crates/gunmetal-core-extra/clippy.toml".to_owned()
+                    path: "crates/bytestream-core-extra/clippy.toml".to_owned()
                 },
                 Finding::OwnLints {
-                    path: "crates/gunmetal-core/tests/Cargo.toml".to_owned()
+                    path: "crates/bytestream-core/tests/Cargo.toml".to_owned()
                 },
                 Finding::LocalConfig {
-                    path: "crates/gunmetal-core/tests/clippy.toml".to_owned()
+                    path: "crates/bytestream-core/tests/clippy.toml".to_owned()
                 },
             ]
         );
@@ -547,22 +547,22 @@ mod tests {
     fn only_the_facade_manifest_may_carry_the_generated_glue_lint_answer() {
         let own = "[package]\nname = \"own\"\n\n[lints.rust]\nunsafe_code = \"deny\"\n";
         let tree = Memory::default()
-            .with("crates/gunmetal-wasm/Cargo.toml", own)
-            .with("crates/gunmetal-wasm/clippy.toml", "")
-            .with("crates/gunmetal-wasm-extra/Cargo.toml", own)
-            .with("crates/gunmetal-wasm/tests/Cargo.toml", own)
+            .with("crates/bytestream-wasm/Cargo.toml", own)
+            .with("crates/bytestream-wasm/clippy.toml", "")
+            .with("crates/bytestream-wasm-extra/Cargo.toml", own)
+            .with("crates/bytestream-wasm/tests/Cargo.toml", own)
             .with("crates/third/Cargo.toml", own);
         assert_eq!(
             check(&tree, &[]),
             [
                 Finding::OwnLints {
-                    path: "crates/gunmetal-wasm-extra/Cargo.toml".to_owned(),
+                    path: "crates/bytestream-wasm-extra/Cargo.toml".to_owned(),
                 },
                 Finding::LocalConfig {
-                    path: "crates/gunmetal-wasm/clippy.toml".to_owned(),
+                    path: "crates/bytestream-wasm/clippy.toml".to_owned(),
                 },
                 Finding::OwnLints {
-                    path: "crates/gunmetal-wasm/tests/Cargo.toml".to_owned(),
+                    path: "crates/bytestream-wasm/tests/Cargo.toml".to_owned(),
                 },
                 Finding::OwnLints {
                     path: "crates/third/Cargo.toml".to_owned(),
@@ -687,7 +687,7 @@ mod tests {
         let denied = door_manifest(&format!("{UNSAFE} = \"deny\"\n"));
         let tree = Memory::default()
             .with("Cargo.toml", WORKSPACE)
-            .with("crates/gunmetal-worker/Cargo.toml", &denied)
+            .with("crates/bytestream-worker/Cargo.toml", &denied)
             .with("crates/other/Cargo.toml", &denied);
         assert_eq!(
             check(&tree, &[]),
@@ -699,7 +699,7 @@ mod tests {
 
     #[test]
     fn the_unsafe_door_may_change_nothing_else_in_the_workspace_lints() {
-        let paths = ["crates/gunmetal-worker/Cargo.toml".to_owned()];
+        let paths = ["crates/bytestream-worker/Cargo.toml".to_owned()];
         let own_lints = |manifest: &str| {
             let tree = Memory::default()
                 .with("Cargo.toml", WORKSPACE)
@@ -739,14 +739,14 @@ mod tests {
     #[test]
     fn the_unsafe_door_names_its_lint_on_one_listed_line_only() {
         let listed = [Exception {
-            path: "crates/gunmetal-worker/src/door.rs",
+            path: "crates/bytestream-worker/src/door.rs",
             lint: UNSAFE,
             reason: "the one unsafe block",
         }];
         let allow = format!("#[expect(\n    {UNSAFE},\n    reason = \"the one\"\n)]\n");
         let tree = Memory::default()
-            .with("crates/gunmetal-worker/src/door.rs", &allow.repeat(2))
-            .with("crates/gunmetal-worker/src/other.rs", &allow)
+            .with("crates/bytestream-worker/src/door.rs", &allow.repeat(2))
+            .with("crates/bytestream-worker/src/other.rs", &allow)
             // Outside the door crate the workspace forbids it, which no
             // attribute can lift, so the name is not searched for there.
             .with("crates/elsewhere/src/lib.rs", &allow);
@@ -754,12 +754,12 @@ mod tests {
             check(&tree, &listed),
             [
                 Finding::Repeated {
-                    path: "crates/gunmetal-worker/src/door.rs".to_owned(),
+                    path: "crates/bytestream-worker/src/door.rs".to_owned(),
                     line: 6,
                     lint: UNSAFE,
                 },
                 Finding::Unlisted {
-                    path: "crates/gunmetal-worker/src/other.rs".to_owned(),
+                    path: "crates/bytestream-worker/src/other.rs".to_owned(),
                     line: 2,
                     lint: UNSAFE,
                 },

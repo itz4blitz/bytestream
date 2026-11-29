@@ -24,12 +24,12 @@ export function scriptUrl(url: string, origin: string): string | null {
   return null;
 }
 
-export function installGunmetalLoader(
+export function installBytestreamLoader(
   trustedTypes: TrustedTypes | undefined,
   createScriptURL: (url: string) => string | null,
 ): void {
   if (trustedTypes === undefined) {
     return;
   }
-  trustedTypes.createPolicy('gunmetal-loader', { createScriptURL });
+  trustedTypes.createPolicy('bytestream-loader', { createScriptURL });
 }

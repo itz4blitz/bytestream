@@ -555,7 +555,7 @@ test('a media address with no item shows the kind, and a loaded library says it 
 // Verifies: SEC-EXT-018
 test('the store route shows the catalogue and opens an extension page, not settings', () => {
   const onOpenPath = vi.fn();
-  localStorage.removeItem('gunmetal.extension.choices');
+  localStorage.removeItem('bytestream.extension.choices');
   render(
     <Destination
       searchLibrary={demoLocalFilter}

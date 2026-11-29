@@ -34,7 +34,7 @@ Versions used, all current as of this date:
 
 ## Summary
 
-This document covers the HTTP and WebSocket API of the Gunmetal server and
+This document covers the HTTP and WebSocket API of the Bytestream server and
 the web client that runs in browsers. It is written before any of that code
 exists, so that every control below is a property of the framework layer
 (the route table, the middleware chain, the data-access layer and the
@@ -199,7 +199,7 @@ storage. "Literal file" means expected values written by a person and
 reviewed, never generated from the code under test (CONTRIBUTING.md rule 4).
 Pure logic named below (identifier codecs, URL signing, address
 classification, string normalisation, header parsing, rate-limit arithmetic)
-belongs in `gunmetal-core`, where it is held to 100% coverage and zero
+belongs in `bytestream-core`, where it is held to 100% coverage and zero
 surviving mutants like the parsers.
 
 ### Route inventory and authentication
@@ -263,7 +263,7 @@ surviving mutants like the parsers.
 | ID | Requirement | Standards | Release | Verified by |
 |---|---|---|---|---|
 | SEC-API-032 | The web client served from the server's own origin must authenticate with a single cookie named `__Host-gm_session` set with `Secure`, `HttpOnly`, `SameSite=Lax`, `Path=/` and no `Domain`, holding a random token of at least 256 bits that is stored server-side only as a hash; the token must never be readable from JavaScript or written to web storage. The cookie must never be set on a plaintext response, its Secure attribute must never depend on request headers, and the separate admin cookie of SEC-IAM-041 uses SameSite=Strict. | ASVS 3.3.1, 3.3.2, 3.3.3, 3.3.4, 7.2.3, 14.3.3; NIST SP 800-63B-4 §5.1.1; draft-ietf-httpbis-rfc6265bis-22 (Internet-Draft); CWE-614, CWE-1004, CWE-1275 | R1 | Integration test asserting the exact `Set-Cookie` string; end-to-end browser test (Chromium, Firefox, WebKit) asserting `document.cookie` is empty and that localStorage, sessionStorage and IndexedDB hold no token after sign-in; integration test with a forged X-Forwarded-Proto: http asserting the identical cookie |
-| SEC-API-033 | Every cookie-authenticated API request, whatever its method, must carry the header `Gunmetal-Request: 1`; requests without it must be refused with 403 before authentication. | ASVS 3.5.1, 3.5.2; A01:2025; CWE-352 | R1 | Integration test over every cookie-capable route with and without the header; end-to-end test that a form post and an image tag from a second origin are refused. |
+| SEC-API-033 | Every cookie-authenticated API request, whatever its method, must carry the header `Bytestream-Request: 1`; requests without it must be refused with 403 before authentication. | ASVS 3.5.1, 3.5.2; A01:2025; CWE-352 | R1 | Integration test over every cookie-capable route with and without the header; end-to-end test that a form post and an image tag from a second origin are refused. |
 | SEC-API-034 | A cookie-authenticated request whose `Sec-Fetch-Site` is `cross-site` or `same-site` must be refused with 403, and a cookie-authenticated request with an unsafe method must also be refused when its `Origin` is present and not one of the configured origins. | ASVS 3.5.1, 3.5.3, 3.5.8; W3C Fetch Metadata; CWE-352, CWE-346 | R1 | Integration test of the full matrix of `Sec-Fetch-Site` values, methods and `Origin` values, including a sibling subdomain of the configured host. |
 | SEC-API-035 | Routes that take a body must accept only `Content-Type: application/json` (or the specific upload types declared for upload routes) and must answer anything else with 415 before parsing. | ASVS 3.5.2, 4.1.1; CWE-352 | R1 | Integration test sending form, multipart, `text/plain` and missing content types to every body-taking route. |
 | SEC-API-036 | `GET` and `HEAD` routes must not change application state other than last-seen timestamps and audit records; every route that changes state must be declared as mutating and use `POST`, `PUT`, `PATCH` or `DELETE`. | ASVS 3.5.3; RFC 9110 §9.2.1; CWE-352, CWE-650 | R1 | Unit test over the route table asserting no `GET` or `HEAD` route is marked mutating; integration test that a database checksum is unchanged after calling every `GET` route. |
@@ -284,8 +284,8 @@ surviving mutants like the parsers.
 
 | ID | Requirement | Standards | Release | Verified by |
 |---|---|---|---|---|
-| SEC-API-044 | Every HTML response must carry a Content Security Policy equivalent to `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types gunmetal-loader`, with no `'unsafe-inline'` or `'unsafe-eval'` in `script-src`. `connect-src` may add the configured relay origins only while browser remote access is on (R2); no directive allows `data:`. | ASVS 3.4.3, 3.4.6, 1.3.2; W3C CSP Level 3, Trusted Types; A05:2025; CWE-79, CWE-1021 | R1 | Integration test asserting the exact header string; end-to-end test in Chromium, Firefox and WebKit that visits every screen with the production build and fails on any `securitypolicyviolation` event. |
-| SEC-API-045 | The web client's build must fail on any HTML-string or code-string sink (`dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`, string arguments to timers, `javascript:` URLs), and the only Trusted Types policy must be `gunmetal-loader`, which accepts only same-origin script URLs under the bundle's asset path. | ASVS 3.2.2, 1.3.2, 3.2.3; W3C Trusted Types; CWE-79 | R1 | CI lint (ESLint rules including `react/no-danger` and `react/jsx-no-script-url`, plus restricted-syntax rules); unit and property tests of the policy function; end-to-end test that creating any other policy throws. |
+| SEC-API-044 | Every HTML response must carry a Content Security Policy equivalent to `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types bytestream-loader`, with no `'unsafe-inline'` or `'unsafe-eval'` in `script-src`. `connect-src` may add the configured relay origins only while browser remote access is on (R2); no directive allows `data:`. | ASVS 3.4.3, 3.4.6, 1.3.2; W3C CSP Level 3, Trusted Types; A05:2025; CWE-79, CWE-1021 | R1 | Integration test asserting the exact header string; end-to-end test in Chromium, Firefox and WebKit that visits every screen with the production build and fails on any `securitypolicyviolation` event. |
+| SEC-API-045 | The web client's build must fail on any HTML-string or code-string sink (`dangerouslySetInnerHTML`, `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`, string arguments to timers, `javascript:` URLs), and the only Trusted Types policy must be `bytestream-loader`, which accepts only same-origin script URLs under the bundle's asset path. | ASVS 3.2.2, 1.3.2, 3.2.3; W3C Trusted Types; CWE-79 | R1 | CI lint (ESLint rules including `react/no-danger` and `react/jsx-no-script-url`, plus restricted-syntax rules); unit and property tests of the policy function; end-to-end test that creating any other policy throws. |
 | SEC-API-046 | All text that comes from files, the internet, users, devices or plugins (titles, names, descriptions, biographies, lyrics, tags, playlist and device names) must be rendered as text; rich text must arrive as a validated structure (paragraphs, emphasis and links only) rendered by components, never as HTML or Markdown parsed in the browser. | ASVS 3.2.2, 1.3.1, 1.3.5, 1.2.1; A05:2025; CWE-79, CWE-116 | R1 | End-to-end test over a fixture library whose tags, filenames, lyrics and provider fields carry a cross-site scripting payload corpus, asserting no script runs and the literal text is shown; unit tests of the rich-text validator in core. |
 | SEC-API-047 | A URL taken from metadata or user input may be rendered as a link or opened by the app only if a WHATWG-conformant parse gives the scheme `https` or `http` and a non-empty host; anything else must be shown as plain text, and links must open with `rel="noopener noreferrer"`. | ASVS 1.2.2, 3.7.2; CWE-79, CWE-601 | R1 | Property tests of the validator (in core, compiled into the web client through WASM) with `javascript:`, `data:`, `vbscript:`, `file:`, `intent:` and whitespace- or case-obfuscated forms; end-to-end test of a fixture artist with hostile links. |
 | SEC-API-048 | Untrusted strings must be normalised on ingest: invalid UTF-8 replaced, control characters removed (keeping tab and newline only in multi-line fields), bidirectional override and isolate characters removed from single-line fields, and each field capped at a declared length. | ASVS 1.1.1, 1.3.3, 2.2.1; CWE-176, CWE-451, CWE-1007; CVE-2021-42574 | R1 | Property tests in core: the normaliser is idempotent, its output contains none of the forbidden code points and never exceeds the cap; a fuzz target. |
@@ -403,7 +403,7 @@ The 2026-10-02 challenge review merged duplicated controls into one owner each; 
 
 ### Where each piece lives
 
-- **`gunmetal-core`** (pure, no I/O) gets everything decidable without I/O:
+- **`bytestream-core`** (pure, no I/O) gets everything decidable without I/O:
   the identifier codec, the capability-URL token format and its MAC
   verification, the rate-limit arithmetic (a GCRA or token bucket over an
   injected clock), the IP address classifier, `Forwarded` and
@@ -464,7 +464,7 @@ Order matters; each step runs before anything more expensive:
 4. Route match, exact; then the method check (SEC-API-055, SEC-API-008).
 5. Credential extraction: at most one credential, never from the URL
    (SEC-API-004). Capability routes verify the token instead (SEC-API-026).
-6. For cookie credentials: the `Gunmetal-Request` header, then
+6. For cookie credentials: the `Bytestream-Request` header, then
    `Sec-Fetch-Site`, then `Origin` (SEC-API-033, SEC-API-034).
 7. Authenticate; derive the principal; uniform 401 on failure
    (SEC-API-003).
@@ -537,7 +537,7 @@ Token layout (base64url, about 72 characters):
 | representation | 2 | original, a remux profile (R2), an artwork size from a fixed set |
 | object identifier | 16 | The item, image or subtitle |
 | session handle | 8 | Looked up on every request (SEC-API-028) |
-| tag | 16 | HMAC-SHA-256 over a label such as `gunmetal-media-v1` and all fields above, truncated |
+| tag | 16 | HMAC-SHA-256 over a label such as `bytestream-media-v1` and all fields above, truncated |
 
 The route is `/m/v1/<token>`, and for segmented delivery in R2
 `/m/v1/<token>/seg/<n>`, where `n` is checked against the stored segment map,
@@ -557,7 +557,7 @@ client refresh while playing.
 The web client is served by the server, from the same origin as the API,
 out of an asset bundle embedded in the binary (so there is no filesystem
 path to traverse and no directory to list). It uses the `__Host-` cookie.
-The fetch wrapper adds `Gunmetal-Request: 1` to every call. Why each layer
+The fetch wrapper adds `Bytestream-Request: 1` to every call. Why each layer
 exists:
 
 - The custom header works on plain HTTP, on old TV engines and when
@@ -566,7 +566,7 @@ exists:
   preflight, and the API answers no preflights for cookie requests.
 - `SameSite=Lax` is site-scoped, not origin-scoped. Home labs commonly run
   many apps on sibling subdomains of one domain, and any one of them with a
-  cross-site scripting bug is "same-site" to Gunmetal. That is why the
+  cross-site scripting bug is "same-site" to Bytestream. That is why the
   server checks `Sec-Fetch-Site` and `Origin` exactly instead of relying on
   `SameSite`, and why the cookie uses `__Host-` so a sibling cannot set or
   overwrite it.
@@ -616,7 +616,7 @@ So:
   nonces or hashes per response; with no inline scripts at all and an
   immutable embedded bundle, we treat this as a documented deviation.
 - The bundler's chunk loader and worker creation assign script URLs, which
-  are Trusted Types sinks. Create one policy, `gunmetal-loader`, whose
+  are Trusted Types sinks. Create one policy, `bytestream-loader`, whose
   `createScriptURL` accepts only URLs that resolve to the page's origin and
   to paths under the bundle's asset prefix ending in `.js`, and throws on
   anything else. No `createHTML` and no default policy. Whether the chosen
@@ -951,7 +951,7 @@ Things we must never do, and where each lesson came from.
    name?** *Recommendation:* no; the client remembers it after the first
    sign-in, and the invitation landing page can show it because the
    invitation secret authorises that. *Trade-off:* a fresh device sees
-   "Gunmetal server" rather than "The Smiths' music" on its first visit.
+   "Bytestream server" rather than "The Smiths' music" on its first visit.
 6. **CSP violation reporting in R1?** *Recommendation:* no endpoint in R1;
    rely on the CI end-to-end test. *Trade-off:* breakage in unusual browsers
    goes unseen, versus adding an unauthenticated write endpoint that must be
@@ -985,9 +985,9 @@ Things we must never do, and where each lesson came from.
     named in the summary. *Trade-off:* full Level 3 adds per-response nonces,
     hardware-backed key storage and multi-user approval of high-value
     actions, which cost more than they return for a household server today.
-13. **Invitation landing page: on the server or on gunmetal.tv?**
+13. **Invitation landing page: on the server or on bytestream.sh?**
     *Recommendation:* on the server for R1 (the invitee needs to reach it
-    anyway), with an optional static page on gunmetal.tv later for
+    anyway), with an optional static page on bytestream.sh later for
     "install the app first" guidance. *Trade-off:* a project-hosted page is
     friendlier for remote invitees but becomes a dependency and a template
     for phishing pages that imitate it; either way the secret stays in the

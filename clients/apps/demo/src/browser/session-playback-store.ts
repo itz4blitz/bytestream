@@ -1,6 +1,6 @@
 import type { SessionPlaybackStore } from '../session-playback.ts';
 
-const KEY = 'gunmetal.playback.session';
+const KEY = 'bytestream.playback.session';
 
 /**
  * The one place the player touches sessionStorage. The queue and the place

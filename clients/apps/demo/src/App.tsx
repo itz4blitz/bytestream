@@ -21,7 +21,7 @@ import {
 } from './playback-prefs.ts';
 import { loadServedLibrary } from './served-library.ts';
 
-const PLAYBACK_KEY = 'gunmetal.playback';
+const PLAYBACK_KEY = 'bytestream.playback';
 
 function readPlaybackStorage(): string | null {
   try {

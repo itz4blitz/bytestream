@@ -15,7 +15,7 @@ This file checks the 835 requirements in the eleven other files of
 named, and adds requirements (SEC-STD-001 onwards) for what is missing.
 
 The baseline is strong. Of the ASVS 5.0.0 requirements outside the WebRTC
-chapter, 259 of 334 are already cited by at least one Gunmetal requirement.
+chapter, 259 of 334 are already cited by at least one Bytestream requirement.
 Every category of the OWASP Top 10:2025 and the API Security Top 10 2023 is
 covered by several requirements, and 20 of the 25 CWE Top 25 (2025)
 weaknesses are cited by name. The other five (four memory-safety
@@ -60,7 +60,7 @@ What is missing falls into five groups:
    single-use secrets have no rule that makes them single-use under
    concurrent requests (SEC-STD-029).
 5. **Not-applicable claims are not enforced.** ASVS chapters on SAML, LDAP,
-   GraphQL, OpenID Providers and WebRTC are N/A only because Gunmetal does
+   GraphQL, OpenID Providers and WebRTC are N/A only because Bytestream does
    not use those technologies. SEC-STD-010 and SEC-STD-026 turn that into a
    CI check, so the N/A stays true.
 
@@ -111,7 +111,7 @@ the traceability check (SEC-STD-004) and the independent review
 
 ## Conflicts that block a coverage claim
 
-These are not gaps against a standard. They are places where two Gunmetal
+These are not gaps against a standard. They are places where two Bytestream
 documents gave opposite answers, so a reviewer could not say which one the
 product would meet. All four were resolved in the 2026-10-02 challenge
 review as recommended here; [README.md](README.md) records the outcome and
@@ -132,7 +132,7 @@ The starting point is Level 2. A chapter goes to Level 3 when it protects
 sign-in, sessions, cryptography or the host, or when the baseline already
 meets every Level 3 item in it, so that claiming Level 3 costs nothing and
 a regression would be visible. "Uncited at target" counts the requirements
-at or below the target level that no Gunmetal requirement cites, before
+at or below the target level that no Bytestream requirement cites, before
 the SEC-STD additions.
 
 | Chapter | Items (L1/L2/L3) | Target | Why | Uncited at target | After this file |
@@ -146,7 +146,7 @@ the SEC-STD additions.
 | V7 Session Management | 6/12/1 | **L3** | Owner-mandated. | 0 | Covered |
 | V8 Authorization | 4/3/6 | **L3** | Administrator actions are host-equivalent (library roots, plugins, proxies), and cross-user leaks were the commonest rival advisories. | 1 | Covered by SEC-STD-028 |
 | V9 Self-contained Tokens | 4/3/0 | **L3** (no Level 3 items) | Signed stream and image URLs are bearer tokens. | 0 | Covered |
-| V10 OAuth and OIDC | 5/24/7 | **L3** for the OIDC client and for Gunmetal's own token issuance | It is sign-in. Gunmetal is an OIDC relying party and issues its own device tokens; it is not an OAuth authorization server for third parties or an OpenID Provider. | 18 | Covered or N/A, enforced by SEC-STD-025 and SEC-STD-026 |
+| V10 OAuth and OIDC | 5/24/7 | **L3** for the OIDC client and for Bytestream's own token issuance | It is sign-in. Bytestream is an OIDC relying party and issues its own device tokens; it is not an OAuth authorization server for third parties or an OpenID Provider. | 18 | Covered or N/A, enforced by SEC-STD-025 and SEC-STD-026 |
 | V11 Cryptography | 3/11/10 | **L3** with one deviation | Owner-mandated. | 11 | Covered; deviation 11.7.1 (memory encryption on the owner's hardware) |
 | V12 Secure Communication | 3/6/3 | **L3** with two deviations | Transport carries passkey ceremonies, sessions and history. | 3 | Covered; deviations 12.1.4 (OCSP) and 12.1.5 (ECH, Later) |
 | V13 Configuration | 1/12/8 | **L3** | Secrets management and information leakage protect the host. | 3 | Covered by SEC-STD-017 |
@@ -175,9 +175,9 @@ register with a reason, a compensating control and a review date.
 ### Section by section
 
 "Cited" is the number of requirements in the section that at least one
-Gunmetal requirement cites. The last column explains every uncited item.
+Bytestream requirement cites. The last column explains every uncited item.
 
-| ASVS section | Cited | Gunmetal requirements citing it | Uncited items and their status |
+| ASVS section | Cited | Bytestream requirements citing it | Uncited items and their status |
 |---|---|---|---|
 | 1.1 Encoding and Sanitization Architecture | 1/2 | SEC-API-048, SEC-CLI-025, SEC-MED-013, SEC-TM-031 | **1.1.2** (L2): Covered, uncited: encoding happens at the sink through types (SEC-TM-031, SEC-API-046, SEC-API-047) |
 | 1.2 Injection Prevention | 5/10 | SEC-API-046, SEC-API-047, SEC-API-063, SEC-API-066, SEC-API-071, SEC-CLI-001 and 17 more | **1.2.3** (L1): Gap: SEC-STD-013; **1.2.6** (L2): N/A, no LDAP: SEC-STD-010; **1.2.7** (L2): N/A unless XPath is adopted: SEC-STD-010; **1.2.8** (L2): N/A, no LaTeX: SEC-STD-010; **1.2.9** (L2): Gap: SEC-STD-011 |
@@ -228,7 +228,7 @@ Gunmetal requirement cites. The last column explains every uncited item.
 | 10.3 OAuth Resource Server | 3/5 | SEC-CLI-034, SEC-IAM-028, SEC-IAM-036, SEC-IAM-050 | **10.3.1** (L2): Covered, uncited: opaque tokens checked against this server's state (SEC-TM-015) and bound to it (SEC-IAM-050); **10.3.2** (L2): Covered, uncited: tokens carry no claims; the policy layer decides (SEC-API-010, SEC-IAM-083) |
 | 10.4 OAuth Authorization Server | 7/16 | SEC-CLI-026, SEC-CLI-034, SEC-CLI-040, SEC-CLI-070, SEC-IAM-026, SEC-IAM-033 and 2 more | **10.4.2** (L1): Covered by analogy: pairing codes single-use (SEC-API-059, SEC-TM-021); race-proof via SEC-STD-029; **10.4.3** (L1): Covered by analogy: pairing codes expire within 10 minutes (SEC-API-059); **10.4.7** (L2): N/A, no dynamic client registration: SEC-STD-026; **10.4.10** (L2): N/A, no confidential third-party clients: SEC-STD-026; **10.4.11** (L2): Covered, uncited: scoped keys (SEC-IAM-083); **10.4.12** (L3): N/A, no redirect-based authorization server: SEC-STD-026; **10.4.13** (L3): N/A: SEC-STD-026; **10.4.15** (L3): N/A: SEC-STD-026; **10.4.16** (L3): N/A: SEC-STD-026; native clients prove a device key instead (SEC-IAM-050) |
 | 10.5 OIDC Client | 4/5 | SEC-CLI-026, SEC-CLI-040, SEC-IAM-026, SEC-IAM-027, SEC-IAM-028, SEC-TM-022 | **10.5.5** (L2): Gap: SEC-STD-025 |
-| 10.6 OpenID Provider | 0/2 | none | **10.6.1** (L2): N/A, Gunmetal is not an OpenID Provider: SEC-STD-026; **10.6.2** (L2): N/A: SEC-STD-026 |
+| 10.6 OpenID Provider | 0/2 | none | **10.6.1** (L2): N/A, Bytestream is not an OpenID Provider: SEC-STD-026; **10.6.2** (L2): N/A: SEC-STD-026 |
 | 10.7 Consent Management | 0/3 | none | **10.7.1** (L2): Covered by analogy: the device-approval screen is the consent step (SEC-CLI-038, SEC-TM-021); SEC-STD-026 for third parties; **10.7.2** (L2): Covered by analogy (SEC-CLI-038); **10.7.3** (L2): Covered by analogy: list and revoke devices and keys (SEC-IAM-042) |
 | 11.1 Cryptographic Inventory and Documentation | 3/4 | SEC-IAM-100, SEC-NET-057, SEC-NET-062, SEC-NET-065, SEC-OPS-011, SEC-OPS-015 and 2 more | **11.1.3** (L3): Gap: SEC-STD-018 |
 | 11.2 Secure Cryptography Implementation | 3/5 | SEC-API-006, SEC-API-026, SEC-API-030, SEC-IAM-008, SEC-NET-057, SEC-NET-065 and 1 more | **11.2.1** (L2): Gap: SEC-STD-019; **11.2.5** (L3): Gap: SEC-STD-021 |
@@ -236,7 +236,7 @@ Gunmetal requirement cites. The last column explains every uncited item.
 | 11.4 Hashing and Hash-based Functions | 2/4 | SEC-EXT-008, SEC-EXT-046, SEC-EXT-058, SEC-EXT-069, SEC-HIS-044, SEC-HIS-045 and 4 more | **11.4.3** (L2): Gap: SEC-STD-019; **11.4.4** (L2): Gap: SEC-STD-024 |
 | 11.5 Random Values | 1/2 | SEC-API-006, SEC-API-023, SEC-API-030, SEC-API-096, SEC-EXT-008, SEC-EXT-046 and 21 more | **11.5.2** (L3): Gap: SEC-STD-022 |
 | 11.6 Public Key Cryptography | 2/2 | SEC-NET-065, SEC-TM-059 | All cited |
-| 11.7 In-Use Data Cryptography | 0/2 | none | **11.7.1** (L3): Deviation: Gunmetal runs on the owner's hardware and cannot require memory encryption; **11.7.2** (L3): Partly covered (SEC-TM-049 zeroes secrets); gap: SEC-STD-023 |
+| 11.7 In-Use Data Cryptography | 0/2 | none | **11.7.1** (L3): Deviation: Bytestream runs on the owner's hardware and cannot require memory encryption; **11.7.2** (L3): Partly covered (SEC-TM-049 zeroes secrets); gap: SEC-STD-023 |
 | 12.1 General TLS Security Guidance | 3/5 | SEC-CLI-008, SEC-CLI-042, SEC-IAM-011, SEC-NET-002, SEC-NET-033, SEC-TM-010 | **12.1.4** (L3): Deviation recorded in network-and-remote-access.md (public CAs dropped OCSP; short certificate lifetimes instead); **12.1.5** (L3): Deviation for R1 and R2 recorded in network-and-remote-access.md; revisit Later |
 | 12.2 HTTPS Communication with External Facing Services | 2/2 | SEC-API-037, SEC-CLI-008, SEC-EXT-004, SEC-EXT-066, SEC-HIS-026, SEC-IAM-011 and 10 more | All cited |
 | 12.3 General Service to Service Communication Security | 4/5 | SEC-API-078, SEC-CLI-042, SEC-EXT-004, SEC-EXT-066, SEC-HIS-026, SEC-IAM-032 and 12 more | **12.3.3** (L2): Gap: SEC-STD-040 |
@@ -256,12 +256,12 @@ Gunmetal requirement cites. The last column explains every uncited item.
 | 16.3 Security Events | 4/4 | SEC-API-095, SEC-EXT-017, SEC-EXT-044, SEC-HIS-055, SEC-HIS-062, SEC-IAM-077 and 12 more | All cited |
 | 16.4 Log Protection | 3/3 | SEC-API-095, SEC-HIS-062, SEC-IAM-094, SEC-IAM-096, SEC-IAM-097, SEC-MED-062 and 9 more | All cited |
 | 16.5 Error Handling | 4/4 | SEC-API-072, SEC-API-073, SEC-API-078, SEC-CLI-051, SEC-EXT-016, SEC-EXT-024 and 25 more | All cited |
-| 17.1 to 17.3 WebRTC (TURN, media, signalling) | 0/12 | none | N/A: Gunmetal uses no WebRTC; iroh in browsers uses relays over WebSocket. SEC-STD-010 keeps it that way |
+| 17.1 to 17.3 WebRTC (TURN, media, signalling) | 0/12 | none | N/A: Bytestream uses no WebRTC; iroh in browsers uses relays over WebSocket. SEC-STD-010 keeps it that way |
 
 ## OWASP Top 10:2025
 
 Every category is covered by many requirements. The counts are the number
-of Gunmetal requirements citing the category; the IDs are a sample.
+of Bytestream requirements citing the category; the IDs are a sample.
 
 | Category | Cited by | Example requirements | Assessment and remaining gaps |
 |---|---|---|---|
@@ -376,7 +376,7 @@ so that the coverage check in SEC-STD-002 can see them.
 
 ## NIST SP 800-218 SSDF 1.1
 
-| Task | Status | Gunmetal requirements |
+| Task | Status | Bytestream requirements |
 |---|---|---|
 | PO.1.1 Infrastructure security requirements | Covered | SEC-SUP-001, SEC-SUP-002, SEC-SUP-012, SEC-SUP-055 |
 | PO.1.2 Software security requirements | Covered | This directory; SEC-TM-001, SEC-TM-002; kept honest by SEC-STD-001, SEC-STD-002 |
@@ -447,13 +447,13 @@ says the rest.
 | SEC-STD-007 | **Withdrawn 2026-10-02: merged into SEC-NET-001.** The stricter wording (no PINs, share passwords or pairing codes over cleartext, whatever the settings) now lives in the owner. | ASVS 12.2.1, 12.3.1, 3.3.1; A04:2025; CWE-319, CWE-523 | Withdrawn | Proved by the tests of SEC-NET-001 |
 | SEC-STD-008 | Any secret a person chooses (an account password if SEC-STD-006 keeps one, a share-link password, a backup passphrase) must accept any Unicode characters with no composition rules, allow at least 64 characters, never expire on a schedule, be changeable only with the current secret or a fresh user verification, and be rejected if it is on the breached list or contains an entry from a documented context list (the product name, the server name and label, the household name, user and profile names). | ASVS 6.1.2, 6.2.1 to 6.2.5, 6.2.9 to 6.2.12; SP 800-63B-4 §3.1.1.2; CWE-521 | R1.2 | Unit and property tests of the policy (any composition, 64 and more characters, context words); integration tests of change and of the breached list |
 | SEC-STD-009 | **Withdrawn 2026-10-02.** TOTP is not offered (SEC-IAM-025, SEC-STD-006). If TOTP is ever proposed, this text returns with the identity architecture record. | ASVS 6.5.1, 6.5.5, 6.5.8; RFC 6238; CWE-294 | Withdrawn | Not applicable while withdrawn |
-| SEC-STD-010 | Gunmetal must not include SAML, LDAP or other directory authentication, SMS or voice codes, email codes or links, GraphQL, JSONP, WebRTC or STUN/TURN, memcache, or XPath or XSLT built from runtime text; each must be banned in cargo-deny and the JavaScript dependency allow-list, absent from the route table and the client bundle, and adopting one requires an architecture record that brings the matching ASVS section to its chapter's target level. | ASVS 1.2.6 to 1.2.8, 1.3.9, 4.3, 6.6.1, 6.8, 3.5.6, V17; A06:2025 | R1 | CI check: cargo-deny bans, a bundle scan for `RTCPeerConnection` and `callback=` handlers, and a route-table test for GraphQL and SAML paths |
+| SEC-STD-010 | Bytestream must not include SAML, LDAP or other directory authentication, SMS or voice codes, email codes or links, GraphQL, JSONP, WebRTC or STUN/TURN, memcache, or XPath or XSLT built from runtime text; each must be banned in cargo-deny and the JavaScript dependency allow-list, absent from the route table and the client bundle, and adopting one requires an architecture record that brings the matching ASVS section to its chapter's target level. | ASVS 1.2.6 to 1.2.8, 1.3.9, 4.3, 6.6.1, 6.8, 3.5.6, V17; A06:2025 | R1 | CI check: cargo-deny bans, a bundle scan for `RTCPeerConnection` and `callback=` handlers, and a route-table test for GraphQL and SAML paths |
 | SEC-STD-011 | Regular expressions applied to untrusted input, and patterns that users write (smart playlists, live-TV import filters, search), must run only in a linear-time engine (the Rust `regex` crate) on the server, with a pattern length cap, a compiled-size limit and a per-request time budget; literal text placed in a pattern must be escaped; backtracking engines (`fancy-regex`, PCRE2, Oniguruma) must be banned for these uses; the TypeScript client must not build a `RegExp` from runtime text and must pass `regexp/no-super-linear-backtracking` and `regexp/no-super-linear-move`. | ASVS 1.2.9, 1.3.12; A05:2025; CWE-1333, CWE-400 | R1 | Property test with known catastrophic patterns and 1 MiB inputs asserting completion within the budget; CI checks (cargo-deny bans, ESLint rules as errors) |
 | SEC-STD-012 | The client must keep data keyed by untrusted strings (tag and Vorbis comment names, metadata keys from providers and plugins, user preferences) in `Map` or null-prototype objects, must never merge untrusted objects into existing ones with spread, `Object.assign` or deep-merge helpers, and must freeze `Object.prototype` in production builds once compatibility is proven. | ASVS 15.3.6; A08:2025; CWE-1321 | R1 | Property test feeding API payloads whose keys include `__proto__`, `constructor` and `prototype` through the client model and asserting `Object.prototype` is unchanged; ESLint rule against the banned merge patterns |
 | SEC-STD-013 | API responses must be JSON with `Content-Type: application/json` and `nosniff`, no route may honour a callback parameter, no JavaScript response may contain per-user or authorised data, and bootstrap data must be fetched rather than inlined into HTML; if anything is ever inlined, `<`, `>`, `&`, U+2028 and U+2029 must be escaped. | ASVS 1.2.3, 3.5.6, 3.5.7; A05:2025; CWE-79, CWE-116 | R1 | Integration test over every route asserting type and headers; a test that a `callback` parameter changes nothing; a build check that emitted scripts are byte-identical for two different users |
 | SEC-STD-014 | Every cookie the server sets must have a name and value of at most 4096 bytes combined, and the server must set no more than the cookies listed in its cookie inventory. | ASVS 3.3.5 | R1 | Integration test over all `Set-Cookie` headers against the inventory |
 | SEC-STD-015 | Links to any origin outside the server (artist websites and other URLs from tags, provider pages, external help) must accept only `https` and `http`, must open only after a sheet showing the destination host with a cancel option, and must use `noopener` and `noreferrer`; on TVs they must be shown as a QR code instead of navigating. | ASVS 3.7.3, 3.7.2; CWE-601, CWE-1022 | R1 | Unit tests of the link classifier (schemes, hosts, look-alike Unicode); end-to-end test that clicking a tag URL shows the sheet |
-| SEC-STD-016 | Every domain the project operates (gunmetal.tv and, if the per-server name service of SEC-NET-010 is built, its zone) must send `Strict-Transport-Security` with `max-age` of at least 63072000, `includeSubDomains` and `preload`, and must be on the browser HSTS preload list before it is announced to users. The name-service zone is covered from the day it is announced. | ASVS 3.7.4, 3.4.1; A02:2025; CWE-319 | R1 | Scheduled CI check of the headers and of the domains' presence in Chromium's preload list file; manual review of the submission |
+| SEC-STD-016 | Every domain the project operates (bytestream.sh and, if the per-server name service of SEC-NET-010 is built, its zone) must send `Strict-Transport-Security` with `max-age` of at least 63072000, `includeSubDomains` and `preload`, and must be on the browser HSTS preload list before it is announced to users. The name-service zone is covered from the day it is announced. | ASVS 3.7.4, 3.4.1; A02:2025; CWE-319 | R1 | Scheduled CI check of the headers and of the domains' presence in Chromium's preload list file; manual review of the submission |
 | SEC-STD-017 | The server must serve web assets only from a build-time manifest of exact paths and allowed extensions embedded in the binary; it must never list a directory, never serve version-control metadata, environment or configuration files, and must answer anything not in the manifest with the same 404. | ASVS 13.4.1, 13.4.3, 13.4.7; A02:2025; CWE-548, CWE-527, CWE-538 | R1 | CI check that inspects the embedded manifest for disallowed names and extensions; integration test requesting `/.git/HEAD`, `/.env`, `/assets/` and a source map |
 | SEC-STD-018 | The project must keep a cryptographic inventory (algorithm, key, purpose, library, location, rotation, post-quantum status) as CycloneDX cryptographic assets in the SBOM, with a migration plan for the classical signatures it relies on (passkeys, device keys, TUF and Sigstore); cryptographic crates may be used only from one `crypto` module, so discovery is mechanical, and CI must fail if the inventory and the code disagree. | ASVS 11.1.1 to 11.1.4, 11.2.2; A04:2025 | R1 | CI check (clippy `disallowed-methods` and `disallowed-types` outside the module, and an inventory diff); SBOM validation |
 | SEC-STD-019 | Cryptography must come only from implementations on a reviewed allow-list chosen in an architecture record (for example rustls with the aws-lc-rs or ring provider and audited RustCrypto crates); encryption must use AEAD only (no ECB, no unauthenticated CBC or CTR, no MAC-then-encrypt, no RSA PKCS#1 v1.5 encryption); MD5 and SHA-1 may appear only behind a type that marks them as non-security (legacy protocol fields, fingerprints) and never for integrity or authentication; the same allow-list applies to native client code. | ASVS 11.2.1, 11.3.1, 11.3.2, 11.3.5, 11.4.1, 11.4.3; MASVS-CRYPTO-1; A04:2025; CWE-327, CWE-328, CWE-1240 | R1 | cargo-deny bans and clippy disallowed types; compile-fail tests (trybuild) showing the non-security digest type cannot feed a MAC or signature check |
@@ -463,7 +463,7 @@ says the rest.
 | SEC-STD-023 | The main server process must disable core dumps (`RLIMIT_CORE` 0 and `PR_SET_DUMPABLE` 0, or the platform equivalent) at start, must keep decrypted third-party secrets in memory only for the call that uses them, and must hold secrets in zeroising types (extending SEC-TM-049 to every secret the server decrypts). | ASVS 11.7.2, 14.2.6; CWE-528, CWE-226 | R1 | Integration test reading the process's dumpable flag and core limit; unit tests that secret types zero on drop and cannot be formatted |
 | SEC-STD-024 | Any key derived from a human secret (a backup passphrase, if that option is chosen, or an export password) must use Argon2id with at least the second recommended RFC 9106 parameters (64 MiB, 3 passes, 4 lanes) or age's scrypt recipient at its default work factor or higher, must store its parameters with the ciphertext so they can be raised later, and the passphrase must meet SEC-STD-008 with at least 15 characters. This binds only if a passphrase option exists. | ASVS 11.4.4, 11.4.2; RFC 9106 §4; CWE-916 | R1 | Unit tests of the parameter floor and the stored header; known-answer tests against RFC 9106 vectors |
 | SEC-STD-025 | OIDC authorization requests must carry exactly the scopes in the provider's configuration (default `openid`; `profile` or `email` only when claim mapping is on); front-channel and back-channel logout must not be supported in R1, and if back-channel logout is added it must verify the logout token's signature, `iss`, `aud`, `iat`, `exp`, `events` and `sub` or `sid`, reject a token with a `nonce` or a reused `jti`, require the `logout+jwt` type, and end only the matching sessions. The scope rule is R1; back-channel logout is not built in R1. | ASVS 10.2.3, 10.5.5; OpenID Connect Back-Channel Logout 1.0 §2.6; CWE-863 | R1.2 | Integration tests against a test provider asserting the scope parameter; fixture tests for each logout-token defect if the feature exists |
-| SEC-STD-026 | The server must not act as an OAuth authorization server for third-party clients or as an OpenID Provider: no discovery documents (`openid-configuration`, `oauth-authorization-server`), no authorize, token or dynamic-registration endpoints; Gunmetal's pairing and device tokens are a first-party protocol mapped to ASVS 10.4 here; delegated access for third-party apps needs an architecture record that adopts ASVS 10.4, 10.6 and 10.7 at Level 3 (pushed authorization requests, codes valid for at most 60 seconds, consent that can be reviewed and revoked). | ASVS 10.4, 10.6, 10.7; API9:2023 | R1 | Route-table CI check for those paths; manual review of any record that changes it |
+| SEC-STD-026 | The server must not act as an OAuth authorization server for third-party clients or as an OpenID Provider: no discovery documents (`openid-configuration`, `oauth-authorization-server`), no authorize, token or dynamic-registration endpoints; Bytestream's pairing and device tokens are a first-party protocol mapped to ASVS 10.4 here; delegated access for third-party apps needs an architecture record that adopts ASVS 10.4, 10.6 and 10.7 at Level 3 (pushed authorization requests, codes valid for at most 60 seconds, consent that can be reviewed and revoked). | ASVS 10.4, 10.6, 10.7; API9:2023 | R1 | Route-table CI check for those paths; manual review of any record that changes it |
 | SEC-STD-027 | No flow may show an approval prompt on a person's device that someone without a session can trigger; device approvals must always start on the approving device (scanning the new device's QR code or typing its code), and if a pushed approval is ever added it must allow at most three pending prompts per account, rate-limit them, and require number matching. | ASVS 6.6.4, 6.6.3; RFC 8628 §5.4; CWE-308 | R1 | Integration test: an unauthenticated pairing request creates no notification, event or audit entry addressed to any user; integration test that 1,000 unauthenticated pairing requests produce zero notifications (shared with SEC-IAM-052) |
 | SEC-STD-028 | **Withdrawn 2026-10-02: merged into SEC-IAM-013.** Context signals may only add friction; admin capabilities from a new network need fresh verification. | ASVS 8.2.4, 8.1.3, 8.1.4; A01:2025; CWE-290 | Withdrawn | Proved by the tests of SEC-IAM-013 |
 | SEC-STD-029 | Every single-use or counted secret (setup code, invitation, recovery code, pairing code, share-link use limit, export download, and TOTP code if kept) must be consumed by one conditional update inside a single SQLite write transaction, so that concurrent redemptions cannot both succeed; async code must not hold a lock across an await, and custom synchronisation primitives must be model-checked. | ASVS 15.4.1, 15.4.2, 15.4.3; A10:2025; CWE-367, CWE-362, CWE-833 | R1 | Integration test racing 64 concurrent redemptions against a real SQLite file and asserting exactly one success; clippy `await_holding_lock` denied; loom tests for any custom primitive |

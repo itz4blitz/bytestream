@@ -8,8 +8,8 @@ test('the session store reads and writes only its own sessionStorage key', () =>
   expect(store.read()).toStrictEqual(null);
   store.write('{"queue":[]}');
   expect(store.read()).toStrictEqual('{"queue":[]}');
-  expect(window.sessionStorage.getItem('gunmetal.playback.session')).toStrictEqual('{"queue":[]}');
-  expect(window.localStorage.getItem('gunmetal.playback.session')).toStrictEqual(null);
+  expect(window.sessionStorage.getItem('bytestream.playback.session')).toStrictEqual('{"queue":[]}');
+  expect(window.localStorage.getItem('bytestream.playback.session')).toStrictEqual(null);
 });
 
 test('a blocked session store reads as nothing and a failed write does not throw', () => {

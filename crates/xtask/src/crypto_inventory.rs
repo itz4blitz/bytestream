@@ -38,12 +38,12 @@ pub const INVENTORY: &str = "### 5. The cryptographic inventory";
 /// The two crypto modules (owner decision 38): each crate's directory, and
 /// the module inside it, a file or a directory ending in `/`.
 pub const MODULES: [(&str, &str); 2] = [
-    ("crates/gunmetal-core", "src/crypto.rs"),
-    ("crates/gunmetal-secrets", "src/crypto/"),
+    ("crates/bytestream-core", "src/crypto.rs"),
+    ("crates/bytestream-secrets", "src/crypto/"),
 ];
 
 /// The secrets crate's sources, where every key wrapper type lives.
-pub const SECRETS: &str = "crates/gunmetal-secrets/src";
+pub const SECRETS: &str = "crates/bytestream-secrets/src";
 
 /// Something `crypto-inventory` found wrong.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -143,7 +143,9 @@ fn dependencies(manifest: &str) -> Vec<String> {
         .skip(1)
         .take_while(|line| !line.starts_with('['))
         .filter_map(|line| line.split([' ', '.', '=']).next())
-        .filter(|name| !name.is_empty() && !name.starts_with('#') && !name.starts_with("gunmetal-"))
+        .filter(|name| {
+            !name.is_empty() && !name.starts_with('#') && !name.starts_with("bytestream-")
+        })
         .map(|name| name.replace('-', "_"))
         .collect()
 }
@@ -299,7 +301,7 @@ Never allowed: `md5`.
 
     const CORE_MANIFEST: &str = "\
 [package]
-name = \"gunmetal-core\"
+name = \"bytestream-core\"
 
 [dependencies]
 # SHA-256 only, in src/crypto.rs.
@@ -312,7 +314,7 @@ proptest.workspace = true
     const SECRETS_MANIFEST: &str = "\
 [dependencies]
 getrandom = { workspace = true }
-gunmetal-core = { path = \"../gunmetal-core\" }
+bytestream-core = { path = \"../bytestream-core\" }
 md-5.workspace = true
 rustls-webpki.workspace = true
 ";
@@ -321,25 +323,25 @@ rustls-webpki.workspace = true
     fn agreeing() -> Memory {
         Memory::default()
             .with(RECORD, TABLES)
-            .with("crates/gunmetal-core/Cargo.toml", CORE_MANIFEST)
+            .with("crates/bytestream-core/Cargo.toml", CORE_MANIFEST)
             .with(
-                "crates/gunmetal-core/src/crypto.rs",
+                "crates/bytestream-core/src/crypto.rs",
                 "//! sha2 is the only crate here.\nuse sha2::{Digest as _, Sha256};\n\
                  #[cfg(test)]\nmod tests {\n    use proptest::prelude::*;\n}\n",
             )
-            .with("crates/gunmetal-secrets/Cargo.toml", SECRETS_MANIFEST)
+            .with("crates/bytestream-secrets/Cargo.toml", SECRETS_MANIFEST)
             .with(
-                "crates/gunmetal-secrets/src/crypto/tls.rs",
-                "use gunmetal_core::crypto;\npub fn verify() {\n    webpki::verify();\n    rustls_webpki::x();\n}\n",
+                "crates/bytestream-secrets/src/crypto/tls.rs",
+                "use bytestream_core::crypto;\npub fn verify() {\n    webpki::verify();\n    rustls_webpki::x();\n}\n",
             )
             .with(
-                "crates/gunmetal-secrets/src/root.rs",
+                "crates/bytestream-secrets/src/root.rs",
                 "/// The root secret.\n///\n/// Inventory: root\n#[derive(Debug)]\npub struct Root {\n    \
                  #[expect(\n        dead_code,\n    )]\n    secret: Secret<[u8; 32]>,\n}\n\n\
                  /// Inventory: url_signing\npub(crate) struct Signing(Secret<[u8; 32]>);\n\n\
                  pub struct Secret<T: Wipe>(T);\nstruct Plain {\n    bytes: [u8; 4],\n}\n",
             )
-            .with("crates/gunmetal-secrets/src/notes.txt", "struct Loose(Secret<u8>);\n")
+            .with("crates/bytestream-secrets/src/notes.txt", "struct Loose(Secret<u8>);\n")
     }
 
     /// The record's text with `from` replaced by `to`.
@@ -357,13 +359,13 @@ rustls-webpki.workspace = true
     fn a_crypto_module_naming_a_crate_off_the_allow_list_fails_at_its_line() {
         let tree = agreeing()
             .with(
-                "crates/gunmetal-secrets/src/crypto/digest.rs",
+                "crates/bytestream-secrets/src/crypto/digest.rs",
                 "// md_5::Md5 is in a comment.\nuse md_5::Md5;\nfn f() { let _ = (md_5::Md5::new(), sha2::x()); }\n\
                  fn g() { my_md_5::x(); a::md_5::y(); }\n#[cfg(test)]\nfn h() { md_5::z(); }\n",
             )
-            .with("crates/gunmetal-secrets/src/crypto/README.md", "md_5::Md5\n");
+            .with("crates/bytestream-secrets/src/crypto/README.md", "md_5::Md5\n");
         let unlisted = |line| Finding::UnlistedCrate {
-            path: "crates/gunmetal-secrets/src/crypto/digest.rs".to_owned(),
+            path: "crates/bytestream-secrets/src/crypto/digest.rs".to_owned(),
             line,
             krate: "md_5".to_owned(),
         };
@@ -375,17 +377,17 @@ rustls-webpki.workspace = true
     fn the_core_module_is_held_to_its_own_crate_s_dependencies() {
         let tree = agreeing()
             .with(
-                "crates/gunmetal-core/Cargo.toml",
+                "crates/bytestream-core/Cargo.toml",
                 &CORE_MANIFEST.replace("sha2.workspace", "blake3.workspace = true\nsha2.workspace"),
             )
             .with(
-                "crates/gunmetal-core/src/crypto.rs",
+                "crates/bytestream-core/src/crypto.rs",
                 "use blake3::hash;\nuse sha2::Sha256;\n",
             );
         assert_eq!(
             check(&tree),
             vec![Finding::UnlistedCrate {
-                path: "crates/gunmetal-core/src/crypto.rs".to_owned(),
+                path: "crates/bytestream-core/src/crypto.rs".to_owned(),
                 line: 1,
                 krate: "blake3".to_owned(),
             }]
@@ -401,7 +403,7 @@ rustls-webpki.workspace = true
                 ""
             )),
             vec![Finding::UnlistedCrate {
-                path: "crates/gunmetal-core/src/crypto.rs".to_owned(),
+                path: "crates/bytestream-core/src/crypto.rs".to_owned(),
                 line: 2,
                 krate: "sha2".to_owned(),
             }]
@@ -412,7 +414,7 @@ rustls-webpki.workspace = true
     #[test]
     fn a_key_wrapper_type_without_an_inventory_line_fails_at_its_line() {
         let tree = agreeing().with(
-            "crates/gunmetal-secrets/src/keys.rs",
+            "crates/bytestream-secrets/src/keys.rs",
             "/// Inventory: root\nfn root() {}\n\npub struct Session {\n    key: Secret<[u8; 32]>,\n}\n\
              /// A pepper.\n#[derive(Debug)]\nstruct Pepper(Secret<[u8; 32]>);\n\
              pub(super) struct Hidden(Secret<u8>);\nimpl Wrapper { fn new() -> Secret<u8> { x } }\n\
@@ -420,7 +422,7 @@ rustls-webpki.workspace = true
              pub(in crate) struct Odd(Secret<u8>);\n",
         );
         let unnamed = |line| Finding::Unnamed {
-            path: "crates/gunmetal-secrets/src/keys.rs".to_owned(),
+            path: "crates/bytestream-secrets/src/keys.rs".to_owned(),
             line,
         };
         assert_eq!(
@@ -441,11 +443,11 @@ rustls-webpki.workspace = true
     #[test]
     fn an_inventory_line_naming_no_row_fails_at_its_line() {
         let tree = agreeing().with(
-            "crates/gunmetal-secrets/src/crypto/keys.rs",
+            "crates/bytestream-secrets/src/crypto/keys.rs",
             "/// Inventory: session_hash\npub struct Session(Secret<[u8; 32]>);\n///Inventory:identity_pub\nstruct Id;\n",
         );
         let unlisted = |line, name: &str| Finding::UnlistedKey {
-            path: "crates/gunmetal-secrets/src/crypto/keys.rs".to_owned(),
+            path: "crates/bytestream-secrets/src/crypto/keys.rs".to_owned(),
             line,
             name: name.to_owned(),
         };
@@ -463,14 +465,14 @@ rustls-webpki.workspace = true
     #[test]
     fn a_key_ring_shaped_struct_without_an_inventory_line_fails() {
         let tree = agreeing().with(
-            "crates/gunmetal-secrets/src/ring.rs",
+            "crates/bytestream-secrets/src/ring.rs",
             "pub struct KeyRing {\n    current: (u8, Secret<[u8; 32]>),\n    \
              previous: Option<(u8, Secret<[u8; 32]>)>,\n}\n",
         );
         assert_eq!(
             check(&tree),
             vec![Finding::Unnamed {
-                path: "crates/gunmetal-secrets/src/ring.rs".to_owned(),
+                path: "crates/bytestream-secrets/src/ring.rs".to_owned(),
                 line: 1,
             }]
         );
@@ -481,14 +483,14 @@ rustls-webpki.workspace = true
     #[test]
     fn an_inventory_name_in_backticks_is_read_without_them() {
         let tree = agreeing().with(
-            "crates/gunmetal-secrets/src/keys.rs",
+            "crates/bytestream-secrets/src/keys.rs",
             "/// Inventory: `url_signing`\npub struct Ring(Secret<[u8; 32]>);\n\
              /// Inventory: `session_hash`\npub struct Session(Secret<[u8; 32]>);\n",
         );
         assert_eq!(
             check(&tree),
             vec![Finding::UnlistedKey {
-                path: "crates/gunmetal-secrets/src/keys.rs".to_owned(),
+                path: "crates/bytestream-secrets/src/keys.rs".to_owned(),
                 line: 3,
                 name: "session_hash".to_owned(),
             }]
@@ -505,22 +507,22 @@ rustls-webpki.workspace = true
                 },
                 Finding::NoTable { heading: INVENTORY },
                 Finding::UnlistedCrate {
-                    path: "crates/gunmetal-core/src/crypto.rs".to_owned(),
+                    path: "crates/bytestream-core/src/crypto.rs".to_owned(),
                     line: 2,
                     krate: "sha2".to_owned(),
                 },
                 Finding::UnlistedCrate {
-                    path: "crates/gunmetal-secrets/src/crypto/tls.rs".to_owned(),
+                    path: "crates/bytestream-secrets/src/crypto/tls.rs".to_owned(),
                     line: 4,
                     krate: "rustls_webpki".to_owned(),
                 },
                 Finding::UnlistedKey {
-                    path: "crates/gunmetal-secrets/src/root.rs".to_owned(),
+                    path: "crates/bytestream-secrets/src/root.rs".to_owned(),
                     line: 3,
                     name: "root".to_owned(),
                 },
                 Finding::UnlistedKey {
-                    path: "crates/gunmetal-secrets/src/root.rs".to_owned(),
+                    path: "crates/bytestream-secrets/src/root.rs".to_owned(),
                     line: 12,
                     name: "url_signing".to_owned(),
                 },
@@ -538,7 +540,7 @@ rustls-webpki.workspace = true
             "| `root` | 256-bit secret | Source of every derived key |\n| `url_signing` | HMAC-SHA-256 | Capability URLs |\n",
             "",
         )
-        .with("crates/gunmetal-secrets/src/root.rs", "pub struct Plain;\n");
+        .with("crates/bytestream-secrets/src/root.rs", "pub struct Plain;\n");
         assert_eq!(check(&tree), vec![Finding::NoTable { heading: INVENTORY }]);
     }
 

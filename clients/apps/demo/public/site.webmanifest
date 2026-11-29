@@ -1,7 +1,7 @@
 {
-  "name": "Gunmetal",
-  "short_name": "Gunmetal",
-  "description": "Gunmetal is an open-source media server and player for music, movies and TV. The server sends the original file and gets out of the way.",
+  "name": "Bytestream",
+  "short_name": "Bytestream",
+  "description": "Bytestream is an open-source media server and player for music, movies and TV. The server sends the original file and gets out of the way.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",
