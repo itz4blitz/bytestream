@@ -133,12 +133,7 @@ const SECURITY_NEEDLES: &[&str] = &["14 days", "7 days", "90 days", "CVSS v4.0",
 const ROLES: &[&str] = &["Incident lead", "Release manager", "Security lead"];
 
 /// Workflows this package owns and the check requires.
-const REQUIRED_WORKFLOWS: &[&str] = &[
-    ".github/workflows/codeql.yml",
-    ".github/workflows/scorecard.yml",
-    ".github/workflows/settings-drift.yml",
-    ".github/workflows/workflow-lint.yml",
-];
+const REQUIRED_WORKFLOWS: &[&str] = &[".github/workflows/ci.yml", ".github/workflows/wasm.yml"];
 
 /// Extensions treated as committed binaries or archives (SEC-SUP-032).
 const BINARY_EXT: &[&str] = &[
@@ -1541,12 +1536,7 @@ path = [\"fuzz/seeds/**\"]
             .with("docs/runbooks/supply-chain.md", "supply")
             .with("CONTRIBUTING.md", "see docs/security/secure-coding.md\n")
             .with("AGENTS.md", "agents (SEC-SUP-055)\n");
-        for path in [
-            ".github/workflows/codeql.yml",
-            ".github/workflows/scorecard.yml",
-            ".github/workflows/settings-drift.yml",
-            ".github/workflows/workflow-lint.yml",
-        ] {
+        for path in [".github/workflows/ci.yml", ".github/workflows/wasm.yml"] {
             tree = tree.with(path, &workflow);
         }
         tree
@@ -2892,10 +2882,8 @@ path = [\"fuzz/seeds/**\"]
             "SECURITY.md",
             ".github/CODEOWNERS",
             ".github/dependabot.yml",
-            ".github/workflows/codeql.yml",
-            ".github/workflows/scorecard.yml",
-            ".github/workflows/settings-drift.yml",
-            ".github/workflows/workflow-lint.yml",
+            ".github/workflows/ci.yml",
+            ".github/workflows/wasm.yml",
             "REUSE.toml",
             "LICENSES/AGPL-3.0-or-later.txt",
             "docs/runbooks/compromise.md",
