@@ -394,7 +394,7 @@ criteria = "safe-to-deploy"
 notes = "Added on 2026-10-03 by WP-045 for bytestream-worker (owner decision D-02). Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 notes = "Added on 2026-10-03 for bytestream-core's wire codec (WP-039, owner decision D-02). Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
@@ -404,12 +404,12 @@ criteria = "safe-to-deploy"
 notes = "Added on 2026-10-05 by WP-235 for bytestream-wasm (the owner's delegated dependency decision of 2026-10-05 on pull request 78; record 12, decision 13); converts the facade's mirror values to and from JavaScript values, called by tsify's js feature. It has one publisher and no release since February 2024, which the decision accepts knowingly. Not yet audited. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde_core]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 notes = "Added on 2026-10-03 with postcard and serde for bytestream-core's wire codec (WP-039, owner decision D-02); serde's data model. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
 [[exemptions.serde_derive]]
-version = "1.0.229"
+version = "1.0.230"
 criteria = "safe-to-deploy"
 notes = "Added on 2026-10-03 with postcard and serde for bytestream-core's wire codec (WP-039, owner decision D-02); serde_core names it under cfg(any()) to pin its version, and the core's tests derive with it. Replace with an audit, or renew with a reason, by 2026-12-31 (SEC-SUP-024)."
 
