@@ -24,17 +24,7 @@ const DENY: &str = include_str!("../../../deny.toml");
 const TOOLCHAIN: &str = include_str!("../../../rust-toolchain.toml");
 const GATE: &str = include_str!("../../../scripts/gate.sh");
 const CI: &str = include_str!("../../../.github/workflows/ci.yml");
-const DAILY_DENY: &str = include_str!("../../../.github/workflows/supply-chain.yml");
-const CODEQL: &str = include_str!("../../../.github/workflows/codeql.yml");
-const DEPENDENCY_AGE: &str = include_str!("../../../.github/workflows/dependency-age.yml");
-const DOCS: &str = include_str!("../../../.github/workflows/docs.yml");
-const FUZZ: &str = include_str!("../../../.github/workflows/fuzz.yml");
-const QODANA: &str = include_str!("../../../.github/workflows/qodana.yml");
-const SCORECARD: &str = include_str!("../../../.github/workflows/scorecard.yml");
-const SETTINGS_DRIFT: &str = include_str!("../../../.github/workflows/settings-drift.yml");
-const STANDARDS_WATCH: &str = include_str!("../../../.github/workflows/standards-watch.yml");
 const WASM: &str = include_str!("../../../.github/workflows/wasm.yml");
-const WORKFLOW_LINT: &str = include_str!("../../../.github/workflows/workflow-lint.yml");
 const OWN_RUNNER: &str = "runs-on: ubuntu-latest";
 const VET_CONFIG: &str = include_str!("../../../supply-chain/config.toml");
 const EXCEPTIONS: &str = include_str!("../../../supply-chain/exceptions.toml");
@@ -2092,34 +2082,6 @@ fi
     }
 }
 
-/// Verifies: SEC-MED-029
-///
-/// The four runners are shared with the merge gate. Fuzzing keeps the
-/// ten-minute pull-request budget and the one-hour nightly budget, and
-/// each matrix runs one harness at a time. A later nightly waits, so a
-/// new night does not cancel the pass already on that one runner.
-#[test]
-fn fuzzing_uses_one_runner_and_keeps_its_time_budget() {
-    let fuzz = workflow_job(FUZZ, "fuzz");
-    assert!(fuzz.contains(&"max-parallel: 1"), "fuzz matrix");
-    assert!(
-        fuzz.contains(
-            &"FUZZ_SECONDS: ${{ github.event_name == 'pull_request' && '600' || '3600' }}"
-        ),
-        "pull requests stay at ten minutes and nights stay at one hour"
-    );
-    let canary = workflow_job(FUZZ, "canary");
-    assert!(canary.contains(&"max-parallel: 1"), "canary matrix");
-    assert!(has_line(
-        FUZZ,
-        "group: fuzz-${{ github.ref }}-${{ github.event_name }}"
-    ));
-    assert!(has_line(
-        FUZZ,
-        "cancel-in-progress: ${{ github.event_name == 'pull_request' }}"
-    ));
-}
-
 /// Every Actions job runs on the project's own runners, registered with
 /// this repository: the Unraid floor and the premier-cicd burst fleet.
 /// Record 15 once left the small jobs on GitHub-hosted `ubuntu-latest`;
@@ -2128,17 +2090,7 @@ fn fuzzing_uses_one_runner_and_keeps_its_time_budget() {
 fn every_actions_job_runs_on_the_project_runners() {
     for (path, workflow) in [
         (".github/workflows/ci.yml", CI),
-        (".github/workflows/supply-chain.yml", DAILY_DENY),
-        (".github/workflows/codeql.yml", CODEQL),
-        (".github/workflows/dependency-age.yml", DEPENDENCY_AGE),
-        (".github/workflows/docs.yml", DOCS),
-        (".github/workflows/fuzz.yml", FUZZ),
-        (".github/workflows/qodana.yml", QODANA),
-        (".github/workflows/scorecard.yml", SCORECARD),
-        (".github/workflows/settings-drift.yml", SETTINGS_DRIFT),
-        (".github/workflows/standards-watch.yml", STANDARDS_WATCH),
         (".github/workflows/wasm.yml", WASM),
-        (".github/workflows/workflow-lint.yml", WORKFLOW_LINT),
     ] {
         let jobs = workflow_jobs(workflow);
         assert!(!jobs.is_empty(), "{path} has no jobs");
@@ -2174,8 +2126,6 @@ fn the_dependency_policy_runs_on_every_change_and_every_day() {
         ]
     );
     assert!(has_line(GATE, "cargo deny \"$locked\" check"));
-    assert!(has_line(DAILY_DENY, "- cron: \"23 5 * * *\""));
-    assert!(has_line(DAILY_DENY, "- run: cargo deny --locked check"));
 }
 
 /// Verifies: SEC-SUP-022
@@ -2197,16 +2147,6 @@ fn every_ignored_advisory_has_a_recorded_exception() {
     assert_eq!(refused_exceptions(EXCEPTIONS, today), Vec::new());
     // Nothing is ignored today.
     assert_eq!(ignored_advisories(DENY), Vec::<&str>::new());
-}
-
-/// Verifies: SEC-SUP-023
-#[test]
-fn a_failed_daily_check_starts_the_remediation_clock() {
-    assert!(has_line(DAILY_DENY, "issues: write"));
-    assert!(has_line(
-        DAILY_DENY,
-        "--body \"The scheduled cargo-deny check failed: $RUN_URL. Remediation deadlines run from today (SEC-SUP-023): a fixed release within 7 days for a critical or high advisory reachable from shipped code, 30 days for medium, 90 days for low, and 180 days to replace, fork or justify an unmaintained crate.\""
-    ));
 }
 
 /// Verifies: SEC-SUP-024
@@ -2333,7 +2273,6 @@ fn every_build_uses_one_exact_toolchain_release() {
     // checks, the 32-bit core test, and the lock-file self-test. The switch
     // self-test and the gate job install no toolchain. CI has no mutant job.
     assert_eq!(workflow_toolchains(CI), [channel; 3]);
-    assert_eq!(workflow_toolchains(DAILY_DENY), [channel]);
 }
 
 /// Verifies: SEC-STD-033

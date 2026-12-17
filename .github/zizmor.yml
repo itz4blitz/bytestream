@@ -5,14 +5,4 @@ rules:
   excessive-permissions:
     ignore:
       - ci.yml
-      - codeql.yml
-      - dependency-age.yml
-      - docs.yml
-      - fuzz.yml
-      - qodana.yml
-      - scorecard.yml
-      - settings-drift.yml
-      - standards-watch.yml
-      - supply-chain.yml
       - wasm.yml
-      - workflow-lint.yml
